@@ -327,7 +327,7 @@ def test_job_failure_preserves_multiline_validation_details(
     response = JobResultView.as_view()(request, job_id=job_id)
 
     assert response.status_code == 200
-    assert b"whitespace-pre-wrap break-words" in response.content
+    assert b"alert-error-detail" in response.content
     assert (
         "tema-01.flac: audio 12.5 s &gt; vídeo base 10.0 s".encode()
         in response.content

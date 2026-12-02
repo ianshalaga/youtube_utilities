@@ -37,15 +37,15 @@
   "apps": {
     "video_music": {
       "max_items_per_dir": 15,
-      "default_audios_dir": "D:/@Seyfer/Proyectos/@YouTube/OST/02 In Progress/Soulcalibur/04 Soulcalibur II - 2002/04 OST - BradyGames",
-      "default_video_path": "D:/@Seyfer/Proyectos/@YouTube/OST/02 In Progress/Soulcalibur/04 Soulcalibur II - 2002/04 OST - BradyGames/images/video.mp4",
+      "default_audios_dir": "D:/@Seyfer/Proyectos/@YouTube/OST/02 In Progress/Soulcalibur/07 Soulcalibur IV - 2008/04 OST - BradyGames",
+      "default_video_path": "D:/@Seyfer/Proyectos/@YouTube/OST/02 In Progress/Soulcalibur/07 Soulcalibur IV - 2008/04 OST - BradyGames/images/video.mp4",
       "default_output_dir": "videos"
     },
     "video_joiner": {
       "max_items_per_dir": 15,
-      "default_videos_dir": "D:/@Seyfer/Proyectos/@YouTube/OST/02 In Progress/Soulcalibur/04 Soulcalibur II - 2002/04 OST - BradyGames/videos",
+      "default_videos_dir": "D:/@Seyfer/Proyectos/@YouTube/OST/02 In Progress/Soulcalibur/07 Soulcalibur IV - 2008/04 OST - BradyGames/videos",
       "default_output_dir": "compilation",
-      "default_video_name": "Soulcalibur II - OST - BradyGames",
+      "default_video_name": "Soulcalibur IV OST - BradyGames",
       "default_target_duration": 36000,
       "default_end_screens_dir": null,
       "default_random_end_screen": true,

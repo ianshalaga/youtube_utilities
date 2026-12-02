@@ -36,7 +36,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     browserPanel.dataset.target = target;
     browserPanel.hidden = false;
-    browserPanel.classList.remove("hidden");
+    browserPanel.classList.remove("is-hidden");
 
     browserPanel.scrollIntoView({
       behavior: "smooth",
@@ -52,7 +52,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function closeBrowser() {
     browserPanel.hidden = true;
-    browserPanel.classList.add("hidden");
+    browserPanel.classList.add("is-hidden");
     activeField = null;
   }
 

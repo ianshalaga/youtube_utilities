@@ -318,6 +318,11 @@
            p-4
            text-red-200;
   }
+
+  .alert-error-detail {
+    @apply whitespace-pre-wrap
+           break-words;
+  }
 }
 
 /* ============================================================
@@ -459,7 +464,8 @@
            px-4
            py-3
            text-gray-100
-           outline-none;
+           outline-none
+           placeholder:text-gray-500;
   }
 
   .video-music-form
@@ -501,18 +507,51 @@
 }
 
 /* ============================================================
-   7. PANEL DEL NAVEGADOR DE ARCHIVOS EMBEBIDO
+   7. NAVEGADOR DE ARCHIVOS (EMBEBIDO Y PÁGINA INDEPENDIENTE)
    ============================================================ */
 @layer components {
   .file-browser-panel {
-    @apply hidden
-           space-y-5
+    @apply space-y-5
            rounded-xl
            border-2
            border-indigo-500/40
            bg-gray-900
            p-5
            sm:p-7;
+  }
+
+  .file-browser-panel[hidden],
+  .is-hidden {
+    @apply hidden;
+  }
+
+  .browser-page {
+    @apply flex
+           flex-col
+           gap-6
+           text-gray-100;
+  }
+
+  .browser-csrf-form {
+    @apply hidden;
+  }
+
+  .browser-page-header {
+    @apply flex
+           flex-col
+           gap-2;
+  }
+
+  .browser-page-title {
+    @apply font-display
+           text-2xl
+           font-semibold
+           text-white
+           sm:text-3xl;
+  }
+
+  .browser-page-description {
+    @apply text-gray-400;
   }
 
   .browser-header {
@@ -538,11 +577,26 @@
            gap-3;
   }
 
+  .browser-field-group {
+    @apply flex
+           flex-col
+           gap-2;
+  }
+
   .browser-status {
     @apply rounded-lg
            border
            border-indigo-500/30
            bg-gray-950
+           p-4
+           text-gray-300;
+  }
+
+  .browser-status-standalone {
+    @apply rounded-lg
+           border
+           border-indigo-500/30
+           bg-gray-900
            p-4
            text-gray-300;
   }
@@ -558,10 +612,76 @@
            p-3;
   }
 
+  .browser-entries-container-standalone {
+    @apply max-h-[55vh]
+           min-h-40
+           overflow-auto
+           rounded-xl
+           border
+           border-white/10
+           bg-gray-900
+           p-3;
+  }
+
   .browser-entries-list {
     @apply flex
            flex-col
            gap-2;
+  }
+
+  .browser-entry-empty {
+    @apply rounded-lg
+           p-4
+           text-center
+           text-gray-400;
+  }
+
+  .browser-entry-item {
+    @apply flex
+           flex-wrap
+           items-center
+           gap-2
+           rounded-lg
+           p-2
+           transition-colors
+           hover:bg-slate-800;
+  }
+
+  .browser-entry-open-btn {
+    @apply min-w-0
+           flex-1
+           rounded-lg
+           border
+           border-transparent
+           px-3
+           py-2
+           text-left
+           font-semibold
+           text-gray-200
+           transition-colors
+           hover:bg-slate-700
+           focus-visible:outline-2
+           focus-visible:outline-offset-2
+           focus-visible:outline-green-500;
+  }
+
+  .browser-entry-select-btn {
+    @apply shrink-0
+           rounded-lg
+           border
+           border-indigo-500/50
+           bg-indigo-950/40
+           px-3
+           py-2
+           text-sm
+           font-bold
+           text-indigo-200
+           transition-colors
+           hover:border-indigo-400
+           hover:bg-indigo-900/60
+           focus-visible:outline-2
+           focus-visible:outline-offset-2
+           focus-visible:outline-green-500;
   }
 
   .browser-selection-box {
@@ -571,6 +691,22 @@
            border-indigo-500/30
            bg-slate-800/70
            p-4;
+  }
+
+  .browser-selection-box-standalone {
+    @apply flex
+           flex-col
+           gap-4
+           rounded-xl
+           border
+           border-indigo-500/30
+           bg-gray-900
+           p-4
+           sm:p-5;
+  }
+
+  .browser-selection-box-standalone .btn-primary {
+    @apply self-start;
   }
 }
 

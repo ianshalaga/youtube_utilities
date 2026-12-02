@@ -97,7 +97,7 @@
       const presentation = trackStatusPresentation[track.status] || {
         label: "Estado desconocido",
         emoji: "ℹ️",
-        className: "track-status-pending",
+        className: "track-status-pendiente",
       };
       const status = document.createElement("div");
 
@@ -160,7 +160,7 @@
     const status = jobStatusPresentation[job.status] || {
       label: "Estado desconocido",
       emoji: "ℹ️",
-      className: "status-badge-queued",
+      className: "status-badge-espera",
     };
     setText(elements.status, `${status.emoji} ${status.label}`);
     elements.status.className =
@@ -181,7 +181,7 @@
         const label = document.createElement("strong");
         label.textContent = "Error:";
         const errorText = document.createElement("p");
-        errorText.className = "whitespace-pre-wrap break-words";
+        errorText.className = "alert-error-detail";
         errorText.textContent = job.error_message;
         error.append(document.createTextNode("⚠️ "), label, errorText);
         elements.message.after(error);
@@ -191,7 +191,7 @@
         const label = document.createElement("strong");
         label.textContent = "Error:";
         const errorText = document.createElement("p");
-        errorText.className = "whitespace-pre-wrap break-words";
+        errorText.className = "alert-error-detail";
         errorText.textContent = job.error_message;
         elements.error.append(document.createTextNode("⚠️ "), label, errorText);
       }

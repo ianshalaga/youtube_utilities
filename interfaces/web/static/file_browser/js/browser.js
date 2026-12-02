@@ -61,7 +61,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (entries.length === 0) {
       const item = document.createElement("li");
-      item.className = "rounded-lg p-4 text-center text-gray-400";
+      item.className = "browser-entry-empty";
       item.textContent = "No hay elementos para mostrar.";
       entriesList.appendChild(item);
       return;
@@ -69,20 +69,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
     for (const entry of entries) {
       const item = document.createElement("li");
-      item.className =
-        "flex flex-wrap items-center gap-2 rounded-lg p-2 " +
-        "transition-colors hover:bg-slate-800";
+      item.className = "browser-entry-item";
 
       const isDirectory = entry.type === "directory" || entry.type === "drive";
 
       const openButton = document.createElement("button");
       openButton.type = "button";
-      openButton.className =
-        "min-w-0 flex-1 rounded-lg border border-transparent " +
-        "px-3 py-2 text-left font-semibold text-gray-200 " +
-        "transition-colors hover:bg-slate-700 " +
-        "focus-visible:outline-2 focus-visible:outline-offset-2 " +
-        "focus-visible:outline-green-500";
+      openButton.className = "browser-entry-open-btn";
       openButton.textContent = `${isDirectory ? "📁" : "📄"} ${entry.name}`;
 
       openButton.addEventListener("click", () => {
@@ -98,13 +91,7 @@ document.addEventListener("DOMContentLoaded", () => {
       if (entry.type !== "drive") {
         const selectButton = document.createElement("button");
         selectButton.type = "button";
-        selectButton.className =
-          "shrink-0 rounded-lg border border-indigo-500/50 " +
-          "bg-indigo-950/40 px-3 py-2 text-sm font-bold " +
-          "text-indigo-200 transition-colors " +
-          "hover:border-indigo-400 hover:bg-indigo-900/60 " +
-          "focus-visible:outline-2 focus-visible:outline-offset-2 " +
-          "focus-visible:outline-green-500";
+        selectButton.className = "browser-entry-select-btn";
         selectButton.textContent = "Seleccionar";
 
         selectButton.addEventListener("click", () => {
