@@ -1,136 +1,111 @@
-album: Soulcalibur Broken Destiny | Best of Soundtrack
+album: The Legend of Zelda | A Link to the Past | OST
 
-name_prefix: Soulcalibur Broken Destiny OST
+name_prefix: A Link to the Past OST
 
 videos:
-  - "01 Broken Destiny"
-  - "02 Battle Cry"
-  - "03 One's Mark in History"
-  - "04 Afterglow - A Silent Prayer"
-  - "05 To the Wind"
-  - "06 Destiny Will Tell"
-  - "07 Innocent Vision"
-  - "08 Halcyon Harbor"
-  - "09 Midnight Mystique"
-  - "10 Who Stepped on Her Tail"
-  - "11 Dragon's Call"
-  - "12 Recollect Continent"
-  - "13 The Gears of Madness"
-  - "14 Duelists"
-  - "15 In the Name of the Father"
-  - "16 Chasing Downstream"
-  - "17 Unwavering Resolve"
-  - "18 If There Were Any Other Way"
-  - "19 Hellfire"
-  - "20 Call of the Ancients"
-  - "21 Sail Over the Storm"
-  - "22 Endless Warfare"
-  - "23 Phantasmagoria"
-  - "24 Twilight Dwellers"
-  - "25 Path of Destiny"
-  - "Soulcalibur Broken Destiny | Best of Soundtrack"
+  - "01 Title Theme | Koji Kondo"
+  - "02 File Select | Koji Kondo"
+  - "03 Seal of Seven Maidens | Koji Kondo"
+  - "04 Time of Falling Rain | Koji Kondo"
+  - "05 Hyrule Castle | Koji Kondo"
+  - "06 Princess Zelda's Rescue | Zelda's Lullaby | Koji Kondo"
+  - "07 Safety in the Sanctuary | Koji Kondo"
+  - "08 Overworld Theme | Koji Kondo"
+  - "09 Kakariko Village | Koji Kondo"
+  - "10 Guessing-Game House | Koji Kondo"
+  - "11 Fortune Teller | Koji Kondo"
+  - "12 The Soldiers of Kakariko Village | Koji Kondo"
+  - "13 Dank Dungeons | Koji Kondo"
+  - "14 Lost Ancient Ruins | Koji Kondo"
+  - "15 Anger of the Guardians | Koji Kondo"
+  - "16 Boss Clear | Koji Kondo"
+  - "17 The Silly Pink Rabbit! | Koji Kondo"
+  - "18 Lost Woods | Koji Kondo"
+  - "19 Master Sword | Koji Kondo"
+  - "20 Agahnim, Priest of the Dark Order | Koji Kondo"
+  - "21 Dark World | Koji Kondo"
+  - "22 Hidden Mountain & Forest | Koji Kondo"
+  - "23 Dark World Dungeon | Koji Kondo"
+  - "24 Meeting the Maidens | Koji Kondo"
+  - "25 The Goddess Appears | Fairy Fountain | Koji Kondo"
+  - "26 Release of Ganon | Koji Kondo"
+  - "27 Ganon's Message | Koji Kondo"
+  - "28 The Prince of Darkness | Koji Kondo"
+  - "29 Triforce Chamber | Koji Kondo"
+  - "30 Epilogue | Beautiful Hyrule | Koji Kondo"
+  - "31 Staff Roll | Koji Kondo"
+  - "32 Chest Appears | Koji Kondo"
+  - "33 Get Item | Koji Kondo"
+  - "34 Get Key | Koji Kondo"
+  - "35 Get Heart Container | Koji Kondo"
+  - "36 Get Heart Piece | Koji Kondo"
+  - "37 Ocarina Song | Short | Koji Kondo"
+  - "38 Ocarina Song | Koji Kondo"
+  - "39 Praying | Koji Kondo"
+  - "40 Quit Game | Koji Kondo"
+  - "41 Solving a Puzzle | Koji Kondo"
+  - "42 Game Select | Staff Roll | Four Swords | Yuko Takehara"
+  - "43 Title Theme | Four Swords | Yuko Takehara"
+  - "44 File Select | Fairy Fountain | Yuko Takehara"
+  - "45 The Adventure Begins | Yuko Takehara"
+  - "46 The Four Links | Yuko Takehara"
+  - "47 Labyrinth | Yuko Takehara"
+  - "48 Talus Cave | Map | Yuko Takehara"
+  - "49 Talus Cave | Yuko Takehara"
+  - "50 Sea of Trees | Map | Yuko Takehara"
+  - "51 Sea of Trees | Yuko Takehara"
+  - "52 Death Mountain | Map | Yuko Takehara"
+  - "53 Death Mountain | Yuko Takehara"
+  - "54 Vaati's Palace | Map | Yuko Takehara"
+  - "55 Vaati's Palace | Yuko Takehara"
+  - "56 Chambers of Insight | Map | Yuko Takehara"
+  - "57 Chambers of Insight | Yuko Takehara"
+  - "58 Boss Battle | Yuko Takehara"
+  - "59 Boss Defeated | Yuko Takehara"
+  - "60 Game Over | Yuko Takehara"
+  - "61 It's a Trap! | Yuko Takehara"
+  - "62 Full Hearts | Rupee Fever | Yuko Takehara"
+  - "63 Battle | Yuko Takehara"
+  - "64 The Four Sword | Yuko Takehara"
+  - "65 Got a Medal | Yuko Takehara"
+  - "66 Max Rupees | Yuko Takehara"
+  - "67 Solving a Puzzle | Yuko Takehara"
+  - "68 Vaati Appears | Yuko Takehara"
+  - "69 Vaati, the Wind Mage | Yuko Takehara"
+  - "70 Vaati Battle | Yuko Takehara"
+  - "71 Reunited with Zelda | Yuko Takehara"
+  - "72 Results | Yuko Takehara"
+  - "73 Unused Boss Battle | Yuko Takehara"
+  - "74 Final Boss Battle | Unused | Yuko Takehara"
+  - "75 Unused Jingle | Yuko Takehara"
+  - "The Legend of Zelda | A Link to the Past | OST"
 
 description: |
-  🎮 SOUL EDGE | 1995
+  🎮 THE LEGEND OF ZELDA | 1986
 
-  📀 Super Battle Sound Attack | https://www.youtube.com/playlist?list=PL90QAKwVH1t5IV3b1F8ilGo9WPxPythss
-  📀 Arranged OST - 2009 | https://www.youtube.com/playlist?list=PLI0WFqDcHXhI
+  📀 Nazo no Murasamejo / The Legend of Zelda: The Hyrule Fantasy OST - Orchestra Version | https://www.youtube.com/playlist?list=PL90QAKwVH1t5TmnkCitcq-q6c7N7zpzc5
+  📀 The Hyrule Fantasy: The Legend of Zelda / Nazo no Murasamejo | https://www.youtube.com/playlist?list=PL90QAKwVH1t5cjyZDh-XFGi97FnyJjHPt
+  📀 The Legend of Zelda: Gamerip Tracks | https://www.youtube.com/playlist?list=PL90QAKwVH1t7oEVacVzp0MeSEj9vSBow7
+  📀 The Legend of Zelda Complete OST | https://www.youtube.com/playlist?list=PL90QAKwVH1t4oohxP4-sZ6FysLvvWPOKR
 
-  🎮 SOUL BLADE | 1995
+  🎮 ZELDA II: THE ADVENTURE OF LINK | 1987
 
-  📀 Khan Super Session | https://www.youtube.com/playlist?list=PL90QAKwVH1t55YGXWmjVLkbREDC5xYApP
-  📀 The Edge of Soul - Khan | https://www.youtube.com/playlist?list=PL90QAKwVH1t7-JjTCi02qvSKT2NJXHgjT
-  📀 Gamerip Tracks | https://www.youtube.com/playlist?list=PL90QAKwVH1t68iRJ3aNNQ-9lBAw_lw6ie
-  📀 Arranged Tracks | https://www.youtube.com/playlist?list=PL90QAKwVH1t4sydTZNCo1E0K2zPnsc8DB
+  📀 Zelda II: The Adventure of Link | FDS | Gamerip Tracks | https://www.youtube.com/playlist?list=PL90QAKwVH1t5IVOLKJ6ItZORPsk1P-06A
+  📀 Zelda II: The Adventure of Link | NES | Gamerip Tracks | https://www.youtube.com/playlist?list=PL90QAKwVH1t6w7E9dGjr2GWbqj32zRn1t
+  📀 Zelda II: The Adventure of Link Complete OST | https://www.youtube.com/playlist?list=PL90QAKwVH1t7jJSQTiNfXoBbG6hj21PIn
 
-  📀 Complete OST | https://www.youtube.com/playlist?list=PL90QAKwVH1t44Lba9yR2j_13UyXVgoJRJ
+  🎮 THE LEGEND OF ZELDA: A LINK TO THE PAST | 1991
 
-  🎮 SOULCALIBUR | 1998
+  📀 The Legend of Zelda: A Link to the Past - SNES - Gamerip Tracks | https://www.youtube.com/playlist?list=PL90QAKwVH1t6XNpVAkHvQu9_flww3drYa
+  📀 The Legend of Zelda: A Link to the Past - GBA - Gamerip Tracks | https://www.youtube.com/playlist?list=PLJhWe-nKD2Vk
+  📀 OST | https://www.youtube.com/playlist?list=PLeqjBP6arISc
+  📀 The Legend of Zelda: A Link to the Past Complete OST | https://www.youtube.com/playlist?list=PL90QAKwVH1t77ou014gVjbIRxt-b35jSJ
 
-  📀 OST - Disc 1 | https://www.youtube.com/playlist?list=PL90QAKwVH1t5lP3W7lbqo_wd-GE0hRTc-
-  📀 OST - Disc 2 | https://www.youtube.com/playlist?list=PL90QAKwVH1t5qqxtfP8khhqkw_5_Z2GzA
-  📀 OST | https://www.youtube.com/playlist?list=PL90QAKwVH1t5ZRkUkFhDbOFw_RYxFrCxV
-  📀 OST - 2009 | https://www.youtube.com/playlist?list=PLKJmGa6rgA7c
-
-  🎮 SOULCALIBUR II | 2002
-
-  📀 OST - Disc 1 | https://www.youtube.com/playlist?list=PL90QAKwVH1t5t6DnSspCPYOg8AigoXm9i
-  📀 OST - Disc 2 | https://www.youtube.com/playlist?list=PL90QAKwVH1t5uCq3PuIyCmAgg50pp6el9
-  📀 OST | https://www.youtube.com/playlist?list=PL90QAKwVH1t4Mx5JbnfhR478wH1zOPvMR
-  📀 Gamerip Tracks | https://www.youtube.com/playlist?list=PL90QAKwVH1t4hGvPjHqoUfe-vhai5Ku8E
-  📀 OST - BradyGames | https://www.youtube.com/playlist?list=PLT0oQeAvj3oE
-  📀 Complete OST | https://www.youtube.com/playlist?list=PL90QAKwVH1t5t6DnSspCPYOg8AigoXm9i
-
-  PROJECT SOUL the PRIMARY SOUND BOX -SOUL EDGE ~ SOULCALIBUR I & II-
-  📀 Disc 1 - Soul Edge / Blade | https://www.youtube.com/playlist?list=PLII3jfOa92c4
-  📀 Disc 2 - Soulcalibur - Disc 1 | https://www.youtube.com/playlist?list=PLD483NEdOwd0
-  📀 Disc 3 - Soulcalibur - Disc 2 | https://www.youtube.com/playlist?list=PLSH1Z6auip6I
-  📀 Disc 4 - Soulcalibur II - Disc 1 | https://www.youtube.com/playlist?list=PLD6K7cFGUvIc
-  📀 Disc 5 - Soulcalibur II - Disc 2 | https://www.youtube.com/playlist?list=PLLdM-ITzJw9c
-  📀 PROJECT SOUL the PRIMARY SOUND BOX -SOUL EDGE ~ SOULCALIBUR I & II- | https://www.youtube.com/playlist?list=PLVZSwVxLinpM
-
-  🎮 SOULCALIBUR III | 2005
-
-  OST ~Legend of Sounds~
-  📀 Disc 1 | https://www.youtube.com/playlist?list=PL90QAKwVH1t6FEjHcDzK2zbkJgu9a4z-h
-  📀 Disc 2 | https://www.youtube.com/playlist?list=PL90QAKwVH1t4h8mfgvooJRPe_0bwLpk9H
-  📀 OST ~Legend of Sounds~ | https://www.youtube.com/playlist?list=PL90QAKwVH1t70KiRmgpw_ZeiF9LsJZ-dr
-  📀 OST - BradyGames | https://www.youtube.com/playlist?list=PLPn-B_cWf1xU
-
-  🎮 SOULCALIBUR LEGENDS | 2007
-
-  https://www.youtube.com/playlist?list=PL90QAKwVH1t67eYXnIs7JTIh17lpmRJZc
-
-  🎮 SOULCALIBUR IV | 2008
-
-  https://www.youtube.com/playlist?list=PL90QAKwVH1t60xszZjA1DUELf1DlvlgD1
-  https://www.youtube.com/playlist?list=PL90QAKwVH1t55bYG6yGEHiT0_mAX46qCV
-  https://www.youtube.com/playlist?list=PL90QAKwVH1t7GEnX634OTgMbUwa15SS8Y
-  https://www.youtube.com/playlist?list=PL90QAKwVH1t7QaOvFYdO5ElM7qFeRB8C4
-  https://www.youtube.com/playlist?list=PLWJS22Yjvt6Q
-  https://www.youtube.com/playlist?list=PL90QAKwVH1t6tz34s2qiP3ZXHLvvpB8Kd
-
-  https://www.youtube.com/playlist?list=PL90QAKwVH1t6ObjwbfNEI5FhieFHnIEKE
-
-  🎮 SOULCALIBUR BROKEN DESTINY | 2009
-
-  https://www.youtube.com/playlist?list=PL90QAKwVH1t5tdNO-k9sUX1izqOevT6QW
-  https://www.youtube.com/playlist?list=PL90QAKwVH1t7wp06fau7IDIqDv_YMrrnu
-  https://www.youtube.com/playlist?list=PLCA8VMx6z4YQ
-  https://www.youtube.com/playlist?list=PL90QAKwVH1t5uOANSZFmM_65__j55eNcl
-
-  🎮 SOULCALIBUR V | 2012
-
-  https://www.youtube.com/playlist?list=PL90QAKwVH1t5iDwDRtrD2-bUycWpVcI85
-  https://www.youtube.com/playlist?list=PL90QAKwVH1t6JFHVjtm3z6E5w8J5WIe_3
-  https://www.youtube.com/playlist?list=PL90QAKwVH1t6ALgks5nyMeKQZX_w0kt8X
-  https://www.youtube.com/playlist?list=PL90QAKwVH1t53NYBCcl9HIdgM7ksMLhvx
-  https://www.youtube.com/playlist?list=PL90QAKwVH1t4cjCiOZ6ZZk-CTlKKQ58mH
-  https://www.youtube.com/playlist?list=PL90QAKwVH1t6cjompht2-L7q6k76rKegU
-  https://www.youtube.com/playlist?list=PL90QAKwVH1t4vLR7kXVDsXqsPrZIqQ9Sn
-
-  🎮 SOULCALIBUR VI | 2018
-
-  https://www.youtube.com/playlist?list=PLAcwFyXz84hM
-  https://www.youtube.com/playlist?list=PL90QAKwVH1t5csCsR0zvFmZWKcc-HtWuF
-  https://www.youtube.com/playlist?list=PL90QAKwVH1t4d5-kXB1k8jRXmixQApLGM
-  https://www.youtube.com/playlist?list=PL90QAKwVH1t6HZI9bDIt0-boqSRR8SDt3
-  https://www.youtube.com/playlist?list=PL90QAKwVH1t5WqNHeLniyyJ5ddNr8nC56
-  https://www.youtube.com/playlist?list=PL90QAKwVH1t5y_kCd-okiWWoKcPo2IeTt
-  https://www.youtube.com/playlist?list=PL90QAKwVH1t66JRIIkq8_j5TAsWjFlekx
-  https://www.youtube.com/playlist?list=PL90QAKwVH1t6Jap8Q58WHO-KVORL17X9T
-  https://www.youtube.com/playlist?list=PLTBV9qpxlUJE
-  https://www.youtube.com/playlist?list=PLH02oNtvkMS8
-  https://www.youtube.com/playlist?list=PLbs-U_ku7R78
-  https://www.youtube.com/playlist?list=PL90QAKwVH1t5JLLsdm5sz2sTmVyclbLM0
-
-  https://www.youtube.com/playlist?list=PL90QAKwVH1t61UL0zq90JgmzbZWgQTO8G
-
-thumbnail: "D:/@Seyfer/Proyectos/@YouTube/OST/02 In Progress/Soulcalibur/08 Soulcalibur Broken Destiny - 2009/03 Best of Soundtrack/images/miniatura1.png"
+thumbnail: "D:/@Seyfer/Proyectos/@YouTube/OST/02 In Progress/The Legend of Zelda/03 The Legend of Zelda - A Link to the Past - 1991/03 OST/images/miniatura1.png"
 
 playlists:
-  - PLCA8VMx6z4YQ # Best of Soundtrack
-  - PL90QAKwVH1t5uOANSZFmM_65__j55eNcl # Complete OST
+  - PLeqjBP6arISc # The Legend of Zelda: A Link to the Past OST
+  - PL90QAKwVH1t77ou014gVjbIRxt-b35jSJ # The Legend of Zelda: A Link to the Past Complete OST
 
 made_for_kids: false
 contains_synthetic_media: false
@@ -142,6 +117,6 @@ game: game # not used
 
 publication:
   # Fecha en formato ISO 8601: YYYY-MM-DDTHH:MM:SS
-  first_publish_at: "2026-12-14T14:00:00"
+  first_publish_at: "2026-12-17T01:00:00"
   timezone: "Europe/Paris"
   interval_days: 1
