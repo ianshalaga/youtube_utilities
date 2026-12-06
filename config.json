@@ -37,15 +37,15 @@
   "apps": {
     "video_music": {
       "max_items_per_dir": 15,
-      "default_audios_dir": "D:/@Seyfer/Proyectos/@YouTube/OST/02 In Progress/The Legend of Zelda/03 The Legend of Zelda - A Link to the Past - 1991/03 OST",
-      "default_video_path": "D:/@Seyfer/Proyectos/@YouTube/OST/02 In Progress/The Legend of Zelda/03 The Legend of Zelda - A Link to the Past - 1991/03 OST/images/video.mp4",
+      "default_audios_dir": "D:/@Seyfer/Proyectos/@YouTube/OST/02 In Progress/The Legend of Zelda/03 The Legend of Zelda - A Link to the Past - 1991/04 The Legend of Zelda SOUND & DRAMA/Disc 2",
+      "default_video_path": "D:/@Seyfer/Proyectos/@YouTube/OST/02 In Progress/The Legend of Zelda/03 The Legend of Zelda - A Link to the Past - 1991/04 The Legend of Zelda SOUND & DRAMA/images/video2.mp4",
       "default_output_dir": "videos"
     },
     "video_joiner": {
       "max_items_per_dir": 15,
-      "default_videos_dir": "D:/@Seyfer/Proyectos/@YouTube/OST/02 In Progress/The Legend of Zelda/03 The Legend of Zelda - A Link to the Past - 1991/03 OST/videos",
+      "default_videos_dir": "D:/@Seyfer/Proyectos/@YouTube/OST/02 In Progress/The Legend of Zelda/03 The Legend of Zelda - A Link to the Past - 1991/04 The Legend of Zelda SOUND & DRAMA/Disc 2/videos",
       "default_output_dir": "compilation",
-      "default_video_name": "The Legend of Zelda - A Link to the Past - OST",
+      "default_video_name": "The Legend of Zelda SOUND & DRAMA - Disc 2",
       "default_target_duration": 36000,
       "default_end_screens_dir": null,
       "default_random_end_screen": true,
