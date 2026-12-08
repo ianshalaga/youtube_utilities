@@ -1,50 +1,27 @@
-album: The Legend of Zelda SOUND & DRAMA | Disc 2
+album: Mirror Image | A Link to the Past ReMixed
 
 name_prefix: A Link to the Past OST
 
 videos:
-  - "01 Title Theme"
-  - "02 Overworld"
-  - "03 Underworld"
-  - "04 Death Mountain"
-  - "05 Treasure Chest Catch Fanfare"
-  - "06 Triforce Catch Fanfare"
-  - "07 When Ganon Appears and is Defeated Fanfare"
-  - "08 When Zelda is Rescued Fanfare"
-  - "09 Game Over"
-  - "10 Ending Theme"
-  - "11 Title Theme"
-  - "12 Opening Scene"
-  - "13 Rainy Night"
-  - "14 Light World"
-  - "15 Kakariko Village"
-  - "16 Lost Woods"
-  - "17 The Master Sword"
-  - "18 Rabbit Theme"
-  - "19 Kakariko Soldiers"
-  - "20 Minigames"
-  - "21 Player Select"
-  - "22 Dark World"
-  - "23 Mountains and Forests of the Dark World"
-  - "24 Hyrule Castle"
-  - "25 Light World Dungeon"
-  - "26 Cave Interior"
-  - "27 Sanctuary"
-  - "28 Boss Theme"
-  - "29 Boss Defeated"
-  - "30 Dark World Dungeon"
-  - "31 Fortune Teller’s House"
-  - "32 Princess Zelda, Rescued"
-  - "33 The Crystals"
-  - "34 Fairy Fountain"
-  - "35 Agahnim’s Theme"
-  - "36 Agahnim Transforms into Ganon"
-  - "37 Ganon's Message"
-  - "38 Ganon Battle"
-  - "39 Triforce Room"
-  - "40 Ending Theme"
-  - "The Legend of Zelda SOUND & DRAMA | Disc 2"
-  - "The Legend of Zelda SOUND & DRAMA"
+  - "01 Sam Dillard | Timeless Journey | Overworld Medley"
+  - "02 RoBKTA | Once Upon an Adventure | Title"
+  - "03 Jamphibious | Groove of the Goddess | The Goddess Appears"
+  - "04 Jeff Ball | The Young Princess Whispers in Your Dream | Opening Demo"
+  - "05 WillRock | Raining at Hyrule Castle | Hyrule Castle"
+  - "06 PROTODOME | Excuuuuuuuse Me, Princess | Princess Zelda's Rescue"
+  - "07 Yoann Turpin | Church Reflections | Church"
+  - "08 XPRTNovice | The Chicken's Tale | Kakariko Village"
+  - "09 bLiNd | Dungeon Shuffle | Sanctuary Dungeon"
+  - "10 XPRTNovice feat. Wiesty | We're the Fugawe Forest | Forest"
+  - "11 Hylian Lemon | Technicolor Thunderstorm | Dark Mountain Forest"
+  - "12 DaMonz | The Darkest World | Dark World"
+  - "13 Chimpazilla | As Above, So Below | Dark World Dungeon"
+  - "14 Fishy | Calamity | Ganon's Message, Battle with Ganon"
+  - "15 Doc Nano feat. Jeff Ball, Denis Bluteau, Kristin Naigus | The Triforce of Sorrow | Triforce Chamber"
+  - "16 DDRKirby | ISQ | A Link to the Future | Ending | Story"
+  - "17 bLiNd | Nayru's Hymn | Ending | Staff Roll"
+  - "18 DaMonz | The Dankest Chips | Dark World"
+  - "Mirror Image | A Link to the Past ReMixed"
 
 description: |
   🎮 THE LEGEND OF ZELDA | 1986
@@ -68,13 +45,14 @@ description: |
   📀 SOUND & DRAMA - Disc 1 | https://www.youtube.com/playlist?list=PLBNIgAUZ_rDk
   📀 SOUND & DRAMA - Disc 2 | https://www.youtube.com/playlist?list=PLU62dbJRJKtk
   📀 SOUND & DRAMA | https://www.youtube.com/playlist?list=PLKJt4yrWp6pE
+  📀 Arranged Tracks - Andrew James Thomas | https://www.youtube.com/playlist?list=PLIqHRek99GqY
+  📀 Mirror Image - A Link to the Past ReMixed | https://www.youtube.com/playlist?list=PLTaTZP536Tn4
   📀 Complete OST | https://www.youtube.com/playlist?list=PL90QAKwVH1t77ou014gVjbIRxt-b35jSJ
 
-thumbnail: "D:/@Seyfer/Proyectos/@YouTube/OST/02 In Progress/The Legend of Zelda/03 The Legend of Zelda - A Link to the Past - 1991/04 The Legend of Zelda SOUND & DRAMA/images/miniatura1.png"
+thumbnail: "D:/@Seyfer/Proyectos/@YouTube/OST/02 In Progress/The Legend of Zelda/03 The Legend of Zelda - A Link to the Past - 1991/06 Mirror Image - A Link to the Past ReMixed/images/miniatura1.png"
 
 playlists:
-  - PLU62dbJRJKtk # SOUND & DRAMA - Disc 2
-  - PLKJt4yrWp6pE # SOUND & DRAMA
+  - PLTaTZP536Tn4 # Mirror Image - A Link to the Past ReMixed
   - PL90QAKwVH1t77ou014gVjbIRxt-b35jSJ # The Legend of Zelda: A Link to the Past Complete OST
 
 made_for_kids: false
@@ -87,6 +65,6 @@ game: game # not used
 
 publication:
   # Fecha en formato ISO 8601: YYYY-MM-DDTHH:MM:SS
-  first_publish_at: "2027-01-03T08:00:00"
+  first_publish_at: "2026-12-31T06:00:00"
   timezone: "Europe/Paris"
   interval_days: 1
