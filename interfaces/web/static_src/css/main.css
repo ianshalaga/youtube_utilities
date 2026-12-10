@@ -413,8 +413,19 @@
    6. FORMULARIOS (VIDEO MUSIC FORM)
    ============================================================ */
 @layer components {
-  .form-layout {
-    @apply space-y-6;
+  .video-music-form {
+    @apply grid
+           grid-cols-1
+           gap-6
+           sm:grid-cols-2;
+  }
+
+  .video-music-form .form-group[data-form-field="audios_dir"],
+  .video-music-form .form-group[data-form-field="video_path"],
+  .video-music-form .form-actions,
+  .video-music-form > [role="alert"],
+  .video-music-form > .file-browser-panel {
+    grid-column: 1 / -1;
   }
 
   .form-group {
@@ -474,8 +485,7 @@
     ),
   .video-music-form select,
   .video-music-form textarea {
-    @apply w-full
-           rounded-lg
+    @apply rounded-lg
            border-2
            border-gray-600
            bg-slate-800
@@ -485,6 +495,15 @@
            outline-none
            transition-colors
            duration-200;
+  }
+
+  .video-music-form
+    input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not(
+      [type="button"]
+    ):not([type="number"]),
+  .video-music-form select,
+  .video-music-form textarea {
+    width: 100%;
   }
 
   .video-music-form input:focus,
@@ -501,8 +520,101 @@
   }
 
   .video-music-form input[type="number"] {
-    width: 5.5rem;
+    width: 6.5rem;
     padding-inline: 0.75rem;
+    appearance: textfield;
+  }
+
+  .video-music-form input[type="number"]::-webkit-inner-spin-button,
+  .video-music-form input[type="number"]::-webkit-outer-spin-button {
+    appearance: none;
+    margin: 0;
+  }
+
+  .number-field-control {
+    @apply flex
+           items-stretch
+           gap-2;
+  }
+
+  .number-stepper {
+    @apply flex
+           flex-col
+           gap-1;
+  }
+
+  .number-step-button {
+    @apply flex
+           min-h-5
+           w-8
+           flex-1
+           items-center
+           justify-center
+           rounded-md
+           border
+           border-indigo-500/50
+           bg-indigo-950/60
+           text-lg
+           font-bold
+           leading-none
+           text-indigo-200
+           transition-colors
+           duration-150
+           hover:border-indigo-300
+           hover:bg-indigo-800
+           hover:text-white
+           focus-visible:outline-2
+           focus-visible:outline-offset-2
+           focus-visible:outline-green-500;
+  }
+
+  .path-breadcrumb {
+    @apply flex
+           flex-wrap
+           items-center
+           gap-1.5
+           text-sm;
+  }
+
+  .path-breadcrumb:empty {
+    display: none;
+  }
+
+  .path-segment {
+    @apply rounded-md
+           px-2
+           py-1
+           text-gray-100;
+    overflow-wrap: anywhere;
+  }
+
+  .path-segment-button {
+    border: 1px solid rgb(255 255 255 / 15%);
+    cursor: pointer;
+    font: inherit;
+    transition:
+      filter 150ms ease,
+      border-color 150ms ease;
+  }
+
+  .path-segment-button:hover {
+    border-color: rgb(255 255 255 / 45%);
+    filter: brightness(1.2);
+  }
+
+  .path-segment-button:focus-visible {
+    outline: 2px solid var(--color-green-500);
+    outline-offset: 2px;
+  }
+
+  .path-placeholder {
+    @apply text-sm
+           text-gray-500;
+  }
+
+  .path-separator {
+    @apply px-0.5
+           text-gray-500;
   }
 }
 
@@ -571,10 +683,54 @@
            text-gray-400;
   }
 
-  .browser-button-group {
+  .browser-toolbar {
     @apply flex
+           items-center
+           gap-2;
+  }
+
+  .browser-icon-button {
+    @apply flex
+           h-11
+           w-11
+           shrink-0
+           items-center
+           justify-center
+           rounded-lg
+           border
+           border-indigo-500/50
+           bg-indigo-950/50
+           text-xl
+           transition-colors
+           duration-150
+           hover:border-indigo-300
+           hover:bg-indigo-800
+           focus-visible:outline-2
+           focus-visible:outline-offset-2
+           focus-visible:outline-green-500
+           disabled:cursor-not-allowed
+           disabled:opacity-40;
+  }
+
+  .browser-icon-button-confirm {
+    @apply border-green-500/50
+           bg-green-950/50
+           hover:border-green-300
+           hover:bg-green-800;
+  }
+
+  .browser-current-selection {
+    @apply flex
+           min-h-10
            flex-wrap
-           gap-3;
+           items-center
+           gap-2
+           rounded-lg
+           border
+           border-white/10
+           bg-gray-950/60
+           px-3
+           py-2;
   }
 
   .browser-field-group {
@@ -648,11 +804,29 @@
   }
 
   .browser-entry-open-btn {
+    @apply flex
+           h-10
+           w-10
+           shrink-0
+           items-center
+           justify-center
+           rounded-lg
+           border
+           border-indigo-500/40
+           bg-indigo-950/40
+           text-lg
+           transition-colors
+           hover:border-indigo-300
+           hover:bg-indigo-800
+           focus-visible:outline-2
+           focus-visible:outline-offset-2
+           focus-visible:outline-green-500;
+  }
+
+  .browser-entry-name-btn {
     @apply min-w-0
            flex-1
            rounded-lg
-           border
-           border-transparent
            px-3
            py-2
            text-left
@@ -665,16 +839,16 @@
            focus-visible:outline-green-500;
   }
 
-  .browser-entry-select-btn {
-    @apply shrink-0
+  .browser-entry-parent-btn {
+    @apply w-full
            rounded-lg
            border
-           border-indigo-500/50
-           bg-indigo-950/40
+           border-indigo-500/30
+           bg-indigo-950/30
            px-3
            py-2
-           text-sm
-           font-bold
+           text-left
+           font-semibold
            text-indigo-200
            transition-colors
            hover:border-indigo-400

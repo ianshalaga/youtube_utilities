@@ -10,6 +10,16 @@ class VideoMusicForm(forms.Form):
         initial=15,
     )
 
+    output_dir = forms.CharField(
+        label="📁 Directorio de salida",
+        max_length=1024,
+        strip=True,
+        help_text=(
+            "Puede ser una ruta absoluta o un directorio "
+            "relativo al directorio de audios."
+        ),
+    )
+
     audios_dir = forms.CharField(
         label="🎶 Directorio de audios",
         max_length=1024,
@@ -20,16 +30,6 @@ class VideoMusicForm(forms.Form):
         label="🎞️ Video base",
         max_length=1024,
         strip=True,
-    )
-
-    output_dir = forms.CharField(
-        label="📁 Directorio de salida",
-        max_length=1024,
-        strip=True,
-        help_text=(
-            "Puede ser una ruta absoluta o un directorio "
-            "relativo al directorio de audios."
-        ),
     )
 
     def clean_audios_dir(self) -> str:

@@ -36,9 +36,15 @@ class FileBrowserService:
                 drive = Path(f"{letter}:/")
 
                 if drive.exists():
+                    volume_label = self._get_volume_label(drive)
+                    display_name = (
+                        f"{volume_label} ({letter}:)"
+                        if volume_label
+                        else f"{letter}:"
+                    )
                     drives.append(
                         {
-                            "name": f"{letter}:",
+                            "name": display_name,
                             "path": str(drive),
                             "type": "drive",
                         }
@@ -55,6 +61,50 @@ class FileBrowserService:
                 "type": "drive",
             }
         ]
+
+    @staticmethod
+    def _get_volume_label(drive: Path) -> str:
+        """Return a Windows volume label when the drive exposes one."""
+        if os.name != "nt":
+            return ""
+
+        try:
+            import ctypes
+            from ctypes import wintypes
+
+            volume_name = ctypes.create_unicode_buffer(261)
+            filesystem_name = ctypes.create_unicode_buffer(261)
+            get_volume_information = ctypes.WinDLL(
+                "kernel32",
+                use_last_error=True,
+            ).GetVolumeInformationW
+            dword_pointer = ctypes.POINTER(wintypes.DWORD)
+            get_volume_information.argtypes = [
+                wintypes.LPCWSTR,
+                wintypes.LPWSTR,
+                wintypes.DWORD,
+                dword_pointer,
+                dword_pointer,
+                dword_pointer,
+                wintypes.LPWSTR,
+                wintypes.DWORD,
+            ]
+            get_volume_information.restype = wintypes.BOOL
+
+            succeeded = get_volume_information(
+                str(drive),
+                volume_name,
+                len(volume_name),
+                None,
+                None,
+                None,
+                filesystem_name,
+                len(filesystem_name),
+            )
+        except (AttributeError, OSError, TypeError, ValueError):
+            return ""
+
+        return volume_name.value.strip() if succeeded else ""
 
     def list_directory(
         self,

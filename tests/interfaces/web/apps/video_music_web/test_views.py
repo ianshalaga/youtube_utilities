@@ -89,6 +89,24 @@ def test_index_form_submits_in_the_current_tab(
     assert b'data-file-picker-container="audios_dir"' in response.content
     assert b'data-file-picker-container="video_path"' in response.content
     assert b"file_picker.js?v=2" in response.content
+    assert b"main.css?v=3" in response.content
+    assert b"video_music_form.js?v=2" in response.content
+    assert b"shared/js/path_badges.js?v=1" in response.content
+    assert b"file_browser/js/browser.js?v=2" in response.content
+    assert b'id="file-browser-parent"' not in response.content
+    assert b'class="path-breadcrumb"' in response.content
+    assert (
+        response.content.index(b'id="file-browser-drives"')
+        < response.content.index(b'id="file-browser-refresh"')
+        < response.content.index(b'id="file-browser-confirm"')
+    )
+    assert (
+        response.content.index(b"id_max_items_per_dir")
+        < response.content.index(b"id_output_dir")
+        < response.content.index(b"id_audios_dir")
+        < response.content.index(b"id_video_path")
+    )
+    assert b'max="999"' not in response.content
     assert "🎬 Generar vídeos".encode() in response.content
     assert b"Guardar valores predeterminados" not in response.content
 
@@ -425,7 +443,7 @@ def test_job_result_returns_page_for_completed_job(
     assert "✅ Completada".encode() in response.content
     assert b"completed" not in response.content
     assert b"Volver a Video Music" in response.content
-    assert b"video-music-form" not in response.content
+    assert b'<form method="post"' not in response.content
     assert (
         response.content.index(b"Volver a Video Music")
         < response.content.index(b"Detalle de las pistas")

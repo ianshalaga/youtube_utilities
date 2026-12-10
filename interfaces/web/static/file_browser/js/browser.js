@@ -1,9 +1,8 @@
 document.addEventListener("DOMContentLoaded", () => {
   const drivesButton = document.getElementById("file-browser-drives");
-  const parentButton = document.getElementById("file-browser-parent");
   const refreshButton = document.getElementById("file-browser-refresh");
-  const pathInput = document.getElementById("file-browser-path");
-  const selectedPathInput = document.getElementById(
+  const pathDisplay = document.getElementById("file-browser-path");
+  const selectedPathDisplay = document.getElementById(
     "file-browser-selected-path",
   );
   const statusElement = document.getElementById("file-browser-status");
@@ -12,19 +11,31 @@ document.addEventListener("DOMContentLoaded", () => {
 
   if (
     !drivesButton ||
-    !parentButton ||
     !refreshButton ||
-    !pathInput ||
-    !selectedPathInput ||
+    !pathDisplay ||
+    !selectedPathDisplay ||
     !statusElement ||
     !entriesList ||
-    !confirmButton
+    !confirmButton ||
+    !window.PathBadges
   ) {
     return;
   }
 
   const browserUrl = "/file-browser/";
   const selectionUrl = "/file-browser/select/";
+  const audioExtensions = new Set([
+    "aac", "aiff", "aif", "alac", "ape", "flac", "m4a", "mp3",
+    "oga", "ogg", "opus", "wav", "wma",
+  ]);
+  const videoExtensions = new Set([
+    "avi", "flv", "m2ts", "m4v", "mkv", "mov", "mp4", "mpeg",
+    "mpg", "mts", "ts", "vob", "webm", "wmv",
+  ]);
+  const imageExtensions = new Set([
+    "avif", "bmp", "gif", "heic", "ico", "jpeg", "jpg", "png",
+    "svg", "tif", "tiff", "webp",
+  ]);
 
   let activeTarget = null;
 
@@ -48,7 +59,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function clearSelection() {
     selectedEntry = null;
-    selectedPathInput.value = "";
+    window.PathBadges.render(selectedPathDisplay, "");
     confirmButton.disabled = true;
   }
 
@@ -56,10 +67,56 @@ document.addEventListener("DOMContentLoaded", () => {
     entriesList.replaceChildren();
   }
 
+  function getEntryEmoji(entry) {
+    if (entry.type === "directory") {
+      return "";
+    }
+
+    if (entry.type === "drive") {
+      return "💽";
+    }
+
+    const extension = entry.name.split(".").pop().toLowerCase();
+    if (audioExtensions.has(extension)) {
+      return "🎵";
+    }
+
+    if (videoExtensions.has(extension)) {
+      return "🎬";
+    }
+
+    if (imageExtensions.has(extension)) {
+      return "🖼️";
+    }
+
+    return "📄";
+  }
+
+  function addParentEntry() {
+    const parentPath = currentPath ? getParentPath(currentPath) : null;
+
+    if (parentPath === null) {
+      return false;
+    }
+
+    const item = document.createElement("li");
+    item.className = "browser-entry-item";
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "browser-entry-parent-btn";
+    button.textContent = "⬆️ Directorio superior";
+    button.addEventListener("click", () => openDirectory(parentPath));
+    item.appendChild(button);
+    entriesList.appendChild(item);
+
+    return true;
+  }
+
   function renderEntries(entries) {
     clearEntries();
+    const hasParentEntry = addParentEntry();
 
-    if (entries.length === 0) {
+    if (entries.length === 0 && !hasParentEntry) {
       const item = document.createElement("li");
       item.className = "browser-entry-empty";
       item.textContent = "No hay elementos para mostrar.";
@@ -71,35 +128,26 @@ document.addEventListener("DOMContentLoaded", () => {
       const item = document.createElement("li");
       item.className = "browser-entry-item";
 
-      const isDirectory = entry.type === "directory" || entry.type === "drive";
-
-      const openButton = document.createElement("button");
-      openButton.type = "button";
-      openButton.className = "browser-entry-open-btn";
-      openButton.textContent = `${isDirectory ? "📁" : "📄"} ${entry.name}`;
-
-      openButton.addEventListener("click", () => {
-        if (isDirectory) {
-          openDirectory(entry.path);
-        } else {
-          selectEntry(entry);
-        }
-      });
-
-      item.appendChild(openButton);
-
-      if (entry.type !== "drive") {
-        const selectButton = document.createElement("button");
-        selectButton.type = "button";
-        selectButton.className = "browser-entry-select-btn";
-        selectButton.textContent = "Seleccionar";
-
-        selectButton.addEventListener("click", () => {
-          selectEntry(entry);
-        });
-
-        item.appendChild(selectButton);
+      if (entry.type === "directory" || entry.type === "drive") {
+        const openButton = document.createElement("button");
+        openButton.type = "button";
+        openButton.className = "browser-entry-open-btn";
+        openButton.textContent = "📂";
+        openButton.title = `Abrir ${entry.name}`;
+        openButton.setAttribute("aria-label", `Abrir ${entry.name}`);
+        openButton.addEventListener("click", () => openDirectory(entry.path));
+        item.appendChild(openButton);
       }
+
+      const selectButton = document.createElement("button");
+      selectButton.type = "button";
+      selectButton.className = "browser-entry-name-btn";
+      const emoji = getEntryEmoji(entry);
+      selectButton.textContent = emoji ? `${emoji} ${entry.name}` : entry.name;
+      selectButton.title = `Seleccionar ${entry.name}`;
+      selectButton.setAttribute("aria-label", `Seleccionar ${entry.name}`);
+      selectButton.addEventListener("click", () => selectEntry(entry));
+      item.appendChild(selectButton);
 
       entriesList.appendChild(item);
     }
@@ -114,8 +162,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const data = await requestJson(`${browserUrl}?action=drives`);
 
       currentPath = "";
-      pathInput.value = "";
-      parentButton.disabled = true;
+      window.PathBadges.render(pathDisplay, currentPath);
       refreshButton.disabled = true;
 
       renderEntries(data.entries || []);
@@ -139,9 +186,10 @@ document.addEventListener("DOMContentLoaded", () => {
       const data = await requestJson(`${browserUrl}?${params.toString()}`);
 
       currentPath = data.path;
-      pathInput.value = currentPath;
+      window.PathBadges.render(pathDisplay, currentPath, {
+        onSegmentClick: openDirectory,
+      });
 
-      parentButton.disabled = false;
       refreshButton.disabled = false;
 
       renderEntries(data.entries || []);
@@ -170,9 +218,10 @@ document.addEventListener("DOMContentLoaded", () => {
       const data = await requestJson(`${browserUrl}?${params.toString()}`);
 
       currentPath = data.path || path;
-      pathInput.value = currentPath;
+      window.PathBadges.render(pathDisplay, currentPath, {
+        onSegmentClick: openDirectory,
+      });
 
-      parentButton.disabled = false;
       refreshButton.disabled = false;
 
       renderEntries(data.entries || []);
@@ -183,21 +232,31 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function getParentPath(path) {
+    const normalized = path.replace(/\\/g, "/");
+
     // En Windows, la unidad raíz debe conservarse como C:\.
-    if (/^[a-zA-Z]:[\\/]*$/.test(path)) {
+    if (/^[a-zA-Z]:\/*$/.test(normalized)) {
       return null;
     }
 
     // En otros sistemas, la raíz es /.
-    if (path === "/") {
+    if (normalized === "/") {
       return null;
     }
 
-    const trimmed = path.replace(/[\\/]+$/, "");
-    const separatorIndex = Math.max(
-      trimmed.lastIndexOf("\\"),
-      trimmed.lastIndexOf("/"),
-    );
+    const trimmed = normalized.replace(/\/+$/, "");
+
+    if (trimmed.startsWith("//")) {
+      const uncParts = trimmed.slice(2).split("/").filter(Boolean);
+
+      if (uncParts.length <= 2) {
+        return null;
+      }
+
+      return `//${uncParts.slice(0, -1).join("/")}`;
+    }
+
+    const separatorIndex = trimmed.lastIndexOf("/");
 
     if (separatorIndex < 0) {
       return null;
@@ -216,8 +275,9 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function selectEntry(entry) {
-    selectedEntry = entry;
-    selectedPathInput.value = entry.path;
+    selectedEntry =
+      entry.type === "drive" ? { ...entry, type: "directory" } : entry;
+    window.PathBadges.render(selectedPathDisplay, entry.name);
     confirmButton.disabled = false;
     setStatus(`Seleccionado: ${entry.name}`);
   }
@@ -254,7 +314,7 @@ document.addEventListener("DOMContentLoaded", () => {
       });
 
       selectedEntry = data.selection;
-      selectedPathInput.value = data.selection.path;
+      window.PathBadges.render(selectedPathDisplay, data.selection.name);
       setStatus("Selección validada correctamente.");
 
       const expectedType = activeTarget === "audios" ? "directory" : "file";
@@ -297,16 +357,6 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   drivesButton.addEventListener("click", loadDrives);
-
-  parentButton.addEventListener("click", () => {
-    const parentPath = getParentPath(currentPath);
-
-    if (parentPath === null) {
-      loadDrives();
-    } else {
-      openDirectory(parentPath);
-    }
-  });
 
   refreshButton.addEventListener("click", () => {
     if (currentPath) {

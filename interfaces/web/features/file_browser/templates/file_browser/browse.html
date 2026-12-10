@@ -10,32 +10,42 @@
             <h1 class="browser-page-title">Navegador de archivos</h1>
             <p class="browser-page-description">Selecciona una unidad, navega por sus directorios y elige una ruta.</p>
         </header>
-        <div class="browser-button-group">
+        <div class="browser-toolbar">
             <button type="button"
                     id="file-browser-drives"
-                    class="btn-secondary">
-                Unidades
-            </button>
-            <button type="button"
-                    id="file-browser-parent"
-                    disabled
-                    class="btn-secondary">
-                Directorio superior
+                    title="Unidades"
+                    aria-label="Unidades"
+                    class="browser-icon-button">
+                💽
             </button>
             <button type="button"
                     id="file-browser-refresh"
                     disabled
-                    class="btn-secondary">
-                Actualizar
+                    title="Actualizar"
+                    aria-label="Actualizar"
+                    class="browser-icon-button">
+                🔄
+            </button>
+            <button type="button"
+                    id="file-browser-confirm"
+                    disabled
+                    title="Confirmar selección"
+                    aria-label="Confirmar selección"
+                    class="browser-icon-button browser-icon-button-confirm">
+                ✅
             </button>
         </div>
         <div class="browser-field-group">
-            <label for="file-browser-path" class="form-label">Ruta actual</label>
-            <input type="text"
-                   id="file-browser-path"
-                   readonly
-                   placeholder="Selecciona una unidad o un directorio"
-                   class="form-input-readonly">
+            <p class="form-label">Ruta actual</p>
+            <div id="file-browser-path"
+                 class="path-breadcrumb"
+                 aria-label="Ruta actual"></div>
+            <div class="browser-current-selection">
+                <span class="form-help-text">Selección</span>
+                <div id="file-browser-selected-path"
+                     class="path-breadcrumb"
+                     aria-label="Elemento seleccionado"></div>
+            </div>
         </div>
         <p id="file-browser-status"
            role="status"
@@ -49,25 +59,10 @@
                 class="browser-entries-list">
             </ul>
         </div>
-        <div class="browser-selection-box-standalone">
-            <div class="browser-field-group">
-                <label for="file-browser-selected-path" class="form-label">Ruta seleccionada</label>
-                <input type="text"
-                       id="file-browser-selected-path"
-                       readonly
-                       placeholder="Ninguna ruta seleccionada"
-                       class="form-input-readonly">
-            </div>
-            <button type="button"
-                    id="file-browser-confirm"
-                    disabled
-                    class="btn-primary">
-                Confirmar selección
-            </button>
-        </div>
     </section>
 {% endblock %}
 {% block extra_scripts %}
     {{ block.super }}
-    <script src="{% static 'file_browser/js/browser.js' %}" defer></script>
+    <script src="{% static 'shared/js/path_badges.js' %}?v=1" defer></script>
+    <script src="{% static 'file_browser/js/browser.js' %}?v=3" defer></script>
 {% endblock %}

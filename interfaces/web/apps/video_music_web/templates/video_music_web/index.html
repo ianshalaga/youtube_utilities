@@ -23,7 +23,7 @@
             <h2 class="panel-title">⚙️ Parámetros de generación</h2>
             <form method="post"
                   target="_self"
-                  class="video-music-form form-layout">
+                  class="video-music-form">
                 {% csrf_token %}
                 {% if form.non_field_errors %}
                     <div role="alert"
@@ -33,22 +33,44 @@
                 {% endif %}
                 {% for field in form %}
                     <div class="form-group"
+                         data-form-field="{{ field.name }}"
                          {% if field.name == "audios_dir" or field.name == "video_path" %}
                              data-file-picker-container="{{ field.name }}"
                          {% endif %}>
                         <div class="form-label">{{ field.label_tag }}</div>
                         {% if field.name == "max_items_per_dir" %}
-                            {{ field }}
+                            <div class="number-field-control">
+                                {{ field }}
+                                <span class="number-stepper"
+                                      role="group"
+                                      aria-label="Ajustar límite de pistas">
+                                    <button type="button"
+                                            data-number-step="up"
+                                            data-number-field="{{ field.auto_id }}"
+                                            aria-label="Incrementar límite de pistas"
+                                            class="number-step-button">+</button>
+                                    <button type="button"
+                                            data-number-step="down"
+                                            data-number-field="{{ field.auto_id }}"
+                                            aria-label="Decrementar límite de pistas"
+                                            class="number-step-button">−</button>
+                                </span>
+                            </div>
+                        {% elif field.name == "audios_dir" or field.name == "video_path" %}
+                            <div id="path-preview-{{ field.name }}"
+                                 class="path-breadcrumb"
+                                 aria-hidden="true"></div>
+                            <div class="form-field-row">
+                                <div class="form-field-grow">{{ field }}</div>
+                                <button type="button"
+                                        data-file-picker="{{ field.name }}"
+                                        class="btn-secondary">
+                                    📂 Examinar
+                                </button>
+                            </div>
                         {% else %}
                             <div class="form-field-row">
                                 <div class="form-field-grow">{{ field }}</div>
-                                {% if forloop.counter == 2 or forloop.counter == 3 %}
-                                    <button type="button"
-                                            data-file-picker="{{ field.name }}"
-                                            class="btn-secondary">
-                                        📂 Examinar
-                                    </button>
-                                {% endif %}
                             </div>
                         {% endif %}
                         {% if field.help_text %}
@@ -83,32 +105,42 @@
                     Cerrar
                 </button>
             </header>
-            <div class="browser-button-group">
+            <div class="browser-toolbar">
                 <button type="button"
                         id="file-browser-drives"
-                        class="btn-secondary">
-                    Unidades
-                </button>
-                <button type="button"
-                        id="file-browser-parent"
-                        disabled
-                        class="btn-secondary">
-                    Directorio superior
+                        title="Unidades"
+                        aria-label="Unidades"
+                        class="browser-icon-button">
+                    💽
                 </button>
                 <button type="button"
                         id="file-browser-refresh"
                         disabled
-                        class="btn-secondary">
-                    Actualizar
+                        title="Actualizar"
+                        aria-label="Actualizar"
+                        class="browser-icon-button">
+                    🔄
+                </button>
+                <button type="button"
+                        id="file-browser-confirm"
+                        disabled
+                        title="Confirmar selección"
+                        aria-label="Confirmar selección"
+                        class="browser-icon-button browser-icon-button-confirm">
+                    ✅
                 </button>
             </div>
             <div class="form-group">
-                <label for="file-browser-path" class="form-label">Ruta actual</label>
-                <input type="text"
-                       id="file-browser-path"
-                       readonly
-                       placeholder="Cargando ubicación…"
-                       class="form-input-readonly">
+                <p class="form-label">Ruta actual</p>
+                <div id="file-browser-path"
+                     class="path-breadcrumb"
+                     aria-label="Ruta actual"></div>
+                <div class="browser-current-selection">
+                    <span class="form-help-text">Selección</span>
+                    <div id="file-browser-selected-path"
+                         class="path-breadcrumb"
+                         aria-label="Elemento seleccionado"></div>
+                </div>
             </div>
             <p id="file-browser-status"
                role="status"
@@ -122,27 +154,13 @@
                     class="browser-entries-list">
                 </ul>
             </div>
-            <div class="browser-selection-box">
-                <div class="form-group">
-                    <label for="file-browser-selected-path" class="form-label">Ruta seleccionada</label>
-                    <input type="text"
-                           id="file-browser-selected-path"
-                           readonly
-                           placeholder="Ninguna ruta seleccionada"
-                           class="form-input-readonly">
-                </div>
-                <button type="button"
-                        id="file-browser-confirm"
-                        disabled
-                        class="btn-primary">
-                    Confirmar selección
-                </button>
-            </div>
         </section>
     </section>
 {% endblock %}
 {% block extra_scripts %}
     {{ block.super }}
-    <script src="{% static 'file_browser/js/browser.js' %}" defer></script>
+    <script src="{% static 'shared/js/path_badges.js' %}?v=1" defer></script>
+    <script src="{% static 'file_browser/js/browser.js' %}?v=3" defer></script>
     <script src="{% static 'video_music_web/js/file_picker.js' %}?v=2" defer></script>
+    <script src="{% static 'video_music_web/js/video_music_form.js' %}?v=2" defer></script>
 {% endblock %}

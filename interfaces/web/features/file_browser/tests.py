@@ -1,10 +1,11 @@
 
 import tempfile
 from pathlib import Path
+from unittest.mock import patch
 
 from django.test import TestCase
 
-# from .services import FileBrowserService
+from .services import FileBrowserService
 
 
 class FileBrowserViewTests(TestCase):
@@ -25,6 +26,59 @@ class FileBrowserViewTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertIn("entries", response.json())
+
+    def test_drive_names_include_volume_label_and_letter(self):
+        with (
+            patch(
+                "interfaces.web.features.file_browser.services.os.name",
+                "nt",
+            ),
+            patch(
+                "interfaces.web.features.file_browser.services.Path.exists",
+                autospec=True,
+                side_effect=lambda drive: drive.drive in {"C:", "D:"},
+            ),
+            patch.object(
+                FileBrowserService,
+                "_get_volume_label",
+                side_effect=lambda drive: {
+                    "C:": "Windows",
+                    "D:": "Media",
+                }.get(drive.drive, ""),
+            ),
+        ):
+            entries = FileBrowserService().list_drives()
+
+        self.assertEqual(
+            [entry["name"] for entry in entries],
+            ["Windows (C:)", "Media (D:)"],
+        )
+
+    def test_browser_page_uses_route_badges_and_icon_toolbar(self):
+        response = self.client.get("/file-browser/")
+        content = response.content
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(b'id="file-browser-path"', content)
+        self.assertIn(b'id="file-browser-selected-path"', content)
+        self.assertIn(">Selecci\u00f3n</span>".encode(), content)
+        self.assertNotIn(b"Ruta seleccionada", content)
+        self.assertLess(
+            content.index(b'id="file-browser-path"'),
+            content.index(b'id="file-browser-selected-path"'),
+        )
+        self.assertIn(b'title="Unidades"', content)
+        self.assertIn(b'title="Actualizar"', content)
+        self.assertIn(b'title="Confirmar selecci', content)
+        self.assertNotIn(b'id="file-browser-parent"', content)
+        self.assertLess(
+            content.index(b'id="file-browser-drives"'),
+            content.index(b'id="file-browser-refresh"'),
+        )
+        self.assertLess(
+            content.index(b'id="file-browser-refresh"'),
+            content.index(b'id="file-browser-confirm"'),
+        )
 
     def test_list_directory(self):
         response = self.client.get(

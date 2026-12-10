@@ -243,10 +243,12 @@ test("renders Spanish colored states and moves completed tracks last", async () 
   );
   assert.deepEqual(
     renderedTracks.map((item) => item.children[0].className),
-    ["flex flex-wrap items-center gap-2 text-sm font-semibold text-gray-400",
-      "flex flex-wrap items-center gap-2 text-sm font-semibold text-red-300",
-      "flex flex-wrap items-center gap-2 text-sm font-semibold text-blue-300",
-      "flex flex-wrap items-center gap-2 text-sm font-semibold text-green-300"],
+    [
+      "track-status-header track-status-pendiente",
+      "track-status-header track-status-error",
+      "track-status-header track-status-proceso",
+      "track-status-header track-status-exito",
+    ],
   );
   assert.ok(
     renderedTracks.every(
