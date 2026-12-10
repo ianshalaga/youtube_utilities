@@ -1,27 +1,48 @@
-album: Mirror Image | A Link to the Past ReMixed
+album: The Legend of Zelda | A Link to the Past | OST | Looped
 
 name_prefix: A Link to the Past OST
 
 videos:
-  - "01 Sam Dillard | Timeless Journey | Overworld Medley"
-  - "02 RoBKTA | Once Upon an Adventure | Title"
-  - "03 Jamphibious | Groove of the Goddess | The Goddess Appears"
-  - "04 Jeff Ball | The Young Princess Whispers in Your Dream | Opening Demo"
-  - "05 WillRock | Raining at Hyrule Castle | Hyrule Castle"
-  - "06 PROTODOME | Excuuuuuuuse Me, Princess | Princess Zelda's Rescue"
-  - "07 Yoann Turpin | Church Reflections | Church"
-  - "08 XPRTNovice | The Chicken's Tale | Kakariko Village"
-  - "09 bLiNd | Dungeon Shuffle | Sanctuary Dungeon"
-  - "10 XPRTNovice feat. Wiesty | We're the Fugawe Forest | Forest"
-  - "11 Hylian Lemon | Technicolor Thunderstorm | Dark Mountain Forest"
-  - "12 DaMonz | The Darkest World | Dark World"
-  - "13 Chimpazilla | As Above, So Below | Dark World Dungeon"
-  - "14 Fishy | Calamity | Ganon's Message, Battle with Ganon"
-  - "15 Doc Nano feat. Jeff Ball, Denis Bluteau, Kristin Naigus | The Triforce of Sorrow | Triforce Chamber"
-  - "16 DDRKirby | ISQ | A Link to the Future | Ending | Story"
-  - "17 bLiNd | Nayru's Hymn | Ending | Staff Roll"
-  - "18 DaMonz | The Dankest Chips | Dark World"
-  - "Mirror Image | A Link to the Past ReMixed"
+  - "01 Title"
+  - "02 Select Screen"
+  - "03 Opening"
+  - "04 Time of the Falling Rain"
+  - "05 Hyrule Castle"
+  - "06 Princess Zelda's Rescue"
+  - "07 Church"
+  - "08 Overworld"
+  - "09 Kakariko Village"
+  - "10 Guessing-Game House"
+  - "11 Fortune-Telling House"
+  - "12 The Soldiers of Kakariko Village"
+  - "13 Cave"
+  - "14 Sanctuary Dungeon"
+  - "15 Boss Battle"
+  - "16 Boss Clear Fanfare"
+  - "17 Turned Into a Rabbit!"
+  - "18 Forest"
+  - "19 Master Sword"
+  - "20 Priest"
+  - "21 Dark World"
+  - "22 Dark Mountain Forest"
+  - "23 Dark World Dungeon"
+  - "24 Crystal"
+  - "25 The Goddess Appears"
+  - "26 The Priest Transforms Into Ganon"
+  - "27 Ganon's Massage"
+  - "28 Battle With Ganon"
+  - "29 Triforce Chamber"
+  - "30 Ending"
+  - "31 Staff Roll"
+  - "32 Overworld"
+  - "33 Guessing-Game House"
+  - "34 Sanctuary Dungeon"
+  - "35 Hyrule Castle"
+  - "36 Forest"
+  - "37 Dark World"
+  - "38 The Goddess Appears"
+  - "39 Kakariko Village"
+  - "The Legend of Zelda | A Link to the Past | OST | Looped"
 
 description: |
   🎮 THE LEGEND OF ZELDA | 1986
@@ -47,12 +68,14 @@ description: |
   📀 SOUND & DRAMA | https://www.youtube.com/playlist?list=PLKJt4yrWp6pE
   📀 Arranged Tracks - Andrew James Thomas | https://www.youtube.com/playlist?list=PLIqHRek99GqY
   📀 Mirror Image - A Link to the Past ReMixed | https://www.youtube.com/playlist?list=PLTaTZP536Tn4
+  📀 SNES - Gamerip Tracks - Hi-Fi Render | https://www.youtube.com/playlist?list=PLau3vSgJ2tYM
+  📀 OST - Looped | https://www.youtube.com/playlist?list=PLSNXWqGXgDqQ
   📀 Complete OST | https://www.youtube.com/playlist?list=PL90QAKwVH1t77ou014gVjbIRxt-b35jSJ
 
-thumbnail: "D:/@Seyfer/Proyectos/@YouTube/OST/02 In Progress/The Legend of Zelda/03 The Legend of Zelda - A Link to the Past - 1991/06 Mirror Image - A Link to the Past ReMixed/images/miniatura1.png"
+thumbnail: "D:/@Seyfer/Proyectos/@YouTube/OST/02 In Progress/The Legend of Zelda/03 The Legend of Zelda - A Link to the Past - 1991/07 SNES - Gamerip Tracks - Hi-Fi Render/images/miniatura1.png"
 
 playlists:
-  - PLTaTZP536Tn4 # Mirror Image - A Link to the Past ReMixed
+  - PLSNXWqGXgDqQ # The Legend of Zelda: A Link to the Past OST Looped
   - PL90QAKwVH1t77ou014gVjbIRxt-b35jSJ # The Legend of Zelda: A Link to the Past Complete OST
 
 made_for_kids: false
@@ -65,6 +88,6 @@ game: game # not used
 
 publication:
   # Fecha en formato ISO 8601: YYYY-MM-DDTHH:MM:SS
-  first_publish_at: "2026-12-31T06:00:00"
+  first_publish_at: "2027-01-07T16:00:00"
   timezone: "Europe/Paris"
   interval_days: 1
