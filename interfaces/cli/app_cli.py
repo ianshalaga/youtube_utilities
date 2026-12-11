@@ -25,6 +25,8 @@ from applications.video_music.processor import VideoMusicProcessor
 from applications.video_music.input import VideoMusicInput
 from applications.video_joiner.processor import VideoJoinerProcessor
 from applications.video_joiner.console import VideoJoinerConsole
+from applications.video_music_joiner.input import VideoMusicJoinerInput
+from applications.video_music_joiner.processor import VideoMusicJoinerProcessor
 from applications.ranking_system.create_db import create_db
 from applications.ranking_system.loaders.load_legacy import (
     run as load_legacy,
@@ -113,6 +115,46 @@ def run_video_joiner(config: ConfigManager) -> None:
         timestamps_secuence=config.video_joiner_default_timestamps_secuence,
         extra_description=config.video_joiner_default_extra_description,
     )
+
+
+def run_video_music_joiner(config: ConfigManager) -> None:
+    """Create music videos and join them into one compilation workflow."""
+    audios_dir = Path(config.video_music_joiner_default_audios_dir)
+    music_input = VideoMusicInput(
+        max_items_per_dir=config.video_music_joiner_max_items_per_dir,
+        audios_dir=audios_dir,
+        video_path=Path(config.video_music_joiner_default_video_path),
+        output_dir=audios_dir / config.video_music_joiner_default_output_dir,
+    )
+    videos_dir = music_input.output_dir
+    end_screens_dir = (
+        Path(config.video_music_joiner_end_screens_dir)
+        if config.video_music_joiner_end_screens_dir
+        else None
+    )
+    input_data = VideoMusicJoinerInput(
+        video_music=music_input,
+        joiner_output_dir=videos_dir / config.video_music_joiner_joiner_output_dir,
+        video_name=config.video_music_joiner_video_name,
+        target_duration=config.video_music_joiner_target_duration,
+        end_screens_dir=end_screens_dir,
+        random_end_screen=config.video_music_joiner_random_end_screen,
+        timestamps_prefix=config.video_music_joiner_timestamps_prefix,
+        timestamps_secuence=config.video_music_joiner_timestamps_secuence,
+        extra_description=config.video_music_joiner_extra_description,
+    )
+    video_music_processor = VideoMusicProcessorFactory.create_processor(config)
+    process_runner = ProcessRunner()
+    video_joiner_processor = VideoJoinerProcessor(
+        mkvmerge_runner=MKVMergeRunner(process_runner),
+        ffprobe_provider=FFProbeProvider(process_runner),
+        max_items_per_dir=config.video_music_joiner_joiner_max_items_per_dir,
+        console=VideoJoinerConsole(),
+    )
+    VideoMusicJoinerProcessor(
+        video_music_processor=video_music_processor,
+        video_joiner_processor=video_joiner_processor,
+    ).process(input_data)
 
 
 def run_video_converter(config: ConfigManager) -> None:
@@ -301,6 +343,7 @@ def build_parser() -> argparse.ArgumentParser:
         choices=[
             "video_music",
             "video_joiner",
+            "video_music_joiner",
             "video_converter",
             "create_db",
             "load_legacy",
@@ -372,6 +415,7 @@ def main() -> None:
     commands = {
         "video_music": lambda: run_video_music(config),
         "video_joiner": lambda: run_video_joiner(config),
+        "video_music_joiner": lambda: run_video_music_joiner(config),
         "video_converter": lambda: run_video_converter(config),
         "create_db": run_create_db,
         "load_legacy": run_load_legacy,

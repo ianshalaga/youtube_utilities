@@ -317,14 +317,14 @@ document.addEventListener("DOMContentLoaded", () => {
       window.PathBadges.render(selectedPathDisplay, data.selection.name);
       setStatus("Selección validada correctamente.");
 
-      const expectedType = activeTarget === "audios" ? "directory" : "file";
+      const expectedType = activeTarget === "video" ? "file" : "directory";
 
       if (data.selection.type !== expectedType) {
         confirmButton.disabled = false;
 
         setStatus(
-          activeTarget === "audios"
-            ? "Debes seleccionar un directorio de canciones."
+          activeTarget !== "video"
+            ? "Debes seleccionar un directorio."
             : "Debes seleccionar un archivo de vídeo.",
         );
 
@@ -346,14 +346,20 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   window.addEventListener("file-browser-open", (event) => {
-    const target = event.detail?.target;
+    const { target, path, startAtDrives } = event.detail || {};
 
-    if (!["audios", "video"].includes(target)) {
+    if (!["audios", "video", "directory"].includes(target)) {
       return;
     }
 
     activeTarget = target;
-    loadDefaultLocation(target);
+    if (typeof path === "string" && path.trim()) {
+      openDirectory(path.trim());
+    } else if (startAtDrives) {
+      loadDrives();
+    } else {
+      loadDefaultLocation(target);
+    }
   });
 
   drivesButton.addEventListener("click", loadDrives);

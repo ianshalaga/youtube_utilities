@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}⏳ Progreso de Video Joiner | YouTube Utilities{% endblock %}
+{% block content %}
+<section class="page-container">
+    <header class="page-header"><h1 class="page-title">⏳ Progreso de Video Joiner</h1><p class="page-description">Consulta el avance de cada parte de la compilación.</p></header>
+    <section class="panel"><h2 class="panel-title">🎮 Información del trabajo</h2>
+        <p class="job-meta-item"><strong class="job-meta-label">Identificador:</strong> {{ job.job_id }}</p>
+        <p class="job-meta-status-row"><strong class="job-meta-label">Estado:</strong>
+            <span id="job-status" class="status-badge {% if job.status == 'running' %}status-badge-proceso{% elif job.status == 'completed' %}status-badge-exito{% elif job.status == 'failed' %}status-badge-error{% else %}status-badge-espera{% endif %}">{% if job.status == 'running' %}🔄 En procesamiento{% elif job.status == 'completed' %}✅ Completado{% elif job.status == 'failed' %}❌ Fallido{% else %}⏳ En espera{% endif %}</span>
+        </p><p id="job-message" class="job-message">{{ job.message }}</p>
+        {% if job.error_message %}<div id="job-error" role="alert" class="alert-error">⚠️ <strong>Error:</strong><p class="alert-error-detail">{{ job.error_message }}</p></div>{% endif %}
+    </section>
+    <section class="section-group"><h2 class="panel-title">📊 Progreso</h2><div class="stats-grid-progress">
+        <div class="stat-card stat-card-indigo"><p class="stat-label">🎞️ Vídeos detectados</p><p id="total-videos" class="stat-value-indigo">{{ job.total_videos }}</p></div>
+        <div class="stat-card stat-card-green"><p class="stat-label">✅ Partes completadas</p><p class="stat-value-green"><span id="completed-parts">{{ job.completed_parts }}</span><span class="stat-separator"> / </span><span id="total-parts">{{ job.total_parts }}</span></p></div>
+        <div class="stat-card stat-card-red"><p class="stat-label">❌ Partes fallidas</p><p id="failed-parts" class="stat-value-red">{{ job.failed_parts }}</p></div>
+    </div></section>
+    <section class="panel"><h2 class="panel-title">🎬 Partes de la compilación</h2>
+        <ul id="part-list" class="track-list">{% for part in job.parts %}<li class="track-card">
+            <div class="track-status-header {% if part.status == 'completed' %}track-status-exito{% elif part.status == 'failed' %}track-status-error{% elif part.status == 'running' %}track-status-proceso{% else %}track-status-pendiente{% endif %}">
+                {% if part.status == 'completed' %}✅ Completada{% elif part.status == 'failed' %}❌ Fallida{% elif part.status == 'running' %}🔄 En proceso{% else %}⏳ Pendiente{% endif %}<span class="track-separator">|</span><strong>Parte {{ part.index }}</strong>
+            </div><p class="track-message">{{ part.videos|join:", " }}</p>{% if part.output_path %}<p class="track-output-path">📁 {{ part.output_path }}</p>{% endif %}{% if part.error_message %}<p class="track-error">⚠️ {{ part.error_message }}</p>{% endif %}</li>{% endfor %}</ul>
+    </section>
+</section>
+<div id="job-progress-config" data-status-url="{% url 'video_joiner:job_status' job_id=job.job_id %}" data-result-url="{% url 'video_joiner:job_result' job_id=job.job_id %}"></div>
+<script src="{% static 'video_joiner_web/js/job_progress.js' %}?v=1" defer></script>
+{% endblock %}

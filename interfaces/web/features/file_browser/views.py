@@ -66,9 +66,11 @@ class FileBrowserView(View):
                 configured_path = config.video_music_default_audios_dir
             elif target == "video":
                 configured_path = config.video_music_default_video_path
+            elif target == "directory":
+                configured_path = config.video_joiner_default_videos_dir
             else:
                 return JsonResponse({
-                    "error": "Target must be 'audios' or 'video'.",
+                    "error": "Target must be 'audios', 'video' or 'directory'.",
                 }, status=400)
 
             try:

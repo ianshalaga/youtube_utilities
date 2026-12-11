@@ -71,6 +71,7 @@ class VideoJoinerProcessor:
         timestamps_prefix: str = "",
         timestamps_secuence: bool = True,
         extra_description: str | None = None,
+        recursive: bool = False,
     ) -> None:
         try:
             self._process(
@@ -83,6 +84,7 @@ class VideoJoinerProcessor:
                 timestamps_prefix=timestamps_prefix,
                 timestamps_secuence=timestamps_secuence,
                 extra_description=extra_description,
+                recursive=recursive,
             )
         except Exception as error:
             if self._console is not None:
@@ -100,7 +102,8 @@ class VideoJoinerProcessor:
         random_end_screen: bool = False,
         timestamps_prefix: str = "",
         timestamps_secuence: bool = True,
-        extra_description: str | None = None
+        extra_description: str | None = None,
+        recursive: bool = False,
     ) -> None:
 
         if not videos_dir.exists():
@@ -110,7 +113,8 @@ class VideoJoinerProcessor:
 
         videos = MediaDiscoveryService.discover(
             videos_dir,
-            self._config.video_supported_extensions
+            self._config.video_supported_extensions,
+            recursive=recursive,
         )
 
         if not videos:

@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% load static %}
+{% block extra_head %}
+    {{ block.super }}
+    <link rel="stylesheet" href="{% static 'video_joiner_web/css/form.css' %}?v=1">
+{% endblock %}
+{% block title %}🎞️ Video Joiner | ⚙️ YouTube Utilities{% endblock %}
+{% block content %}
+    <section class="page-container">
+        <header class="page-header">
+            <h1 class="page-title">🎞️ Video Joiner</h1>
+            <p class="page-description">Une vídeos compatibles, crea compilaciones por duración y genera sus marcas de tiempo.</p>
+        </header>
+        <section class="panel">
+            <h2 class="panel-title">⚙️ Parámetros de unión</h2>
+            <form method="post" class="video-music-form video-joiner-form-grid">
+                {% csrf_token %}
+                {% if form.non_field_errors %}<div role="alert" class="alert-error video-joiner-form-error">{{ form.non_field_errors }}</div>{% endif %}
+                {% for field in form %}
+                    <div class="form-group video-joiner-field video-joiner-field-{{ field.name }}" data-form-field="{{ field.name }}"
+                         {% if field.name == "videos_dir" or field.name == "end_screens_dir" %}data-file-picker-container="{{ field.name }}"{% endif %}>
+                        <div class="form-label">{{ field.label_tag }}</div>
+                        {% if field.name == "videos_dir" or field.name == "end_screens_dir" %}
+                            <div id="path-preview-{{ field.name }}" class="path-breadcrumb" aria-hidden="true"></div>
+                            <div class="form-field-row"><div class="form-field-grow">{{ field }}</div>
+                                <button type="button" data-file-picker="{{ field.name }}" class="btn-secondary">📂 Examinar</button></div>
+                        {% else %}<div class="form-field-row"><div class="form-field-grow">{{ field }}</div></div>{% endif %}
+                        {% if field.help_text %}<p class="form-help-text">{{ field.help_text }}</p>{% endif %}
+                        {% for error in field.errors %}<p role="alert" class="form-error-text">⚠️ {{ error }}</p>{% endfor %}
+                    </div>
+                {% endfor %}
+                <div class="form-actions"><button type="submit" class="btn-primary">🎬 Unir vídeos</button></div>
+            </form>
+        </section>
+        <section id="file-browser-panel" hidden data-target="" class="file-browser-panel is-hidden">
+            <header class="browser-header"><div class="browser-title-group"><h2 class="panel-title">📂 Navegador de archivos</h2>
+                <p id="file-browser-description" class="browser-description">Selecciona un directorio.</p></div>
+                <button type="button" id="file-browser-close" class="btn-neutral">Cerrar</button></header>
+            <div class="browser-toolbar"><button type="button" id="file-browser-drives" title="Unidades" aria-label="Unidades" class="browser-icon-button">💽</button>
+                <button type="button" id="file-browser-refresh" disabled title="Actualizar" aria-label="Actualizar" class="browser-icon-button">🔄</button>
+                <button type="button" id="file-browser-confirm" disabled title="Confirmar selección" aria-label="Confirmar selección" class="browser-icon-button browser-icon-button-confirm">✅</button></div>
+            <div class="form-group"><p class="form-label">Ruta actual</p><div id="file-browser-path" class="path-breadcrumb" aria-label="Ruta actual"></div>
+                <div class="browser-current-selection"><span class="form-help-text">Selección</span><div id="file-browser-selected-path" class="path-breadcrumb" aria-label="Directorio seleccionado"></div></div></div>
+            <p id="file-browser-status" role="status" aria-live="polite" class="browser-status">Selecciona una ubicación para comenzar.</p>
+            <div class="browser-entries-container"><ul id="file-browser-entries" aria-label="Contenido del directorio" class="browser-entries-list"></ul></div>
+        </section>
+    </section>
+{% endblock %}
+{% block extra_scripts %}
+    {{ block.super }}
+    <script src="{% static 'shared/js/path_badges.js' %}?v=1" defer></script>
+    <script src="{% static 'file_browser/js/browser.js' %}?v=4" defer></script>
+    <script src="{% static 'video_joiner_web/js/file_picker.js' %}?v=2" defer></script>
+{% endblock %}

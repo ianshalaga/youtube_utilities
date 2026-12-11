@@ -13,7 +13,9 @@ class MediaDiscoveryService:
     @staticmethod
     def discover(
         directory: Path,
-        supported_extensions: Iterable[str]
+        supported_extensions: Iterable[str],
+        *,
+        recursive: bool = False,
     ) -> list[Path]:
         """
         Descubre y ordena archivos multimedia dentro de un directorio.
@@ -36,8 +38,9 @@ class MediaDiscoveryService:
             if extension.strip().lstrip(".")
         }
 
+        paths = directory.rglob("*") if recursive else directory.iterdir()
         return sorted(
-            p for p in directory.iterdir()
+            p for p in paths
             if p.is_file()
             and p.suffix.lower().lstrip(".") in normalized_extensions
         )

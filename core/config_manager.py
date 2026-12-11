@@ -176,11 +176,11 @@ class ConfigManager:
         return self._config["apps"]["video_joiner"]["default_video_name"]
 
     @property
-    def video_joiner_default_target_duration(self) -> int:
+    def video_joiner_default_target_duration(self) -> int | None:
         return self._config["apps"]["video_joiner"]["default_target_duration"]
 
     @property
-    def video_joiner_default_end_screens_dir(self) -> str:
+    def video_joiner_default_end_screens_dir(self) -> str | None:
         return self._config["apps"]["video_joiner"]["default_end_screens_dir"]
 
     @property
@@ -196,8 +196,96 @@ class ConfigManager:
         return self._config["apps"]["video_joiner"]["default_extra_description"]
 
     @property
-    def video_joiner_default_timestamps_secuence(self) -> list:
+    def video_joiner_default_timestamps_secuence(self) -> bool:
         return self._config["apps"]["video_joiner"]["default_timestamps_secuence"]
+
+    def update_video_joiner_defaults(
+        self,
+        *,
+        max_items_per_dir: int,
+        default_videos_dir: str | Path,
+        default_output_dir: str | Path,
+        default_video_name: str,
+        default_target_duration: int | None,
+        default_end_screens_dir: str | Path | None,
+        default_random_end_screen: bool,
+        default_timestamps_prefix: str,
+        default_timestamps_secuence: bool,
+        default_extra_description: str,
+    ) -> None:
+        """Update and persist Video Joiner defaults."""
+        settings = self._config["apps"]["video_joiner"]
+        settings.update({
+            "max_items_per_dir": max_items_per_dir,
+            "default_videos_dir": Path(default_videos_dir).as_posix(),
+            "default_output_dir": Path(default_output_dir).as_posix(),
+            "default_video_name": default_video_name,
+            "default_target_duration": default_target_duration,
+            "default_end_screens_dir": (
+                Path(default_end_screens_dir).as_posix()
+                if default_end_screens_dir else None
+            ),
+            "default_random_end_screen": default_random_end_screen,
+            "default_timestamps_prefix": default_timestamps_prefix,
+            "default_timestamps_secuence": default_timestamps_secuence,
+            "default_extra_description": default_extra_description,
+        })
+        self.save()
+
+    # ───────────────────────────────
+    # VIDEO MUSIC JOINER @@@@
+    # ───────────────────────────────
+    @property
+    def video_music_joiner_max_items_per_dir(self) -> int:
+        return self._config["apps"]["video_music_joiner"]["max_items_per_dir"]
+
+    @property
+    def video_music_joiner_default_audios_dir(self) -> str:
+        return self._config["apps"]["video_music_joiner"]["default_audios_dir"]
+
+    @property
+    def video_music_joiner_default_video_path(self) -> str:
+        return self._config["apps"]["video_music_joiner"]["default_video_path"]
+
+    @property
+    def video_music_joiner_default_output_dir(self) -> str:
+        return self._config["apps"]["video_music_joiner"]["default_output_dir"]
+
+    @property
+    def video_music_joiner_joiner_max_items_per_dir(self) -> int:
+        return self._config["apps"]["video_music_joiner"]["video_joiner_max_items_per_dir"]
+
+    @property
+    def video_music_joiner_joiner_output_dir(self) -> str:
+        return self._config["apps"]["video_music_joiner"]["video_joiner_default_output_dir"]
+
+    @property
+    def video_music_joiner_video_name(self) -> str:
+        return self._config["apps"]["video_music_joiner"]["video_joiner_default_video_name"]
+
+    @property
+    def video_music_joiner_target_duration(self) -> int:
+        return self._config["apps"]["video_music_joiner"]["default_target_duration"]
+
+    @property
+    def video_music_joiner_end_screens_dir(self) -> str | None:
+        return self._config["apps"]["video_music_joiner"]["default_end_screens_dir"]
+
+    @property
+    def video_music_joiner_random_end_screen(self) -> bool:
+        return self._config["apps"]["video_music_joiner"]["default_random_end_screen"]
+
+    @property
+    def video_music_joiner_timestamps_prefix(self) -> str:
+        return self._config["apps"]["video_music_joiner"]["default_timestamps_prefix"]
+
+    @property
+    def video_music_joiner_timestamps_secuence(self) -> bool:
+        return self._config["apps"]["video_music_joiner"]["default_timestamps_secuence"]
+
+    @property
+    def video_music_joiner_extra_description(self) -> str:
+        return self._config["apps"]["video_music_joiner"]["default_extra_description"]
 
     # ───────────────────────────────
     # VIDEO CONVERTER @@@@
