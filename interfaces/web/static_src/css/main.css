@@ -1,8 +1,15 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Rajdhani", sans-serif;
-  --font-display: "Inknut Antiqua", serif;
+  --color-brand-green: #244e3e;
+  --color-brand-cream: #efefea;
+  --color-brand-burgundy: #7a1c1c;
+  --color-brand-green-light: #a6c4b5;
+  --color-brand-night: #1a1a1a;
+  --color-brand-surface: #14221b;
+  --color-brand-raised: #1b3026;
+  --font-sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-display: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
 /* ============================================================
@@ -14,16 +21,16 @@
            min-h-screen
            flex-col
            gap-y-6
-           bg-gray-950
+           bg-brand-night
            font-sans
-           text-gray-100
+           text-brand-cream
            antialiased;
   }
 
   .app-header {
     @apply border-b
-           border-indigo-500/30
-           bg-gray-900;
+           border-brand-green/50
+           bg-brand-surface;
   }
 
   .app-header-container {
@@ -47,7 +54,7 @@
            text-lg
            font-semibold
            tracking-tight
-           text-white
+           text-brand-cream
            sm:text-xl;
   }
 
@@ -59,14 +66,14 @@
            text-lg
            font-semibold
            tracking-tight
-           text-white
+           text-brand-cream
            sm:text-xl
            transition-colors
            duration-200
-           hover:text-indigo-300
+           hover:text-brand-cream
            focus-visible:outline-2
            focus-visible:outline-offset-4
-           focus-visible:outline-green-500;
+           focus-visible:outline-brand-cream;
   }
 
   .app-main {
@@ -84,8 +91,8 @@
   .app-footer {
     @apply mt-auto
            border-t
-           border-violet-500/30
-           bg-gray-900;
+           border-brand-burgundy/50
+           bg-brand-surface;
   }
 
   .app-footer-container {
@@ -95,18 +102,18 @@
            py-4
            text-center
            text-sm
-           text-gray-400
+           text-brand-cream/65
            sm:px-6
            lg:px-8;
   }
 
   .app-footer-separator {
     @apply mx-1
-           text-gray-600;
+           text-brand-cream/50;
   }
 
   .app-footer-credit {
-    @apply text-violet-300;
+    @apply text-brand-cream;
   }
 }
 
@@ -122,7 +129,7 @@
     @apply max-w-2xl
            text-lg
            leading-relaxed
-           text-gray-400;
+           text-brand-cream/65;
   }
 
   .home-apps-section {
@@ -139,7 +146,7 @@
     @apply h-7
            w-1
            rounded-full
-           bg-red-500;
+           bg-brand-burgundy;
   }
 
   .section-title {
@@ -147,7 +154,7 @@
            font-display
            text-xl
            font-semibold
-           text-white
+           text-brand-cream
            sm:text-2xl;
   }
 
@@ -157,7 +164,7 @@
            items-stretch
            gap-6
            sm:grid-cols-2
-           lg:grid-cols-3;
+           lg:grid-cols-4;
   }
 
   .app-card {
@@ -167,53 +174,49 @@
            h-full
            rounded-xl
            border-2
-           border-red-500/40
-           bg-gray-900
+           border-brand-green/60
+           bg-brand-night
            p-5
            no-underline
            transition-all
            duration-200
            ease-out
            hover:z-10
-           hover:border-green-500
-           hover:bg-slate-800
+           hover:bg-brand-surface
            focus-visible:outline-2
            focus-visible:outline-offset-4
-           focus-visible:outline-green-500;
-  }
-
-  .app-card-header {
-    @apply flex
-           items-center
-           gap-2;
+           focus-visible:outline-brand-cream;
   }
 
   .app-card-title {
     @apply font-display
+           text-center
            text-xl
            font-semibold
-           text-white
+           text-brand-cream
            transition-colors
            duration-200;
   }
 
-  .app-card:hover .app-card-title {
-    @apply text-indigo-300;
+  .app-card-initial {
+    @apply text-brand-green-light;
   }
 
-  .app-card-description {
-    @apply mt-3
-           text-base
-           leading-relaxed
-           text-gray-400;
+  .app-card-help {
+    @apply pointer-events-none absolute left-1/2 top-full z-20 mt-2 w-max max-w-64 -translate-x-1/2 rounded-md border border-brand-green/60 bg-brand-night px-3 py-2 text-sm font-normal leading-relaxed text-brand-cream opacity-0 shadow-xl transition-opacity duration-150;
+  }
+
+  .app-card:hover .app-card-help,
+  .app-card:focus-visible .app-card-help {
+    @apply opacity-100;
   }
 
   .card-empty-state {
     @apply col-span-full
            rounded-xl
            border-2
-           border-red-500/40
-           bg-gray-900
+           border-brand-green/60
+           bg-brand-surface
            p-8
            text-center;
   }
@@ -226,12 +229,12 @@
     @apply mt-3
            font-display
            text-lg
-           text-white;
+           text-brand-cream;
   }
 
   .card-empty-text {
     @apply mt-2
-           text-gray-400;
+           text-brand-cream/65;
   }
 }
 
@@ -252,7 +255,7 @@
            text-3xl
            font-semibold
            tracking-tight
-           text-white
+           text-brand-cream
            sm:text-4xl;
   }
 
@@ -260,32 +263,32 @@
     @apply max-w-3xl
            text-lg
            leading-relaxed
-           text-gray-400;
+           text-brand-cream/65;
   }
 
   .panel {
     @apply space-y-4
            rounded-xl
            border-2
-           border-red-500/40
-           bg-gray-900
+           border-brand-green/50
+           bg-brand-surface
            p-5
            sm:p-7;
   }
 
   .panel-indigo {
-    @apply border-indigo-500/40;
+    @apply border-brand-green/50;
   }
 
   .panel-violet {
-    @apply border-violet-500/40;
+    @apply border-brand-burgundy/50;
   }
 
   .panel-title {
     @apply font-display
            text-xl
            font-semibold
-           text-white;
+           text-brand-cream;
   }
 
   .section-group {
@@ -304,19 +307,19 @@
   .alert-success {
     @apply rounded-lg
            border
-           border-green-500/40
-           bg-green-950/40
+           border-brand-green/70
+           bg-brand-green/25
            p-4
-           text-green-200;
+           text-brand-cream;
   }
 
   .alert-error {
     @apply rounded-lg
            border
-           border-red-500/40
-           bg-red-950/30
+           border-brand-burgundy/70
+           bg-brand-burgundy/25
            p-4
-           text-red-200;
+           text-brand-cream;
   }
 
   .alert-error-detail {
@@ -332,19 +335,19 @@
   .btn-primary {
     @apply rounded-lg
            border
-           border-green-500/50
-           bg-green-900/40
+           border-brand-green
+           bg-brand-green/60
            px-5
            py-3
            font-bold
-           text-green-100
+           text-brand-cream
            transition-all
            duration-200
-           hover:border-green-400
-           hover:bg-green-800/60
+           hover:border-brand-cream
+           hover:bg-brand-green
            focus-visible:outline-2
            focus-visible:outline-offset-4
-           focus-visible:outline-green-500
+           focus-visible:outline-brand-cream
            disabled:cursor-not-allowed
            disabled:opacity-40;
   }
@@ -353,19 +356,19 @@
     @apply shrink-0
            rounded-lg
            border
-           border-indigo-500/50
-           bg-indigo-950/40
+           border-brand-burgundy/60
+           bg-brand-burgundy/20
            px-4
            py-2
            font-bold
-           text-indigo-200
+           text-brand-cream
            transition-colors
            duration-200
-           hover:border-indigo-400
-           hover:bg-indigo-900/60
+           hover:border-brand-burgundy
+           hover:bg-brand-burgundy/50
            focus-visible:outline-2
            focus-visible:outline-offset-2
-           focus-visible:outline-green-500
+           focus-visible:outline-brand-cream
            disabled:cursor-not-allowed
            disabled:opacity-40;
   }
@@ -373,17 +376,17 @@
   .btn-neutral {
     @apply rounded-lg
            border
-           border-gray-600
+           border-brand-green/45
            px-4
            py-2
            font-bold
-           text-gray-200
+           text-brand-cream/90
            transition-colors
            duration-200
-           hover:bg-slate-800
+           hover:bg-brand-raised
            focus-visible:outline-2
            focus-visible:outline-offset-2
-           focus-visible:outline-green-500;
+           focus-visible:outline-brand-cream;
   }
 
   .btn-back {
@@ -392,20 +395,20 @@
            gap-2
            rounded-lg
            border
-           border-green-500/40
-           bg-green-950/30
+           border-brand-green/60
+           bg-brand-green/20
            px-4
            py-3
            font-bold
-           text-green-300
+           text-brand-cream
            transition-colors
            duration-200
-           hover:border-green-400
-           hover:bg-green-900/50
-           hover:text-green-200
+           hover:border-brand-cream
+           hover:bg-brand-green/50
+           hover:text-brand-cream
            focus-visible:outline-2
            focus-visible:outline-offset-4
-           focus-visible:outline-green-500;
+           focus-visible:outline-brand-cream;
   }
 }
 
@@ -425,7 +428,7 @@
   .video-music-form .form-actions,
   .video-music-form > [role="alert"],
   .video-music-form > .file-browser-panel {
-    grid-column: 1 / -1;
+    @apply col-span-full;
   }
 
   .form-group {
@@ -434,7 +437,7 @@
 
   .form-label {
     @apply font-bold
-           text-gray-200;
+           text-brand-cream/90;
   }
 
   .form-field-row {
@@ -452,7 +455,7 @@
 
   .form-help-text {
     @apply text-sm
-           text-gray-400;
+           text-brand-cream/65;
   }
 
   .form-error-text {
@@ -462,7 +465,7 @@
 
   .form-actions {
     @apply border-t
-           border-white/10
+           border-brand-green/30
            pt-5;
   }
 
@@ -470,13 +473,13 @@
     @apply w-full
            rounded-lg
            border-2
-           border-gray-600
-           bg-slate-800
+           border-brand-green/45
+           bg-brand-raised
            px-4
            py-3
-           text-gray-100
+           text-brand-cream
            outline-none
-           placeholder:text-gray-500;
+           placeholder:text-brand-cream/50;
   }
 
   .video-music-form
@@ -487,11 +490,11 @@
   .video-music-form textarea {
     @apply rounded-lg
            border-2
-           border-gray-600
-           bg-slate-800
+           border-brand-green/45
+           bg-brand-raised
            px-4
            py-3
-           text-gray-100
+           text-brand-cream
            outline-none
            transition-colors
            duration-200;
@@ -503,32 +506,29 @@
     ):not([type="number"]),
   .video-music-form select,
   .video-music-form textarea {
-    width: 100%;
+    @apply w-full;
   }
 
   .video-music-form input:focus,
   .video-music-form select:focus,
   .video-music-form textarea:focus {
-    @apply border-green-500
+    @apply border-brand-cream
            ring-2
-           ring-green-500/20;
+           ring-brand-green/50;
   }
 
   .video-music-form input::placeholder,
   .video-music-form textarea::placeholder {
-    @apply text-gray-500;
+    @apply text-brand-cream/50;
   }
 
   .video-music-form input[type="number"] {
-    width: 6.5rem;
-    padding-inline: 0.75rem;
-    appearance: textfield;
+    @apply w-[6.5rem] px-3 appearance-none;
   }
 
   .video-music-form input[type="number"]::-webkit-inner-spin-button,
   .video-music-form input[type="number"]::-webkit-outer-spin-button {
-    appearance: none;
-    margin: 0;
+    @apply appearance-none m-0;
   }
 
   .number-field-control {
@@ -552,20 +552,20 @@
            justify-center
            rounded-md
            border
-           border-indigo-500/50
-           bg-indigo-950/60
+           border-brand-green/60
+           bg-brand-green/20
            text-lg
            font-bold
            leading-none
-           text-indigo-200
+           text-brand-cream
            transition-colors
            duration-150
-           hover:border-indigo-300
-           hover:bg-indigo-800
-           hover:text-white
+           hover:border-brand-cream/70
+           hover:bg-brand-green/60
+           hover:text-brand-cream
            focus-visible:outline-2
            focus-visible:outline-offset-2
-           focus-visible:outline-green-500;
+           focus-visible:outline-brand-cream;
   }
 
   .path-breadcrumb {
@@ -577,44 +577,37 @@
   }
 
   .path-breadcrumb:empty {
-    display: none;
+    @apply hidden;
   }
 
   .path-segment {
     @apply rounded-md
            px-2
            py-1
-           text-gray-100;
-    overflow-wrap: anywhere;
+           text-brand-cream;
+    @apply break-all;
   }
 
   .path-segment-button {
-    border: 1px solid rgb(255 255 255 / 15%);
-    cursor: pointer;
-    font: inherit;
-    transition:
-      filter 150ms ease,
-      border-color 150ms ease;
+    @apply cursor-pointer border border-brand-cream/15 transition-[filter,border-color] duration-150 ease-in;
   }
 
   .path-segment-button:hover {
-    border-color: rgb(255 255 255 / 45%);
-    filter: brightness(1.2);
+    @apply border-brand-cream/45 brightness-110;
   }
 
   .path-segment-button:focus-visible {
-    outline: 2px solid var(--color-green-500);
-    outline-offset: 2px;
+    @apply outline-2 outline-offset-2 outline-brand-cream;
   }
 
   .path-placeholder {
     @apply text-sm
-           text-gray-500;
+           text-brand-cream/50;
   }
 
   .path-separator {
     @apply px-0.5
-           text-gray-500;
+           text-brand-cream/50;
   }
 }
 
@@ -626,8 +619,8 @@
     @apply space-y-5
            rounded-xl
            border-2
-           border-indigo-500/40
-           bg-gray-900
+           border-brand-green/50
+           bg-brand-surface
            p-5
            sm:p-7;
   }
@@ -641,7 +634,7 @@
     @apply flex
            flex-col
            gap-6
-           text-gray-100;
+           text-brand-cream;
   }
 
   .browser-csrf-form {
@@ -658,12 +651,12 @@
     @apply font-display
            text-2xl
            font-semibold
-           text-white
+           text-brand-cream
            sm:text-3xl;
   }
 
   .browser-page-description {
-    @apply text-gray-400;
+    @apply text-brand-cream/65;
   }
 
   .browser-header {
@@ -680,7 +673,7 @@
 
   .browser-description {
     @apply text-sm
-           text-gray-400;
+           text-brand-cream/65;
   }
 
   .browser-toolbar {
@@ -698,25 +691,25 @@
            justify-center
            rounded-lg
            border
-           border-indigo-500/50
-           bg-indigo-950/50
+           border-brand-green/60
+           bg-brand-green/20
            text-xl
            transition-colors
            duration-150
-           hover:border-indigo-300
-           hover:bg-indigo-800
+           hover:border-brand-cream/70
+           hover:bg-brand-green/60
            focus-visible:outline-2
            focus-visible:outline-offset-2
-           focus-visible:outline-green-500
+           focus-visible:outline-brand-cream
            disabled:cursor-not-allowed
            disabled:opacity-40;
   }
 
   .browser-icon-button-confirm {
-    @apply border-green-500/50
-           bg-green-950/50
-           hover:border-green-300
-           hover:bg-green-800;
+    @apply border-brand-green/60
+           bg-brand-green/25
+           hover:border-brand-cream/60
+           hover:bg-brand-green/70;
   }
 
   .browser-current-selection {
@@ -727,8 +720,8 @@
            gap-2
            rounded-lg
            border
-           border-white/10
-           bg-gray-950/60
+           border-brand-green/30
+           bg-brand-night/60
            px-3
            py-2;
   }
@@ -742,19 +735,19 @@
   .browser-status {
     @apply rounded-lg
            border
-           border-indigo-500/30
-           bg-gray-950
+           border-brand-green/40
+           bg-brand-night
            p-4
-           text-gray-300;
+           text-brand-cream/80;
   }
 
   .browser-status-standalone {
     @apply rounded-lg
            border
-           border-indigo-500/30
-           bg-gray-900
+           border-brand-green/40
+           bg-brand-surface
            p-4
-           text-gray-300;
+           text-brand-cream/80;
   }
 
   .browser-entries-container {
@@ -763,8 +756,8 @@
            overflow-auto
            rounded-xl
            border
-           border-white/10
-           bg-gray-950
+           border-brand-green/30
+           bg-brand-night
            p-3;
   }
 
@@ -774,8 +767,8 @@
            overflow-auto
            rounded-xl
            border
-           border-white/10
-           bg-gray-900
+           border-brand-green/30
+           bg-brand-surface
            p-3;
   }
 
@@ -789,7 +782,7 @@
     @apply rounded-lg
            p-4
            text-center
-           text-gray-400;
+           text-brand-cream/65;
   }
 
   .browser-entry-item {
@@ -800,7 +793,7 @@
            rounded-lg
            p-2
            transition-colors
-           hover:bg-slate-800;
+           hover:bg-brand-raised;
   }
 
   .browser-entry-open-btn {
@@ -812,15 +805,15 @@
            justify-center
            rounded-lg
            border
-           border-indigo-500/40
-           bg-indigo-950/40
+           border-brand-green/50
+           bg-brand-green/20
            text-lg
            transition-colors
-           hover:border-indigo-300
-           hover:bg-indigo-800
+           hover:border-brand-cream/70
+           hover:bg-brand-green/60
            focus-visible:outline-2
            focus-visible:outline-offset-2
-           focus-visible:outline-green-500;
+           focus-visible:outline-brand-cream;
   }
 
   .browser-entry-name-btn {
@@ -831,39 +824,39 @@
            py-2
            text-left
            font-semibold
-           text-gray-200
+           text-brand-cream/90
            transition-colors
-           hover:bg-slate-700
+           hover:bg-brand-raised
            focus-visible:outline-2
            focus-visible:outline-offset-2
-           focus-visible:outline-green-500;
+           focus-visible:outline-brand-cream;
   }
 
   .browser-entry-parent-btn {
     @apply w-full
            rounded-lg
            border
-           border-indigo-500/30
-           bg-indigo-950/30
+           border-brand-green/40
+           bg-brand-green/15
            px-3
            py-2
            text-left
            font-semibold
-           text-indigo-200
+           text-brand-cream
            transition-colors
-           hover:border-indigo-400
-           hover:bg-indigo-900/60
+           hover:border-brand-cream
+           hover:bg-brand-green/40
            focus-visible:outline-2
            focus-visible:outline-offset-2
-           focus-visible:outline-green-500;
+           focus-visible:outline-brand-cream;
   }
 
   .browser-selection-box {
     @apply space-y-4
            rounded-xl
            border
-           border-indigo-500/30
-           bg-slate-800/70
+           border-brand-green/40
+           bg-brand-raised
            p-4;
   }
 
@@ -873,14 +866,56 @@
            gap-4
            rounded-xl
            border
-           border-indigo-500/30
-           bg-gray-900
+           border-brand-green/40
+           bg-brand-surface
            p-4
            sm:p-5;
   }
 
   .browser-selection-box-standalone .btn-primary {
     @apply self-start;
+  }
+}
+
+/* Formularios específicos de unión: misma paleta y utilidades Tailwind. */
+@layer components {
+  .video-joiner-form-grid {
+    @apply grid grid-cols-1 gap-6 md:grid-cols-3;
+  }
+
+  .video-joiner-field,
+  .video-music-joiner-form .vmj-field {
+    @apply min-w-0;
+  }
+
+  .video-joiner-field-videos_dir,
+  .video-joiner-field-video_name,
+  .video-joiner-field-end_screens_dir,
+  .video-joiner-field-extra_description,
+  .video-joiner-form-error,
+  .video-joiner-form-grid .form-actions,
+  .video-joiner-form-grid .file-browser-panel,
+  .video-music-joiner-form .vmj-section-title,
+  .video-music-joiner-form .vmj-field-video_name,
+  .video-music-joiner-form .vmj-form-error,
+  .video-music-joiner-form .form-actions,
+  .video-music-joiner-form .file-browser-panel {
+    @apply col-span-full;
+  }
+
+  .video-joiner-form-grid input[type="number"],
+  .video-music-joiner-form input[type="number"] {
+    @apply w-full;
+  }
+
+  .vmj-section-title {
+    @apply mb-[-0.75rem] font-bold text-brand-cream;
+  }
+
+  @media (min-width: 48rem) {
+    .video-music-joiner-form {
+      @apply grid-cols-2;
+    }
   }
 }
 
@@ -891,20 +926,20 @@
   .job-meta-item {
     @apply break-all
            text-sm
-           text-gray-400;
+           text-brand-cream/65;
   }
 
   .job-meta-label {
-    @apply text-gray-200;
+    @apply text-brand-cream/90;
   }
 
   .job-meta-status-row {
-    @apply text-gray-300;
+    @apply text-brand-cream/80;
   }
 
   .job-message {
     @apply leading-relaxed
-           text-gray-300;
+           text-brand-cream/80;
   }
 
   .status-badge {
@@ -919,27 +954,27 @@
   }
 
   .status-badge-espera {
-    @apply border-gray-500/40
-           bg-gray-950/50
-           text-gray-300;
+    @apply border-brand-green/40
+           bg-brand-night
+           text-brand-cream/80;
   }
 
   .status-badge-proceso {
-    @apply border-blue-500/40
-           bg-blue-950/50
-           text-blue-300;
+    @apply border-brand-green/50
+           bg-brand-green/20
+           text-brand-cream;
   }
 
   .status-badge-exito {
-    @apply border-green-500/40
-           bg-green-950/50
-           text-green-300;
+    @apply border-brand-green/50
+           bg-brand-green/25
+           text-brand-cream;
   }
 
   .status-badge-error {
-    @apply border-red-500/40
-           bg-red-950/50
-           text-red-300;
+    @apply border-brand-burgundy/60
+           bg-brand-burgundy/25
+           text-brand-cream;
   }
 
   .result-status-text {
@@ -947,15 +982,15 @@
   }
 
   .status-text-espera {
-    @apply text-gray-300;
+    @apply text-brand-cream/80;
   }
 
   .status-text-proceso {
-    @apply text-blue-300;
+    @apply text-brand-green-light;
   }
 
   .status-text-exito {
-    @apply text-green-300;
+    @apply text-brand-cream;
   }
 
   .status-text-error {
@@ -981,43 +1016,43 @@
   .stat-card {
     @apply rounded-xl
            border-2
-           bg-gray-900
+           bg-brand-surface
            p-5;
   }
 
   .stat-card-result {
     @apply rounded-lg
            border
-           bg-slate-800
+           bg-brand-raised
            p-4;
   }
 
   .stat-card-indigo {
-    @apply border-indigo-500/40;
+    @apply border-brand-green/50;
   }
 
   .stat-card-green {
-    @apply border-green-500/40;
+    @apply border-brand-green/50;
   }
 
   .stat-card-violet {
-    @apply border-violet-500/40;
+    @apply border-brand-burgundy/50;
   }
 
   .stat-card-red {
-    @apply border-red-500/40;
+    @apply border-brand-burgundy/60;
   }
 
   .stat-card-result-indigo {
-    @apply border-indigo-500/30;
+    @apply border-brand-green/40;
   }
 
   .stat-card-result-green {
-    @apply border-green-500/30;
+    @apply border-brand-green/40;
   }
 
   .stat-card-result-violet {
-    @apply border-violet-500/30;
+    @apply border-brand-burgundy/40;
   }
 
   .stat-card-result-red {
@@ -1026,7 +1061,7 @@
 
   .stat-label {
     @apply text-sm
-           text-gray-400;
+           text-brand-cream/65;
   }
 
   .stat-value {
@@ -1039,21 +1074,21 @@
     @apply mt-2
            text-2xl
            font-bold
-           text-indigo-300;
+           text-brand-cream;
   }
 
   .stat-value-green {
     @apply mt-2
            text-2xl
            font-bold
-           text-green-300;
+           text-brand-cream;
   }
 
   .stat-value-violet {
     @apply mt-2
            text-2xl
            font-bold
-           text-violet-300;
+           text-brand-cream;
   }
 
   .stat-value-red {
@@ -1066,11 +1101,11 @@
   .stat-value-text {
     @apply mt-1
            break-words
-           text-gray-100;
+           text-brand-cream;
   }
 
   .stat-separator {
-    @apply text-gray-500;
+    @apply text-brand-cream/50;
   }
 
   .track-list {
@@ -1080,8 +1115,8 @@
   .track-card {
     @apply rounded-lg
            border
-           border-white/10
-           bg-slate-800/70
+           border-brand-green/30
+           bg-brand-raised/70
            p-4;
   }
 
@@ -1095,15 +1130,15 @@
   }
 
   .track-status-pendiente {
-    @apply text-gray-400;
+    @apply text-brand-cream/65;
   }
 
   .track-status-proceso {
-    @apply text-blue-300;
+    @apply text-brand-green-light;
   }
 
   .track-status-exito {
-    @apply text-green-300;
+    @apply text-brand-cream;
   }
 
   .track-status-error {
@@ -1111,28 +1146,28 @@
   }
 
   .track-title {
-    @apply text-white;
+    @apply text-brand-cream;
   }
 
   .track-separator {
-    @apply text-gray-500;
+    @apply text-brand-cream/50;
   }
 
   .track-meta {
-    @apply text-indigo-300;
+    @apply text-brand-cream;
   }
 
   .track-message {
     @apply mt-1
            text-sm
-           text-gray-400;
+           text-brand-cream/65;
   }
 
   .track-output-path {
     @apply mt-2
            break-words
            text-sm
-           text-indigo-300;
+           text-brand-cream;
   }
 
   .track-error {
@@ -1146,9 +1181,9 @@
   .track-empty {
     @apply rounded-lg
            border
-           border-white/10
-           bg-slate-800/70
+           border-brand-green/30
+           bg-brand-raised/70
            p-4
-           text-gray-400;
+           text-brand-cream/65;
   }
 }

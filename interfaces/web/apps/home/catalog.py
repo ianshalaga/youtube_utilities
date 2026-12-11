@@ -1,17 +1,22 @@
 APPLICATIONS = [
     {
         "name": "Video Music",
-        "description": "Create videos from a base video and audio tracks.",
+        "description": "Crea vídeos a partir de un vídeo base y una colección de pistas de audio.",
         "url_name": "video_music:index",
     },
     {
         "name": "Video Joiner",
-        "description": "Join multiple video files into a single video.",
+        "description": "Une varios vídeos en una compilación y genera sus marcas de tiempo.",
         "url_name": "video_joiner:index",
     },
     {
+        "name": "Video Music Joiner",
+        "description": "Genera un vídeo para cada pista de audio y después los une en una compilación.",
+        "url_name": "video_music_joiner:index",
+    },
+    {
         "name": "Audio Converter",
-        "description": "Convert audio files between supported formats.",
+        "description": "Convierte archivos de audio entre los formatos compatibles.",
         "url_name": "audio_converter:index",
     },
 ]

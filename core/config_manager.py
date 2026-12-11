@@ -287,6 +287,32 @@ class ConfigManager:
     def video_music_joiner_extra_description(self) -> str:
         return self._config["apps"]["video_music_joiner"]["default_extra_description"]
 
+    def update_video_music_joiner_defaults(
+        self,
+        *,
+        max_items_per_dir: int,
+        default_audios_dir: str | Path,
+        default_video_path: str | Path,
+        default_output_dir: str | Path,
+        video_joiner_max_items_per_dir: int,
+        video_joiner_default_output_dir: str | Path,
+        video_joiner_default_video_name: str,
+    ) -> None:
+        """Update the editable settings for the combined web workflow."""
+        settings = self._config["apps"]["video_music_joiner"]
+        settings.update({
+            "max_items_per_dir": max_items_per_dir,
+            "default_audios_dir": Path(default_audios_dir).as_posix(),
+            "default_video_path": Path(default_video_path).as_posix(),
+            "default_output_dir": Path(default_output_dir).as_posix(),
+            "video_joiner_max_items_per_dir": video_joiner_max_items_per_dir,
+            "video_joiner_default_output_dir": Path(
+                video_joiner_default_output_dir
+            ).as_posix(),
+            "video_joiner_default_video_name": video_joiner_default_video_name,
+        })
+        self.save()
+
     # ───────────────────────────────
     # VIDEO CONVERTER @@@@
     # ───────────────────────────────

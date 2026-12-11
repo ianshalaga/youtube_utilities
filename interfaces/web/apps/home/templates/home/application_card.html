@@ -1,18 +1,8 @@
 <a href="{% url application.url_name %}"
-   class="app-card">
-    <div class="app-card-header">
-        {% if application.url_name == "video_music:index" %}
-            <span role="img" aria-label="Música">🎵</span>
-        {% elif application.url_name == "video_joiner:index" %}
-            <span role="img" aria-label="Unión de vídeos">🎬</span>
-        {% elif application.url_name == "audio_converter:index" %}
-            <span role="img" aria-label="Audio">🎧</span>
-        {% else %}
-            <span role="img" aria-label="Herramienta">🛠️</span>
-        {% endif %}
-        <h2 class="app-card-title">
-            {{ application.name }}
-        </h2>
-    </div>
-    <p class="app-card-description">{{ application.description }}</p>
+   class="app-card"
+   aria-describedby="application-help-{{ forloop.counter }}">
+    <h2 class="app-card-title">
+        <span class="app-card-initial">{{ application.name|slice:":1" }}</span>{{ application.name|slice:"1:" }}
+    </h2>
+    <span id="application-help-{{ forloop.counter }}" role="tooltip" class="app-card-help">{{ application.description }}</span>
 </a>

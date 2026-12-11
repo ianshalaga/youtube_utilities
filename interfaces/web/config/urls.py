@@ -34,6 +34,11 @@ urlpatterns = [
     ),
 
     path(
+        "video-music-joiner/",
+        include("apps.video_music_joiner_web.urls"),
+    ),
+
+    path(
         "audio-converter/",
         include("apps.audio_converter_web.urls"),
     ),

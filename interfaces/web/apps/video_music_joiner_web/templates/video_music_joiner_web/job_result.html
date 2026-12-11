@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}📊 Resultados de Video Music Joiner | YouTube Utilities{% endblock %}
+{% block content %}
+<section class="page-container"><header class="page-header"><h1 class="page-title">📊 Resultados de Video Music Joiner</h1><p class="page-description">Resumen de generación y unión.</p></header>
+    <section class="panel panel-indigo"><h2 class="panel-title">🎮 Resumen</h2>
+        <p class="result-status-text {% if job.status == 'completed' %}status-text-exito{% else %}status-text-error{% endif %}"><strong>Estado:</strong> {% if job.status == 'completed' %}✅ Completado{% else %}❌ Fallido{% endif %}</p>
+        <p class="job-message">{{ job.message }}</p>{% if job.error_message %}<div role="alert" class="alert-error">⚠️ {{ job.error_message }}</div>{% endif %}
+        <div class="stats-grid-result"><div class="stat-card-result stat-card-result-green"><p class="stat-label">✅ Vídeos generados</p><p class="stat-value-green">{{ job.music.completed_tracks }}</p></div>
+            <div class="stat-card-result stat-card-result-red"><p class="stat-label">❌ Fallos de generación</p><p class="stat-value-red">{{ job.music.failed_tracks }}</p></div>
+            <div class="stat-card-result stat-card-result-indigo"><p class="stat-label">🎞️ Vídeos unidos</p><p class="stat-value-indigo">{{ job.joiner.total_videos }}</p></div>
+            <div class="stat-card-result stat-card-result-green"><p class="stat-label">✅ Compilaciones</p><p class="stat-value-green">{{ job.joiner.completed_parts }}</p></div>
+        </div><p class="stat-value-text">Salida de generación: {{ job.music.output_dir }}</p><p class="stat-value-text">Salida de compilación: {{ job.joiner.output_dir }}</p>
+    </section><div><a href="{% url 'video_music_joiner:index' %}" class="btn-back"><span aria-hidden="true">←</span> Volver a Video Music Joiner</a></div>
+    <section class="panel panel-violet"><h2 class="panel-title">🎬 Archivos de compilación</h2><ul class="track-list">{% for part in job.joiner.parts %}<li class="track-card"><strong>Parte {{ part.index }}</strong>{% if part.output_path %}<p class="track-output-path">Vídeo: {{ part.output_path }}</p>{% endif %}{% if part.timestamps_path %}<p class="track-output-path">Marcas de tiempo: {{ part.timestamps_path }}</p>{% endif %}{% if part.error_message %}<p class="track-error">{{ part.error_message }}</p>{% endif %}</li>{% empty %}<li class="track-empty">No se generaron partes de compilación.</li>{% endfor %}</ul></section>
+</section>
+{% endblock %}

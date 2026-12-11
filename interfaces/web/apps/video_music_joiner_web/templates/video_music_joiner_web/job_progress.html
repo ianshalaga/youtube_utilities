@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}⏳ Progreso de Video Music Joiner | YouTube Utilities{% endblock %}
+{% block content %}
+<section class="page-container">
+    <header class="page-header"><h1 class="page-title">⏳ Progreso de Video Music Joiner</h1><p class="page-description">El trabajo se ejecuta en dos etapas consecutivas.</p></header>
+    <section class="panel"><h2 class="panel-title">🎮 Información del trabajo</h2>
+        <p class="job-meta-item"><strong class="job-meta-label">Identificador:</strong> {{ job.job_id }}</p>
+        <p class="job-meta-status-row"><strong class="job-meta-label">Estado:</strong>
+            <span id="job-status" class="status-badge {% if job.status == 'queued' %}status-badge-espera{% elif job.status == 'running' %}status-badge-proceso{% elif job.status == 'completed' %}status-badge-exito{% elif job.status == 'failed' %}status-badge-error{% else %}status-badge-espera{% endif %}">
+                {% if job.status == "queued" %}⏳ En espera{% elif job.status == "running" %}🔄 En procesamiento{% elif job.status == "completed" %}✅ Completado{% elif job.status == "failed" %}❌ Fallido{% else %}ℹ️ Estado desconocido{% endif %}
+            </span>
+        </p>
+        <p id="job-message" class="job-message">{{ job.message }}</p>
+        <p class="job-meta-item"><strong class="job-meta-label">Etapa:</strong> <span id="job-stage">{% if job.stage == "video_joiner" %}Etapa 2 de 2 · Uniendo vídeos{% elif job.stage == "completed" %}Etapas completadas{% else %}Etapa 1 de 2 · Generando vídeos{% endif %}</span></p>
+        {% if job.error_message %}<div id="job-error" role="alert" class="alert-error">⚠️ <strong>Error:</strong><p class="alert-error-detail">{{ job.error_message }}</p></div>{% endif %}
+    </section>
+    <section class="section-group">
+        <h2 class="panel-title">📊 Progreso · Etapa 1 de 2</h2>
+        <p id="music-message" class="job-message">{{ job.music.message }}</p>
+        <div class="stats-grid-progress">
+            <div class="stat-card stat-card-indigo"><p class="stat-label">📁 Directorio actual</p><p class="stat-value-indigo"><span id="music-current-directory">{{ job.music.current_directory }}</span><span class="stat-separator"> / </span><span id="music-total-directories">{{ job.music.total_directories }}</span></p></div>
+            <div class="stat-card stat-card-green"><p class="stat-label">✅ Pistas completadas</p><p class="stat-value-green"><span id="music-completed">{{ job.music.completed_tracks }}</span><span class="stat-separator"> / </span><span id="music-total">{{ job.music.total_tracks }}</span></p></div>
+            <div class="stat-card stat-card-violet"><p class="stat-label">🎵 En procesamiento</p><p id="music-running" class="stat-value-violet">{{ job.music.running_tracks }}</p></div>
+            <div class="stat-card stat-card-red"><p class="stat-label">❌ Pistas fallidas</p><p id="music-failed" class="stat-value-red">{{ job.music.failed_tracks }}</p></div>
+        </div>
+    </section>
+    <section class="panel">
+        <h2 class="panel-title">🎼 Detalle de las pistas</h2>
+        <ul id="music-track-list" class="track-list">
+            {% for track in job.music.tracks %}
+                <li class="track-card">
+                    <div class="track-status-header {% if track.status == 'pending' %}track-status-pendiente{% elif track.status == 'running' %}track-status-proceso{% elif track.status == 'completed' %}track-status-exito{% elif track.status == 'failed' %}track-status-error{% else %}track-status-pendiente{% endif %}">
+                        {% if track.status == "pending" %}⏳ Pendiente{% elif track.status == "running" %}🔄 En procesamiento{% elif track.status == "completed" %}✅ Completada{% elif track.status == "failed" %}❌ Fallida{% else %}ℹ️ Estado desconocido{% endif %}
+                        <span class="track-separator">|</span><strong class="track-title">{{ track.name|default:"Pista"|escape }}</strong>
+                    </div>
+                    {% if track.message != "Pendiente" and track.message != "Procesando" and track.message != "Completada" and track.message != "Fallida" %}
+                        {% if not track.duration %}<p class="track-message">{{ track.message }}</p>{% elif track.message|slice:":19" != "Duración detectada:" %}<p class="track-message">{{ track.message }}</p>{% endif %}
+                    {% endif %}
+                    {% if track.duration %}<span class="track-meta">|</span><span class="track-meta">{{ track.duration }}</span>{% endif %}
+                    {% if track.error_message %}<p role="alert" class="track-error">⚠️ {{ track.error_message }}</p>{% endif %}
+                </li>
+            {% empty %}<li id="music-no-tracks" class="track-empty">🎵 Todavía no hay pistas registradas.</li>{% endfor %}
+        </ul>
+    </section>
+    <section class="panel panel-violet"><h2 class="panel-title">🎞️ Etapa 2 · Unión de vídeos</h2>
+        <p id="joiner-message" class="job-message">{{ job.joiner.message }}</p>
+        <div class="stats-grid-result">
+            <div class="stat-card-result stat-card-result-indigo"><p class="stat-label">🎬 Vídeos detectados</p><p id="joiner-total-videos" class="stat-value-indigo">{{ job.joiner.total_videos }}</p></div>
+            <div class="stat-card-result stat-card-result-green"><p class="stat-label">✅ Partes completadas</p><p class="stat-value-green"><span id="joiner-completed">{{ job.joiner.completed_parts }}</span> / <span id="joiner-total-parts">{{ job.joiner.total_parts }}</span></p></div>
+            <div class="stat-card-result stat-card-result-red"><p class="stat-label">❌ Fallidas</p><p id="joiner-failed" class="stat-value-red">{{ job.joiner.failed_parts }}</p></div>
+        </div>
+        <ul id="joiner-part-list" class="track-list">{% for part in job.joiner.parts %}<li class="track-card"><div class="track-status-header">Parte {{ part.index }} · {{ part.status }}</div>{% if part.output_path %}<p class="track-output-path">{{ part.output_path }}</p>{% endif %}{% if part.error_message %}<p class="track-error">{{ part.error_message }}</p>{% endif %}</li>{% endfor %}</ul>
+    </section>
+</section>
+<div id="job-progress-config" data-status-url="{% url 'video_music_joiner:job_status' job_id=job.job_id %}" data-result-url="{% url 'video_music_joiner:job_result' job_id=job.job_id %}"></div>
+<script src="{% static 'video_music_joiner_web/js/job_progress.js' %}?v=3" defer></script>
+{% endblock %}
