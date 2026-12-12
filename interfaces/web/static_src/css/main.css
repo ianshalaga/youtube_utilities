@@ -1,13 +1,20 @@
 @import "tailwindcss";
 
 @theme {
-  --color-brand-green: #244e3e;
-  --color-brand-cream: #efefea;
-  --color-brand-burgundy: #7a1c1c;
-  --color-brand-green-light: #a6c4b5;
-  --color-brand-night: #1a1a1a;
-  --color-brand-surface: #14221b;
-  --color-brand-raised: #1b3026;
+  --color-brand-charcoal-deep: #29282b;
+  --color-brand-charcoal: #353437;
+  --color-brand-surface: #414043;
+  --color-brand-surface-raised: #4b494d;
+  --color-brand-border: #99979b;
+  --color-brand-lime: #a3e635;
+  --color-brand-lime-hover: #b4ef58;
+  --color-brand-lime-deep: #6d9d13;
+  --color-brand-coral: #ec544b;
+  --color-brand-coral-deep: #4b2223;
+  --color-brand-ochre: #cf8a31;
+  --color-brand-ochre-deep: #3c2b19;
+  --color-brand-text: #f4f3f0;
+  --color-brand-muted: #bbb9bc;
   --font-sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-display: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
@@ -21,15 +28,15 @@
            min-h-screen
            flex-col
            gap-y-6
-           bg-brand-night
+           bg-brand-charcoal
            font-sans
-           text-brand-cream
+           text-brand-text
            antialiased;
   }
 
   .app-header {
     @apply border-b
-           border-brand-green/50
+           border-brand-border
            bg-brand-surface;
   }
 
@@ -54,7 +61,7 @@
            text-lg
            font-semibold
            tracking-tight
-           text-brand-cream
+           text-brand-text
            sm:text-xl;
   }
 
@@ -66,14 +73,14 @@
            text-lg
            font-semibold
            tracking-tight
-           text-brand-cream
+           text-brand-text
            sm:text-xl
            transition-colors
            duration-200
-           hover:text-brand-cream
+           hover:text-brand-text
            focus-visible:outline-2
            focus-visible:outline-offset-4
-           focus-visible:outline-brand-cream;
+           focus-visible:outline-brand-text;
   }
 
   .app-main {
@@ -91,7 +98,7 @@
   .app-footer {
     @apply mt-auto
            border-t
-           border-brand-burgundy/50
+           border-brand-border
            bg-brand-surface;
   }
 
@@ -102,18 +109,18 @@
            py-4
            text-center
            text-sm
-           text-brand-cream/65
+           text-brand-muted
            sm:px-6
            lg:px-8;
   }
 
   .app-footer-separator {
     @apply mx-1
-           text-brand-cream/50;
+           text-brand-muted;
   }
 
   .app-footer-credit {
-    @apply text-brand-cream;
+    @apply text-brand-text;
   }
 }
 
@@ -129,7 +136,7 @@
     @apply max-w-2xl
            text-lg
            leading-relaxed
-           text-brand-cream/65;
+           text-brand-muted;
   }
 
   .home-apps-section {
@@ -146,7 +153,7 @@
     @apply h-7
            w-1
            rounded-full
-           bg-brand-burgundy;
+           bg-brand-lime;
   }
 
   .section-title {
@@ -154,7 +161,7 @@
            font-display
            text-xl
            font-semibold
-           text-brand-cream
+           text-brand-text
            sm:text-2xl;
   }
 
@@ -174,8 +181,8 @@
            h-full
            rounded-xl
            border-2
-           border-brand-green/60
-           bg-brand-night
+           border-brand-border
+           bg-brand-charcoal
            p-5
            no-underline
            transition-all
@@ -185,7 +192,7 @@
            hover:bg-brand-surface
            focus-visible:outline-2
            focus-visible:outline-offset-4
-           focus-visible:outline-brand-cream;
+           focus-visible:outline-brand-text;
   }
 
   .app-card-title {
@@ -193,17 +200,17 @@
            text-center
            text-xl
            font-semibold
-           text-brand-cream
+           text-brand-text
            transition-colors
            duration-200;
   }
 
   .app-card-initial {
-    @apply text-brand-green-light;
+    @apply text-brand-lime;
   }
 
   .app-card-help {
-    @apply pointer-events-none absolute left-1/2 top-full z-20 mt-2 w-max max-w-64 -translate-x-1/2 rounded-md border border-brand-green/60 bg-brand-night px-3 py-2 text-sm font-normal leading-relaxed text-brand-cream opacity-0 shadow-xl transition-opacity duration-150;
+    @apply pointer-events-none absolute left-1/2 top-full z-20 mt-2 w-max max-w-64 -translate-x-1/2 rounded-md border border-brand-border bg-brand-charcoal px-3 py-2 text-sm font-normal leading-relaxed text-brand-text opacity-0 shadow-xl transition-opacity duration-150;
   }
 
   .app-card:hover .app-card-help,
@@ -215,7 +222,7 @@
     @apply col-span-full
            rounded-xl
            border-2
-           border-brand-green/60
+           border-brand-border
            bg-brand-surface
            p-8
            text-center;
@@ -229,12 +236,12 @@
     @apply mt-3
            font-display
            text-lg
-           text-brand-cream;
+           text-brand-text;
   }
 
   .card-empty-text {
     @apply mt-2
-           text-brand-cream/65;
+           text-brand-muted;
   }
 }
 
@@ -255,7 +262,7 @@
            text-3xl
            font-semibold
            tracking-tight
-           text-brand-cream
+           text-brand-text
            sm:text-4xl;
   }
 
@@ -263,32 +270,32 @@
     @apply max-w-3xl
            text-lg
            leading-relaxed
-           text-brand-cream/65;
+           text-brand-muted;
   }
 
   .panel {
     @apply space-y-4
            rounded-xl
            border-2
-           border-brand-green/50
+           border-brand-border
            bg-brand-surface
            p-5
            sm:p-7;
   }
 
   .panel-indigo {
-    @apply border-brand-green/50;
+    @apply border-brand-lime/50;
   }
 
   .panel-violet {
-    @apply border-brand-burgundy/50;
+    @apply border-brand-ochre/60;
   }
 
   .panel-title {
     @apply font-display
            text-xl
            font-semibold
-           text-brand-cream;
+           text-brand-text;
   }
 
   .section-group {
@@ -307,19 +314,32 @@
   .alert-success {
     @apply rounded-lg
            border
-           border-brand-green/70
-           bg-brand-green/25
+           border-brand-lime
+           bg-brand-charcoal-deep
            p-4
-           text-brand-cream;
+           text-brand-lime;
   }
 
   .alert-error {
     @apply rounded-lg
            border
-           border-brand-burgundy/70
-           bg-brand-burgundy/25
+           border-brand-coral
+           bg-brand-coral-deep
            p-4
-           text-brand-cream;
+           text-brand-text;
+  }
+
+  .alert-warning {
+    @apply rounded-lg
+           border
+           border-brand-ochre
+           bg-brand-ochre-deep
+           p-4
+           text-brand-text;
+  }
+
+  .alert-warning .alert-icon {
+    @apply text-brand-ochre;
   }
 
   .alert-error-detail {
@@ -335,19 +355,19 @@
   .btn-primary {
     @apply rounded-lg
            border
-           border-brand-green
-           bg-brand-green/60
+           border-brand-lime
+           bg-brand-lime
            px-5
            py-3
            font-bold
-           text-brand-cream
+           text-brand-charcoal-deep
            transition-all
            duration-200
-           hover:border-brand-cream
-           hover:bg-brand-green
+           hover:border-brand-lime-hover
+           hover:bg-brand-lime-hover
            focus-visible:outline-2
            focus-visible:outline-offset-4
-           focus-visible:outline-brand-cream
+           focus-visible:outline-brand-text
            disabled:cursor-not-allowed
            disabled:opacity-40;
   }
@@ -356,19 +376,19 @@
     @apply shrink-0
            rounded-lg
            border
-           border-brand-burgundy/60
-           bg-brand-burgundy/20
+           border-brand-border
+           bg-brand-charcoal-deep
            px-4
            py-2
            font-bold
-           text-brand-cream
+           text-brand-text
            transition-colors
            duration-200
-           hover:border-brand-burgundy
-           hover:bg-brand-burgundy/50
+           hover:border-brand-lime
+           hover:bg-brand-surface-raised
            focus-visible:outline-2
            focus-visible:outline-offset-2
-           focus-visible:outline-brand-cream
+           focus-visible:outline-brand-text
            disabled:cursor-not-allowed
            disabled:opacity-40;
   }
@@ -376,17 +396,17 @@
   .btn-neutral {
     @apply rounded-lg
            border
-           border-brand-green/45
+           border-brand-border
            px-4
            py-2
            font-bold
-           text-brand-cream/90
+           text-brand-text/90
            transition-colors
            duration-200
-           hover:bg-brand-raised
+           hover:bg-brand-surface-raised
            focus-visible:outline-2
            focus-visible:outline-offset-2
-           focus-visible:outline-brand-cream;
+           focus-visible:outline-brand-text;
   }
 
   .btn-back {
@@ -395,20 +415,20 @@
            gap-2
            rounded-lg
            border
-           border-brand-green/60
-           bg-brand-green/20
+           border-brand-border
+           bg-brand-charcoal-deep
            px-4
            py-3
            font-bold
-           text-brand-cream
+           text-brand-lime
            transition-colors
            duration-200
-           hover:border-brand-cream
-           hover:bg-brand-green/50
-           hover:text-brand-cream
+           hover:border-brand-lime-hover
+           hover:bg-brand-charcoal-deep
+           hover:text-brand-lime-hover
            focus-visible:outline-2
            focus-visible:outline-offset-4
-           focus-visible:outline-brand-cream;
+           focus-visible:outline-brand-text;
   }
 }
 
@@ -437,7 +457,7 @@
 
   .form-label {
     @apply font-bold
-           text-brand-cream/90;
+           text-brand-text/90;
   }
 
   .form-field-row {
@@ -455,17 +475,17 @@
 
   .form-help-text {
     @apply text-sm
-           text-brand-cream/65;
+           text-brand-muted;
   }
 
   .form-error-text {
     @apply text-sm
-           text-red-400;
+           text-brand-text;
   }
 
   .form-actions {
     @apply border-t
-           border-brand-green/30
+           border-brand-border
            pt-5;
   }
 
@@ -473,13 +493,13 @@
     @apply w-full
            rounded-lg
            border-2
-           border-brand-green/45
-           bg-brand-raised
+           border-brand-border
+           bg-brand-surface-raised
            px-4
            py-3
-           text-brand-cream
+           text-brand-text
            outline-none
-           placeholder:text-brand-cream/50;
+           placeholder:text-brand-muted;
   }
 
   .video-music-form
@@ -490,11 +510,11 @@
   .video-music-form textarea {
     @apply rounded-lg
            border-2
-           border-brand-green/45
-           bg-brand-raised
+           border-brand-border
+           bg-brand-surface-raised
            px-4
            py-3
-           text-brand-cream
+           text-brand-text
            outline-none
            transition-colors
            duration-200;
@@ -512,14 +532,14 @@
   .video-music-form input:focus,
   .video-music-form select:focus,
   .video-music-form textarea:focus {
-    @apply border-brand-cream
+    @apply border-brand-lime
            ring-2
-           ring-brand-green/50;
+           ring-brand-lime/30;
   }
 
   .video-music-form input::placeholder,
   .video-music-form textarea::placeholder {
-    @apply text-brand-cream/50;
+    @apply text-brand-muted;
   }
 
   .video-music-form input[type="number"] {
@@ -552,20 +572,20 @@
            justify-center
            rounded-md
            border
-           border-brand-green/60
-           bg-brand-green/20
+           border-brand-lime/60
+           bg-brand-charcoal-deep
            text-lg
            font-bold
            leading-none
-           text-brand-cream
+           text-brand-lime
            transition-colors
            duration-150
-           hover:border-brand-cream/70
-           hover:bg-brand-green/60
-           hover:text-brand-cream
+           hover:border-brand-lime-hover
+           hover:bg-brand-lime
+           hover:text-brand-charcoal-deep
            focus-visible:outline-2
            focus-visible:outline-offset-2
-           focus-visible:outline-brand-cream;
+           focus-visible:outline-brand-text;
   }
 
   .path-breadcrumb {
@@ -584,30 +604,30 @@
     @apply rounded-md
            px-2
            py-1
-           text-brand-cream;
+           text-brand-text;
     @apply break-all;
   }
 
   .path-segment-button {
-    @apply cursor-pointer border border-brand-cream/15 transition-[filter,border-color] duration-150 ease-in;
+    @apply cursor-pointer border border-brand-text/15 transition-[filter,border-color] duration-150 ease-in;
   }
 
   .path-segment-button:hover {
-    @apply border-brand-cream/45 brightness-110;
+    @apply border-brand-text/45 brightness-110;
   }
 
   .path-segment-button:focus-visible {
-    @apply outline-2 outline-offset-2 outline-brand-cream;
+    @apply outline-2 outline-offset-2 outline-brand-text;
   }
 
   .path-placeholder {
     @apply text-sm
-           text-brand-cream/50;
+           text-brand-muted;
   }
 
   .path-separator {
     @apply px-0.5
-           text-brand-cream/50;
+           text-brand-muted;
   }
 }
 
@@ -619,7 +639,7 @@
     @apply space-y-5
            rounded-xl
            border-2
-           border-brand-green/50
+           border-brand-border
            bg-brand-surface
            p-5
            sm:p-7;
@@ -634,7 +654,7 @@
     @apply flex
            flex-col
            gap-6
-           text-brand-cream;
+           text-brand-text;
   }
 
   .browser-csrf-form {
@@ -651,12 +671,12 @@
     @apply font-display
            text-2xl
            font-semibold
-           text-brand-cream
+           text-brand-text
            sm:text-3xl;
   }
 
   .browser-page-description {
-    @apply text-brand-cream/65;
+    @apply text-brand-muted;
   }
 
   .browser-header {
@@ -673,7 +693,7 @@
 
   .browser-description {
     @apply text-sm
-           text-brand-cream/65;
+           text-brand-muted;
   }
 
   .browser-toolbar {
@@ -691,25 +711,26 @@
            justify-center
            rounded-lg
            border
-           border-brand-green/60
-           bg-brand-green/20
+           border-brand-border
+           bg-brand-charcoal-deep
            text-xl
            transition-colors
            duration-150
-           hover:border-brand-cream/70
-           hover:bg-brand-green/60
+           hover:border-brand-lime
+           hover:bg-brand-surface-raised
            focus-visible:outline-2
            focus-visible:outline-offset-2
-           focus-visible:outline-brand-cream
+           focus-visible:outline-brand-text
            disabled:cursor-not-allowed
            disabled:opacity-40;
   }
 
   .browser-icon-button-confirm {
-    @apply border-brand-green/60
-           bg-brand-green/25
-           hover:border-brand-cream/60
-           hover:bg-brand-green/70;
+    @apply border-brand-lime
+           bg-brand-lime
+           text-brand-charcoal-deep
+           hover:border-brand-lime-hover
+           hover:bg-brand-lime-hover;
   }
 
   .browser-current-selection {
@@ -720,8 +741,8 @@
            gap-2
            rounded-lg
            border
-           border-brand-green/30
-           bg-brand-night/60
+           border-brand-border
+           bg-brand-charcoal/60
            px-3
            py-2;
   }
@@ -735,19 +756,19 @@
   .browser-status {
     @apply rounded-lg
            border
-           border-brand-green/40
-           bg-brand-night
+           border-brand-border
+           bg-brand-charcoal
            p-4
-           text-brand-cream/80;
+           text-brand-text/80;
   }
 
   .browser-status-standalone {
     @apply rounded-lg
            border
-           border-brand-green/40
+           border-brand-border
            bg-brand-surface
            p-4
-           text-brand-cream/80;
+           text-brand-text/80;
   }
 
   .browser-entries-container {
@@ -756,8 +777,8 @@
            overflow-auto
            rounded-xl
            border
-           border-brand-green/30
-           bg-brand-night
+           border-brand-border
+           bg-brand-charcoal
            p-3;
   }
 
@@ -767,7 +788,7 @@
            overflow-auto
            rounded-xl
            border
-           border-brand-green/30
+           border-brand-border
            bg-brand-surface
            p-3;
   }
@@ -782,7 +803,7 @@
     @apply rounded-lg
            p-4
            text-center
-           text-brand-cream/65;
+           text-brand-muted;
   }
 
   .browser-entry-item {
@@ -793,7 +814,7 @@
            rounded-lg
            p-2
            transition-colors
-           hover:bg-brand-raised;
+           hover:bg-brand-surface-raised;
   }
 
   .browser-entry-open-btn {
@@ -805,15 +826,15 @@
            justify-center
            rounded-lg
            border
-           border-brand-green/50
-           bg-brand-green/20
+           border-brand-border
+           bg-brand-charcoal-deep
            text-lg
            transition-colors
-           hover:border-brand-cream/70
-           hover:bg-brand-green/60
+           hover:border-brand-lime
+           hover:bg-brand-surface-raised
            focus-visible:outline-2
            focus-visible:outline-offset-2
-           focus-visible:outline-brand-cream;
+           focus-visible:outline-brand-text;
   }
 
   .browser-entry-name-btn {
@@ -824,39 +845,39 @@
            py-2
            text-left
            font-semibold
-           text-brand-cream/90
+           text-brand-text/90
            transition-colors
-           hover:bg-brand-raised
+           hover:bg-brand-surface-raised
            focus-visible:outline-2
            focus-visible:outline-offset-2
-           focus-visible:outline-brand-cream;
+           focus-visible:outline-brand-text;
   }
 
   .browser-entry-parent-btn {
     @apply w-full
            rounded-lg
            border
-           border-brand-green/40
-           bg-brand-green/15
+           border-brand-border
+           bg-brand-charcoal-deep
            px-3
            py-2
            text-left
            font-semibold
-           text-brand-cream
+           text-brand-text
            transition-colors
-           hover:border-brand-cream
-           hover:bg-brand-green/40
+           hover:border-brand-lime
+           hover:bg-brand-surface-raised
            focus-visible:outline-2
            focus-visible:outline-offset-2
-           focus-visible:outline-brand-cream;
+           focus-visible:outline-brand-text;
   }
 
   .browser-selection-box {
     @apply space-y-4
            rounded-xl
            border
-           border-brand-green/40
-           bg-brand-raised
+           border-brand-border
+           bg-brand-surface-raised
            p-4;
   }
 
@@ -866,7 +887,7 @@
            gap-4
            rounded-xl
            border
-           border-brand-green/40
+           border-brand-border
            bg-brand-surface
            p-4
            sm:p-5;
@@ -909,7 +930,7 @@
   }
 
   .vmj-section-title {
-    @apply mb-[-0.75rem] font-bold text-brand-cream;
+    @apply mb-[-0.75rem] font-bold text-brand-text;
   }
 
   @media (min-width: 48rem) {
@@ -926,20 +947,20 @@
   .job-meta-item {
     @apply break-all
            text-sm
-           text-brand-cream/65;
+           text-brand-muted;
   }
 
   .job-meta-label {
-    @apply text-brand-cream/90;
+    @apply text-brand-text/90;
   }
 
   .job-meta-status-row {
-    @apply text-brand-cream/80;
+    @apply text-brand-text/80;
   }
 
   .job-message {
     @apply leading-relaxed
-           text-brand-cream/80;
+           text-brand-text/80;
   }
 
   .status-badge {
@@ -954,27 +975,37 @@
   }
 
   .status-badge-espera {
-    @apply border-brand-green/40
-           bg-brand-night
-           text-brand-cream/80;
+    @apply border-brand-border
+           bg-brand-charcoal
+           text-brand-text/80;
   }
 
   .status-badge-proceso {
-    @apply border-brand-green/50
-           bg-brand-green/20
-           text-brand-cream;
+    @apply border-brand-lime
+           bg-brand-charcoal-deep
+           text-brand-lime;
   }
 
   .status-badge-exito {
-    @apply border-brand-green/50
-           bg-brand-green/25
-           text-brand-cream;
+    @apply border-brand-lime
+           bg-brand-charcoal-deep
+           text-brand-lime;
   }
 
   .status-badge-error {
-    @apply border-brand-burgundy/60
-           bg-brand-burgundy/25
-           text-brand-cream;
+    @apply border-brand-coral
+           bg-brand-coral-deep
+           text-brand-text;
+  }
+
+  .status-badge-advertencia {
+    @apply border-brand-ochre
+           bg-brand-ochre-deep
+           text-brand-text;
+  }
+
+  .status-badge-advertencia .status-icon {
+    @apply text-brand-ochre;
   }
 
   .result-status-text {
@@ -982,19 +1013,23 @@
   }
 
   .status-text-espera {
-    @apply text-brand-cream/80;
+    @apply text-brand-text/80;
   }
 
   .status-text-proceso {
-    @apply text-brand-green-light;
+    @apply text-brand-lime;
   }
 
   .status-text-exito {
-    @apply text-brand-cream;
+    @apply text-brand-lime;
   }
 
   .status-text-error {
-    @apply text-red-300;
+    @apply text-brand-text;
+  }
+
+  .status-text-advertencia {
+    @apply text-brand-text;
   }
 
   .stats-grid-progress {
@@ -1016,6 +1051,7 @@
   .stat-card {
     @apply rounded-xl
            border-2
+           border-brand-border
            bg-brand-surface
            p-5;
   }
@@ -1023,45 +1059,46 @@
   .stat-card-result {
     @apply rounded-lg
            border
-           bg-brand-raised
+           border-brand-border
+           bg-brand-surface-raised
            p-4;
   }
 
   .stat-card-indigo {
-    @apply border-brand-green/50;
+    @apply border-brand-lime/50;
   }
 
   .stat-card-green {
-    @apply border-brand-green/50;
+    @apply border-brand-lime/50;
   }
 
   .stat-card-violet {
-    @apply border-brand-burgundy/50;
+    @apply border-brand-lime/50;
   }
 
   .stat-card-red {
-    @apply border-brand-burgundy/60;
+    @apply border-brand-coral/60;
   }
 
   .stat-card-result-indigo {
-    @apply border-brand-green/40;
+    @apply border-brand-lime/40;
   }
 
   .stat-card-result-green {
-    @apply border-brand-green/40;
+    @apply border-brand-lime/40;
   }
 
   .stat-card-result-violet {
-    @apply border-brand-burgundy/40;
+    @apply border-brand-lime/40;
   }
 
   .stat-card-result-red {
-    @apply border-red-500/30;
+    @apply border-brand-coral/60;
   }
 
   .stat-label {
     @apply text-sm
-           text-brand-cream/65;
+           text-brand-muted;
   }
 
   .stat-value {
@@ -1074,38 +1111,38 @@
     @apply mt-2
            text-2xl
            font-bold
-           text-brand-cream;
+           text-brand-text;
   }
 
   .stat-value-green {
     @apply mt-2
            text-2xl
            font-bold
-           text-brand-cream;
+           text-brand-lime;
   }
 
   .stat-value-violet {
     @apply mt-2
            text-2xl
            font-bold
-           text-brand-cream;
+           text-brand-lime;
   }
 
   .stat-value-red {
     @apply mt-2
            text-2xl
            font-bold
-           text-red-300;
+           text-brand-text;
   }
 
   .stat-value-text {
     @apply mt-1
            break-words
-           text-brand-cream;
+           text-brand-text;
   }
 
   .stat-separator {
-    @apply text-brand-cream/50;
+    @apply text-brand-muted;
   }
 
   .track-list {
@@ -1115,8 +1152,8 @@
   .track-card {
     @apply rounded-lg
            border
-           border-brand-green/30
-           bg-brand-raised/70
+           border-brand-border
+           bg-brand-surface
            p-4;
   }
 
@@ -1130,44 +1167,52 @@
   }
 
   .track-status-pendiente {
-    @apply text-brand-cream/65;
+    @apply text-brand-muted;
   }
 
   .track-status-proceso {
-    @apply text-brand-green-light;
+    @apply text-brand-lime;
   }
 
   .track-status-exito {
-    @apply text-brand-cream;
+    @apply text-brand-lime;
   }
 
   .track-status-error {
-    @apply text-red-300;
+    @apply text-brand-text;
+  }
+
+  .track-status-advertencia {
+    @apply text-brand-text;
+  }
+
+  .track-status-advertencia .status-icon {
+    @apply text-brand-ochre;
   }
 
   .track-title {
-    @apply text-brand-cream;
+    @apply text-brand-text;
   }
 
   .track-separator {
-    @apply text-brand-cream/50;
+    @apply text-brand-muted;
   }
 
   .track-meta {
-    @apply text-brand-cream;
+    @apply text-brand-text;
   }
 
   .track-message {
     @apply mt-1
            text-sm
-           text-brand-cream/65;
+           text-brand-muted;
   }
 
   .track-output-path {
     @apply mt-2
            break-words
            text-sm
-           text-brand-cream;
+           text-brand-text;
   }
 
   .track-error {
@@ -1175,15 +1220,15 @@
            whitespace-pre-wrap
            break-words
            text-sm
-           text-red-400;
+           text-brand-text;
   }
 
   .track-empty {
     @apply rounded-lg
            border
-           border-brand-green/30
-           bg-brand-raised/70
+           border-brand-border
+           bg-brand-surface
            p-4
-           text-brand-cream/65;
+           text-brand-muted;
   }
 }
