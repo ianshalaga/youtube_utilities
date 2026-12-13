@@ -1,16 +1,16 @@
 {% extends "base.html" %}
 {% load static %}
-{% block title %}⏳ Progreso de Video Music | YouTube Utilities{% endblock %}
+{% block title %}Progreso de Video Music | YouTube Utilities{% endblock %}
 {% block content %}
     <section class="page-container">
         <header class="page-header">
-            <h1 class="page-title">⏳ Progreso de Video Music</h1>
+            <h1 class="page-title">{% include "shared/ui_icon.html" with name="clock" %} Progreso de Video Music</h1>
             <p class="page-description">
                 Sigue la generación de tus vídeos y consulta el estado de cada pista en tiempo real.
             </p>
         </header>
         <section class="panel">
-            <h2 class="panel-title">🎮 Información del trabajo</h2>
+            <h2 class="panel-title">{% include "shared/ui_icon.html" with name="chart" %} Información del trabajo</h2>
             <p class="job-meta-item">
                 <strong class="job-meta-label">Identificador:</strong>
                 {{ job.job_id }}
@@ -24,11 +24,11 @@
                              {% elif job.status == 'completed' %}status-badge-exito
                              {% elif job.status == 'failed' %}status-badge-error
                              {% else %}status-badge-espera{% endif %}">
-                    {% if job.status == "queued" %}⏳ En espera
-                    {% elif job.status == "running" %}🔄 En procesamiento
-                    {% elif job.status == "completed" %}✅ Completado
-                    {% elif job.status == "failed" %}❌ Fallido
-                    {% else %}ℹ️ Estado desconocido{% endif %}
+                    {% if job.status == "queued" %}{% include "shared/ui_icon.html" with name="clock" %} En espera
+                    {% elif job.status == "running" %}{% include "shared/ui_icon.html" with name="refresh" %} En procesamiento
+                    {% elif job.status == "completed" %}{% include "shared/ui_icon.html" with name="check-circle" %} Completado
+                    {% elif job.status == "failed" %}{% include "shared/ui_icon.html" with name="circle-x" %} Fallido
+                    {% else %}{% include "shared/ui_icon.html" with name="info" %} Estado desconocido{% endif %}
                 </span>
             </p>
             <p id="job-message" class="job-message">{{ job.message }}</p>
@@ -36,16 +36,16 @@
                 <div id="job-error"
                      role="alert"
                      class="alert-error">
-                    ⚠️ <strong>Error:</strong>
+                    {% include "shared/ui_icon.html" with name="alert" %} <strong>Error:</strong>
                     <p class="alert-error-detail">{{ job.error_message }}</p>
                 </div>
             {% endif %}
         </section>
         <section class="section-group">
-            <h2 class="panel-title">📊 Progreso</h2>
+            <h2 class="panel-title">{% include "shared/ui_icon.html" with name="chart" %} Progreso</h2>
             <div class="stats-grid-progress">
                 <div class="stat-card stat-card-indigo">
-                    <p class="stat-label">📁 Directorio actual</p>
+                    <p class="stat-label">{% include "shared/ui_icon.html" with name="folder" %} Directorio actual</p>
                     <p class="stat-value-indigo">
                         <span id="current-directory">{{ job.current_directory }}</span>
                         <span class="stat-separator">/</span>
@@ -53,7 +53,7 @@
                     </p>
                 </div>
                 <div class="stat-card stat-card-green">
-                    <p class="stat-label">✅ Pistas completadas</p>
+                    <p class="stat-label">{% include "shared/ui_icon.html" with name="check-circle" %} Pistas completadas</p>
                     <p class="stat-value-green">
                         <span id="completed-tracks">{{ job.completed_tracks }}</span>
                         <span class="stat-separator">/</span>
@@ -61,17 +61,17 @@
                     </p>
                 </div>
                 <div class="stat-card stat-card-violet">
-                    <p class="stat-label">🎵 En procesamiento</p>
+                    <p class="stat-label">{% include "shared/ui_icon.html" with name="audio" %} En procesamiento</p>
                     <p id="running-tracks" class="stat-value-violet">{{ job.running_tracks }}</p>
                 </div>
                 <div class="stat-card stat-card-red">
-                    <p class="stat-label">❌ Pistas fallidas</p>
+                    <p class="stat-label">{% include "shared/ui_icon.html" with name="circle-x" %} Pistas fallidas</p>
                     <p id="failed-tracks" class="stat-value-red">{{ job.failed_tracks }}</p>
                 </div>
             </div>
         </section>
         <section class="panel">
-            <h2 class="panel-title">🎼 Detalle de las pistas</h2>
+            <h2 class="panel-title">{% include "shared/ui_icon.html" with name="list-audio" %} Detalle de las pistas</h2>
             {% if job.tracks %}
                 <ul id="track-list" class="track-list">
                     {% for track in job.tracks %}
@@ -82,11 +82,11 @@
                                       {% elif track.status == 'completed' %}track-status-exito
                                       {% elif track.status == 'failed' %}track-status-error
                                       {% else %}track-status-pendiente{% endif %}">
-                                    {% if track.status == "pending" %}⏳ Pendiente
-                                    {% elif track.status == "running" %}🔄 En procesamiento
-                                    {% elif track.status == "completed" %}✅ Completada
-                                    {% elif track.status == "failed" %}❌ Fallida
-                                    {% else %}ℹ️ Estado desconocido{% endif %}
+                                    {% if track.status == "pending" %}{% include "shared/ui_icon.html" with name="clock" %} Pendiente
+                                    {% elif track.status == "running" %}{% include "shared/ui_icon.html" with name="refresh" %} En procesamiento
+                                    {% elif track.status == "completed" %}{% include "shared/ui_icon.html" with name="check-circle" %} Completada
+                                    {% elif track.status == "failed" %}{% include "shared/ui_icon.html" with name="circle-x" %} Fallida
+                                    {% else %}{% include "shared/ui_icon.html" with name="info" %} Estado desconocido{% endif %}
                                     <span class="track-separator">|</span>
                                     <strong class="track-title">{{ track.name|default:"Pista"|escape }}</strong>
                                 </div>
@@ -102,7 +102,7 @@
                                     <span class="track-meta">{{ track.duration }}</span>
                                 {% endif %}
                                 {% if track.error_message %}
-                                    <p role="alert" class="track-error">⚠️ {{ track.error_message }}</p>
+                                    <p role="alert" class="track-error">{% include "shared/ui_icon.html" with name="alert" %} {{ track.error_message }}</p>
                                 {% endif %}
                         </li>
                     {% endfor %}
@@ -110,7 +110,7 @@
             {% else %}
                 <p id="no-tracks"
                    class="track-empty">
-                    🎵 Todavía no hay pistas registradas.
+                    {% include "shared/ui_icon.html" with name="audio" %} Todavía no hay pistas registradas.
                 </p>
             {% endif %}
         </section>
@@ -118,5 +118,5 @@
     <div id="job-progress-config"
          data-status-url="{% url 'video_music:job_status' job_id=job.job_id %}"
          data-result-url="{% url 'video_music:job_result' job_id=job.job_id %}"></div>
-    <script src="{% static 'video_music_web/js/job_progress.js' %}?v=2" defer></script>
+    <script src="{% static 'video_music_web/js/job_progress.js' %}?v=3" defer></script>
 {% endblock %}

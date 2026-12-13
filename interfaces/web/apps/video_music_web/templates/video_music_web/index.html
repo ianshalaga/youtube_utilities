@@ -1,10 +1,10 @@
 {% extends "base.html" %}
 {% load static %}
-{% block title %}🎵 Video Music | ⚙️ YouTube Utilities{% endblock %}
+{% block title %}Video Music | YouTube Utilities{% endblock %}
 {% block content %}
     <section class="page-container">
         <header class="page-header">
-            <h1 class="page-title">🎵 Video Music</h1>
+            <h1 class="page-title">{% include "shared/ui_icon.html" with name="audio" %} Video Music</h1>
             <p class="page-description">
                 Configura los parámetros para generar vídeos a partir de un vídeo base y una colección de pistas de audio.
             </p>
@@ -20,7 +20,7 @@
             </div>
         {% endif %}
         <section class="panel">
-            <h2 class="panel-title">⚙️ Parámetros de generación</h2>
+            <h2 class="panel-title">{% include "shared/ui_icon.html" with name="settings" %} Parámetros de generación</h2>
             <form method="post"
                   target="_self"
                   class="video-music-form">
@@ -37,7 +37,13 @@
                          {% if field.name == "audios_dir" or field.name == "video_path" %}
                              data-file-picker-container="{{ field.name }}"
                          {% endif %}>
-                        <div class="form-label">{{ field.label_tag }}</div>
+                        <div class="form-label">
+                            {% if field.name == "max_items_per_dir" %}{% include "shared/ui_icon.html" with name="sliders" %}
+                            {% elif field.name == "audios_dir" %}{% include "shared/ui_icon.html" with name="audio" %}
+                            {% elif field.name == "video_path" %}{% include "shared/ui_icon.html" with name="video" %}
+                            {% elif field.name == "output_dir" %}{% include "shared/ui_icon.html" with name="folder" %}
+                            {% endif %}{{ field.label_tag }}
+                        </div>
                         {% if field.name == "max_items_per_dir" %}
                             <div class="number-field-control">
                                 {{ field }}
@@ -65,7 +71,7 @@
                                 <button type="button"
                                         data-file-picker="{{ field.name }}"
                                         class="btn-secondary">
-                                    📂 Examinar
+                                    {% include "shared/ui_icon.html" with name="folder-search" %} Examinar
                                 </button>
                             </div>
                         {% else %}
@@ -77,14 +83,14 @@
                             <p class="form-help-text">{{ field.help_text }}</p>
                         {% endif %}
                         {% for error in field.errors %}
-                            <p role="alert" class="form-error-text">⚠️ {{ error }}</p>
+                            <p role="alert" class="form-error-text">{% include "shared/ui_icon.html" with name="alert" %} {{ error }}</p>
                         {% endfor %}
                     </div>
                 {% endfor %}
                 <div class="form-actions">
                     <button type="submit"
                             class="btn-primary">
-                        🎬 Generar vídeos
+                        {% include "shared/ui_icon.html" with name="media" %} Generar vídeos
                     </button>
                 </div>
             </form>
@@ -95,7 +101,7 @@
                  class="file-browser-panel is-hidden">
             <header class="browser-header">
                 <div class="browser-title-group">
-                    <h2 class="panel-title">📂 Navegador de archivos</h2>
+                    <h2 class="panel-title">{% include "shared/ui_icon.html" with name="folder-search" %} Navegador de archivos</h2>
                     <p id="file-browser-description"
                        class="browser-description">Selecciona una ruta para completar el formulario.</p>
                 </div>
@@ -108,26 +114,26 @@
             <div class="browser-toolbar">
                 <button type="button"
                         id="file-browser-drives"
-                        title="Unidades"
+                        data-tooltip="Unidades"
                         aria-label="Unidades"
                         class="browser-icon-button">
-                    💽
+                    {% include "shared/ui_icon.html" with name="drive" %}
                 </button>
                 <button type="button"
                         id="file-browser-refresh"
                         disabled
-                        title="Actualizar"
+                        data-tooltip="Actualizar"
                         aria-label="Actualizar"
                         class="browser-icon-button">
-                    🔄
+                    {% include "shared/ui_icon.html" with name="refresh" %}
                 </button>
                 <button type="button"
                         id="file-browser-confirm"
                         disabled
-                        title="Confirmar selección"
+                        data-tooltip="Confirmar selección"
                         aria-label="Confirmar selección"
                         class="browser-icon-button browser-icon-button-confirm">
-                    ✅
+                    {% include "shared/ui_icon.html" with name="check-circle" %}
                 </button>
             </div>
             <div class="form-group">
@@ -159,8 +165,8 @@
 {% endblock %}
 {% block extra_scripts %}
     {{ block.super }}
-    <script src="{% static 'shared/js/path_badges.js' %}?v=1" defer></script>
-    <script src="{% static 'file_browser/js/browser.js' %}?v=3" defer></script>
+    <script src="{% static 'shared/js/path_badges.js' %}?v=2" defer></script>
+                    <script src="{% static 'file_browser/js/browser.js' %}?v=5" defer></script>
     <script src="{% static 'video_music_web/js/file_picker.js' %}?v=2" defer></script>
     <script src="{% static 'video_music_web/js/video_music_form.js' %}?v=2" defer></script>
 {% endblock %}

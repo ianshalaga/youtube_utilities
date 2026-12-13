@@ -4,21 +4,21 @@ from django import forms
 
 
 class VideoMusicJoinerForm(forms.Form):
-    audios_dir = forms.CharField(label="🎶 Directorio de audios", max_length=1024, strip=True)
-    video_path = forms.CharField(label="🎞️ Vídeo base", max_length=1024, strip=True)
+    audios_dir = forms.CharField(label="Directorio de audios", max_length=1024, strip=True)
+    video_path = forms.CharField(label="Vídeo base", max_length=1024, strip=True)
     output_dir = forms.CharField(
-        label="📁 Directorio para vídeos generados", max_length=1024, strip=True,
+        label="Directorio para vídeos generados", max_length=1024, strip=True,
         help_text="Puede ser una ruta absoluta o relativa al directorio de audios.",
     )
-    max_items_per_dir = forms.IntegerField(label="#️⃣ Límite de vídeos por directorio", min_value=1)
+    max_items_per_dir = forms.IntegerField(label="Límite de vídeos por directorio", min_value=1)
     joiner_max_items_per_dir = forms.IntegerField(
-        label="#️⃣ Límite de partes en paralelo", min_value=1,
+        label="Límite de partes en paralelo", min_value=1,
     )
     joiner_output_dir = forms.CharField(
-        label="📁 Directorio de salida de la compilación", max_length=1024, strip=True,
+        label="Directorio de salida de la compilación", max_length=1024, strip=True,
         help_text="Puede ser una ruta absoluta o relativa al directorio de vídeos generados.",
     )
-    video_name = forms.CharField(label="🏷️ Nombre de la compilación", max_length=255, strip=True)
+    video_name = forms.CharField(label="Nombre de la compilación", max_length=255, strip=True)
 
     def clean_audios_dir(self) -> str:
         path = Path(self.cleaned_data["audios_dir"])

@@ -3,20 +3,21 @@
     <section class="home-section">
         <header>
             <p class="home-description">
-                📝 Centro de herramientas para crear, transformar y gestionar contenido multimedia para YouTube.
+                {% include "shared/ui_icon.html" with name="text" %} Centro de herramientas para crear, transformar y gestionar contenido multimedia para YouTube.
             </p>
         </header>
         <section aria-label="Aplicaciones disponibles" class="home-apps-section">
             <div class="section-heading">
                 <span class="section-indicator"></span>
-                <h2 class="section-title">🧰 Aplicaciones</h2>
+                <h2 class="section-title">{% include "shared/ui_icon.html" with name="grid" %} Aplicaciones</h2>
             </div>
-            <div class="card-grid">
+            <div class="card-grid"
+                 style="--application-card-min-width: {{ application_card_min_width_em }}em">
                 {% for application in applications %}
                     {% include "home/application_card.html" %}
                 {% empty %}
                     <div class="card-empty-state">
-                        <p class="card-empty-icon" role="img" aria-label="Sin aplicaciones">📭</p>
+                        <p class="card-empty-icon" role="img" aria-label="Sin aplicaciones">{% include "shared/ui_icon.html" with name="library" %}</p>
                         <p class="card-empty-title">No hay aplicaciones disponibles</p>
                         <p class="card-empty-text">Las herramientas aparecerán aquí cuando estén disponibles.</p>
                     </div>

@@ -13,26 +13,26 @@
         <div class="browser-toolbar">
             <button type="button"
                     id="file-browser-drives"
-                    title="Unidades"
+                    data-tooltip="Unidades"
                     aria-label="Unidades"
                     class="browser-icon-button">
-                💽
+                {% include "shared/ui_icon.html" with name="drive" %}
             </button>
             <button type="button"
                     id="file-browser-refresh"
                     disabled
-                    title="Actualizar"
+                    data-tooltip="Actualizar"
                     aria-label="Actualizar"
                     class="browser-icon-button">
-                🔄
+                {% include "shared/ui_icon.html" with name="refresh" %}
             </button>
             <button type="button"
                     id="file-browser-confirm"
                     disabled
-                    title="Confirmar selección"
+                    data-tooltip="Confirmar selección"
                     aria-label="Confirmar selección"
                     class="browser-icon-button browser-icon-button-confirm">
-                ✅
+                {% include "shared/ui_icon.html" with name="check-circle" %}
             </button>
         </div>
         <div class="browser-field-group">
@@ -64,5 +64,5 @@
 {% block extra_scripts %}
     {{ block.super }}
     <script src="{% static 'shared/js/path_badges.js' %}?v=1" defer></script>
-    <script src="{% static 'file_browser/js/browser.js' %}?v=3" defer></script>
+    <script src="{% static 'file_browser/js/browser.js' %}?v=5" defer></script>
 {% endblock %}

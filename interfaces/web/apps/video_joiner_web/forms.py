@@ -4,19 +4,19 @@ from django import forms
 
 
 class VideoJoinerForm(forms.Form):
-    videos_dir = forms.CharField(label="🎞️ Directorio de vídeos", max_length=1024, strip=True)
-    video_name = forms.CharField(label="🏷️ Nombre de la compilación", max_length=255, strip=True)
-    output_dir = forms.CharField(label="📁 Directorio de salida", max_length=1024, strip=True)
+    videos_dir = forms.CharField(label="Directorio de vídeos", max_length=1024, strip=True)
+    video_name = forms.CharField(label="Nombre de la compilación", max_length=255, strip=True)
+    output_dir = forms.CharField(label="Directorio de salida", max_length=1024, strip=True)
     max_items_per_dir = forms.IntegerField(
-        label="#️⃣ Límite de partes en paralelo",
+        label="Límite de partes en paralelo",
         min_value=1,
     )
     target_duration = forms.IntegerField(
-        label="⏱️ Duración objetivo (segundos)", min_value=1, required=False,
+        label="Duración objetivo (segundos)", min_value=1, required=False,
         help_text="Déjalo vacío para crear una sola compilación sin particionar.",
     )
     end_screens_dir = forms.CharField(
-        label="🖼️ Directorio de pantallas finales", max_length=1024,
+        label="Directorio de pantallas finales", max_length=1024,
         strip=True, required=False,
     )
     random_end_screen = forms.BooleanField(
@@ -26,7 +26,7 @@ class VideoJoinerForm(forms.Form):
         label="Añadir secuencia a las marcas de tiempo", required=False,
     )
     timestamps_prefix = forms.CharField(
-        label="📝 Prefijo de las marcas de tiempo", max_length=255,
+        label="Prefijo de las marcas de tiempo", max_length=255,
         strip=False, required=False,
     )
     extra_description = forms.CharField(

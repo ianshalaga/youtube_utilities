@@ -8,3 +8,7 @@ class ManifestParseError(ManifestError):
 
 class ManifestConfigurationError(ManifestError):
     """Raised when the manifest structure is invalid."""
+
+
+class ManifestWriteError(ManifestError):
+    """Raised when a manifest cannot be written to disk."""

@@ -1,22 +1,5 @@
 (() => {
-  const colors = [
-    "#3730a3",
-    "#075985",
-    "#166534",
-    "#9a3412",
-    "#6b21a8",
-    "#9f1239",
-    "#115e59",
-    "#854d0e",
-  ];
-
-  for (let index = colors.length - 1; index > 0; index -= 1) {
-    const randomIndex = Math.floor(Math.random() * (index + 1));
-    [colors[index], colors[randomIndex]] = [
-      colors[randomIndex],
-      colors[index],
-    ];
-  }
+  const tones = ["lime", "coral", "ochre", "neutral"];
 
   function getSegments(pathValue) {
     const path = String(pathValue || "")
@@ -113,10 +96,9 @@
         ? document.createElement("button")
         : document.createElement("span");
       badge.className = onSegmentClick
-        ? "path-segment path-segment-button"
-        : "path-segment";
+        ? `path-segment path-segment-tone-${tones[index % tones.length]} path-segment-button`
+        : `path-segment path-segment-tone-${tones[index % tones.length]}`;
       badge.textContent = segment.name;
-      badge.style.backgroundColor = colors[index % colors.length];
 
       if (onSegmentClick) {
         badge.type = "button";

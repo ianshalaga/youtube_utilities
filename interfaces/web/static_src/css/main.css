@@ -10,18 +10,84 @@
   --color-brand-lime-hover: #b4ef58;
   --color-brand-lime-deep: #6d9d13;
   --color-brand-coral: #ec544b;
+  --color-brand-coral-soft: #ff8a83;
   --color-brand-coral-deep: #4b2223;
   --color-brand-ochre: #cf8a31;
   --color-brand-ochre-deep: #3c2b19;
   --color-brand-text: #f4f3f0;
   --color-brand-muted: #bbb9bc;
-  --font-sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-display: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-sans: Outfit, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-display: Outfit, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
 /* ============================================================
    1. LAYOUT & ESTRUCTURA GLOBAL
    ============================================================ */
+@layer components {
+  .ui-icon {
+    @apply inline-block size-5 shrink-0 align-[-0.18em];
+  }
+
+  .ui-icon-sm {
+    @apply size-4;
+  }
+
+  .ui-icon-lg {
+    @apply size-6;
+  }
+
+  .ui-icon-status {
+    @apply size-[1.125rem];
+  }
+
+  .ui-icon-settings,
+  .ui-icon-audio,
+  .ui-icon-sliders,
+  .ui-icon-refresh,
+  .ui-icon-check,
+  .ui-icon-check-circle,
+  .ui-icon-chart,
+  .ui-icon-grid,
+  .ui-icon-join {
+    @apply text-brand-lime;
+  }
+
+  .ui-icon-video,
+  .ui-icon-media,
+  .ui-icon-alert,
+  .ui-icon-clock,
+  .ui-icon-folder-search {
+    @apply text-brand-ochre;
+  }
+
+  .ui-icon-circle-x {
+    @apply text-brand-coral-soft;
+  }
+
+  .ui-icon-image-stack {
+    @apply text-brand-text;
+  }
+
+  .alert-error .ui-icon-alert,
+  .form-error-text .ui-icon-alert,
+  .track-error .ui-icon-alert {
+    @apply text-brand-coral-soft;
+  }
+
+  .ui-icon-folder,
+  .ui-icon-drive,
+  .ui-icon-file,
+  .ui-icon-text,
+  .ui-icon-library,
+  .ui-icon-list-audio,
+  .ui-icon-info,
+  .ui-icon-workflow,
+  .ui-icon-wand,
+  .ui-icon-layers {
+    @apply text-brand-muted;
+  }
+}
+
 @layer components {
   .app-body {
     @apply flex
@@ -36,7 +102,7 @@
 
   .app-header {
     @apply border-b
-           border-brand-border
+           border-brand-lime
            bg-brand-surface;
   }
 
@@ -167,29 +233,29 @@
 
   .card-grid {
     @apply grid
-           grid-cols-1
            items-stretch
            gap-6
-           sm:grid-cols-2
-           lg:grid-cols-4;
+           [grid-template-columns:repeat(auto-fit,minmax(min(100%,var(--application-card-min-width)),1fr))];
   }
 
   .app-card {
     @apply relative
            z-0
-           block
-           h-full
+           grid
+           min-h-20
+           place-items-center
            rounded-xl
-           border-2
-           border-brand-border
-           bg-brand-charcoal
+           border
+           border-brand-lime
+           bg-transparent
            p-5
+           text-brand-lime
            no-underline
-           transition-all
-           duration-200
+           transition-colors
+           duration-150
            ease-out
            hover:z-10
-           hover:bg-brand-surface
+           hover:bg-brand-lime
            focus-visible:outline-2
            focus-visible:outline-offset-4
            focus-visible:outline-brand-text;
@@ -200,17 +266,17 @@
            text-center
            text-xl
            font-semibold
-           text-brand-text
+           text-brand-lime
            transition-colors
-           duration-200;
+           duration-150;
   }
 
-  .app-card-initial {
-    @apply text-brand-lime;
+  .app-card:hover .app-card-title {
+    @apply text-brand-charcoal-deep;
   }
 
   .app-card-help {
-    @apply pointer-events-none absolute left-1/2 top-full z-20 mt-2 w-max max-w-64 -translate-x-1/2 rounded-md border border-brand-border bg-brand-charcoal px-3 py-2 text-sm font-normal leading-relaxed text-brand-text opacity-0 shadow-xl transition-opacity duration-150;
+    @apply pointer-events-none absolute left-1/2 top-full z-20 mt-2 w-max max-w-64 -translate-x-1/2 rounded-lg border border-brand-lime bg-brand-charcoal-deep px-4 py-3 text-base font-normal leading-relaxed text-brand-lime opacity-0 shadow-xl transition-opacity duration-150;
   }
 
   .app-card:hover .app-card-help,
@@ -353,23 +419,28 @@
    ============================================================ */
 @layer components {
   .btn-primary {
-    @apply rounded-lg
+    @apply rounded-xl
            border
            border-brand-lime
-           bg-brand-lime
+           bg-transparent
            px-5
            py-3
            font-bold
-           text-brand-charcoal-deep
-           transition-all
-           duration-200
-           hover:border-brand-lime-hover
-           hover:bg-brand-lime-hover
+           text-brand-lime
+           transition-colors
+           duration-150
+           ease-out
+           hover:bg-brand-lime
+           hover:text-brand-charcoal-deep
            focus-visible:outline-2
            focus-visible:outline-offset-4
            focus-visible:outline-brand-text
            disabled:cursor-not-allowed
            disabled:opacity-40;
+  }
+
+  .btn-primary .ui-icon {
+    @apply text-brand-lime;
   }
 
   .btn-secondary {
@@ -452,7 +523,7 @@
   }
 
   .form-group {
-    @apply space-y-2;
+    @apply min-w-0 space-y-3 rounded-lg border border-brand-border bg-brand-surface-raised p-4;
   }
 
   .form-label {
@@ -474,13 +545,11 @@
   }
 
   .form-help-text {
-    @apply text-sm
-           text-brand-muted;
+    @apply rounded-md bg-brand-charcoal-deep px-3 py-2 text-sm text-brand-muted;
   }
 
   .form-error-text {
-    @apply text-sm
-           text-brand-text;
+    @apply rounded-md border-l-2 border-brand-coral bg-brand-coral-deep px-3 py-2 text-sm text-brand-text;
   }
 
   .form-actions {
@@ -494,7 +563,7 @@
            rounded-lg
            border-2
            border-brand-border
-           bg-brand-surface-raised
+           bg-brand-charcoal
            px-4
            py-3
            text-brand-text
@@ -511,7 +580,7 @@
     @apply rounded-lg
            border-2
            border-brand-border
-           bg-brand-surface-raised
+           bg-brand-charcoal
            px-4
            py-3
            text-brand-text
@@ -601,15 +670,27 @@
   }
 
   .path-segment {
-    @apply rounded-md
-           px-2
-           py-1
-           text-brand-text;
-    @apply break-all;
+    @apply inline-flex max-w-full items-center rounded-full border px-3 py-1 text-sm font-semibold leading-tight break-all;
+  }
+
+  .path-segment-tone-lime {
+    @apply border-brand-lime/50 bg-brand-charcoal-deep text-brand-lime;
+  }
+
+  .path-segment-tone-coral {
+    @apply border-brand-coral/60 bg-brand-coral-deep text-brand-coral-soft;
+  }
+
+  .path-segment-tone-ochre {
+    @apply border-brand-ochre/60 bg-brand-charcoal-deep text-brand-ochre;
+  }
+
+  .path-segment-tone-neutral {
+    @apply border-brand-border bg-brand-charcoal-deep text-brand-text;
   }
 
   .path-segment-button {
-    @apply cursor-pointer border border-brand-text/15 transition-[filter,border-color] duration-150 ease-in;
+    @apply cursor-pointer transition-[filter,border-color] duration-150 ease-in;
   }
 
   .path-segment-button:hover {
@@ -675,8 +756,11 @@
            sm:text-3xl;
   }
 
-  .browser-page-description {
-    @apply text-brand-muted;
+  .browser-page-description,
+  .browser-description,
+  .browser-status,
+  .browser-status-standalone {
+    @apply rounded-lg border border-brand-lime bg-brand-charcoal-deep px-4 py-3 text-brand-lime;
   }
 
   .browser-header {
@@ -692,8 +776,7 @@
   }
 
   .browser-description {
-    @apply text-sm
-           text-brand-muted;
+    @apply text-sm;
   }
 
   .browser-toolbar {
@@ -704,6 +787,7 @@
 
   .browser-icon-button {
     @apply flex
+           relative
            h-11
            w-11
            shrink-0
@@ -723,6 +807,26 @@
            focus-visible:outline-brand-text
            disabled:cursor-not-allowed
            disabled:opacity-40;
+  }
+
+  .browser-icon-button:hover,
+  .browser-icon-button:focus-visible,
+  .browser-entry-open-btn:hover,
+  .browser-entry-open-btn:focus-visible {
+    @apply z-40;
+  }
+
+  .browser-icon-button[data-tooltip]::after,
+  .browser-entry-open-btn[data-tooltip]::after {
+    @apply pointer-events-none absolute left-1/2 top-full z-50 mt-2 -translate-x-1/2 whitespace-nowrap rounded-lg border border-brand-lime bg-brand-charcoal-deep px-3 py-2 text-sm font-medium text-brand-lime opacity-0 shadow-xl transition-opacity duration-150;
+    @apply content-[attr(data-tooltip)];
+  }
+
+  .browser-icon-button[data-tooltip]:hover::after,
+  .browser-icon-button[data-tooltip]:focus-visible::after,
+  .browser-entry-open-btn[data-tooltip]:hover::after,
+  .browser-entry-open-btn[data-tooltip]:focus-visible::after {
+    @apply opacity-100;
   }
 
   .browser-icon-button-confirm {
@@ -753,22 +857,8 @@
            gap-2;
   }
 
-  .browser-status {
-    @apply rounded-lg
-           border
-           border-brand-border
-           bg-brand-charcoal
-           p-4
-           text-brand-text/80;
-  }
-
-  .browser-status-standalone {
-    @apply rounded-lg
-           border
-           border-brand-border
-           bg-brand-surface
-           p-4
-           text-brand-text/80;
+  .browser-status-error {
+    @apply border-brand-coral text-brand-text;
   }
 
   .browser-entries-container {

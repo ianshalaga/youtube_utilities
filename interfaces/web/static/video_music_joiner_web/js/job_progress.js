@@ -3,15 +3,19 @@
   if (!config) return;
   const terminal = new Set(["completed", "failed"]);
   const statusLabels = {
-    queued: ["⏳ En espera", "status-badge-espera"],
-    running: ["🔄 En procesamiento", "status-badge-proceso"],
-    completed: ["✅ Completado", "status-badge-exito"],
-    failed: ["❌ Fallido", "status-badge-error"],
+    queued: ["En espera", "clock", "status-badge-espera"],
+    running: ["En procesamiento", "refresh", "status-badge-proceso"],
+    completed: ["Completado", "check-circle", "status-badge-exito"],
+    failed: ["Fallido", "circle-x", "status-badge-error"],
   };
 
   function setText(id, value) {
     const element = document.getElementById(id);
     if (element) element.textContent = value ?? "";
+  }
+
+  function setIconLabel(element, icon, label) {
+    if (element) element.replaceChildren(window.UiIcons.create(icon, "ui-icon ui-icon-status"), document.createTextNode(` ${label}`));
   }
 
   function renderMusic(job) {
@@ -29,15 +33,15 @@
       const empty = document.createElement("li");
       empty.id = "music-no-tracks";
       empty.className = "track-empty";
-      empty.textContent = "🎵 Todavía no hay pistas registradas.";
+      empty.append(window.UiIcons.create("list-audio"), document.createTextNode(" Todavía no hay pistas registradas."));
       list.replaceChildren(empty);
       return;
     }
     const labels = {
-      pending: ["⏳ Pendiente", "track-status-pendiente"],
-      running: ["🔄 En procesamiento", "track-status-proceso"],
-      completed: ["✅ Completada", "track-status-exito"],
-      failed: ["❌ Fallida", "track-status-error"],
+      pending: ["Pendiente", "clock", "track-status-pendiente"],
+      running: ["En procesamiento", "refresh", "track-status-proceso"],
+      completed: ["Completada", "check-circle", "track-status-exito"],
+      failed: ["Fallida", "circle-x", "track-status-error"],
     };
     const orderedTracks = [...tracks].sort(
       (left, right) => Number(left.status === "completed") - Number(right.status === "completed"),
@@ -46,9 +50,9 @@
       const item = document.createElement("li");
       item.className = "track-card";
       const status = document.createElement("div");
-      const [label, style] = labels[track.status] || ["ℹ️ Estado desconocido", "track-status-pendiente"];
+      const [label, icon, style] = labels[track.status] || ["Estado desconocido", "info", "track-status-pendiente"];
       status.className = `track-status-header ${style}`;
-      status.append(document.createTextNode(`${label} | `));
+      status.append(window.UiIcons.create(icon, "ui-icon ui-icon-status"), document.createTextNode(` ${label} | `));
       const name = document.createElement("strong");
       name.className = "track-title";
       name.textContent = track.name || "Pista";
@@ -114,9 +118,9 @@
   }
 
   function render(job) {
-    const [label, className] = statusLabels[job.status] || statusLabels.queued;
+    const [label, icon, className] = statusLabels[job.status] || statusLabels.queued;
     const status = document.getElementById("job-status");
-    status.textContent = label;
+    setIconLabel(status, icon, label);
     status.className = `status-badge ${className}`;
     const stageLabel = job.stage === "video_joiner"
       ? job.status === "failed" ? "Etapa 2 de 2 · La unión ha fallado" : "Etapa 2 de 2 · Uniendo vídeos"
@@ -127,7 +131,10 @@
     setText("job-message", job.message);
     renderMusic(job.music);
     renderJoiner(job.joiner);
-    if (job.error_message) setText("job-error", `⚠️ ${job.error_message}`);
+    if (job.error_message) {
+      const error = document.getElementById("job-error");
+      if (error) error.replaceChildren(window.UiIcons.create("alert", "ui-icon ui-icon-status"), document.createTextNode(` ${job.error_message}`));
+    }
   }
 
   async function poll() {

@@ -55,6 +55,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function setStatus(message) {
     statusElement.textContent = message;
+    statusElement.classList.toggle("browser-status-error", /^Error\b/.test(message));
   }
 
   function clearSelection() {
@@ -67,29 +68,29 @@ document.addEventListener("DOMContentLoaded", () => {
     entriesList.replaceChildren();
   }
 
-  function getEntryEmoji(entry) {
+  function getEntryIcon(entry) {
     if (entry.type === "directory") {
-      return "";
+      return "folder";
     }
 
     if (entry.type === "drive") {
-      return "💽";
+      return "drive";
     }
 
     const extension = entry.name.split(".").pop().toLowerCase();
     if (audioExtensions.has(extension)) {
-      return "🎵";
+      return "audio";
     }
 
     if (videoExtensions.has(extension)) {
-      return "🎬";
+      return "video";
     }
 
     if (imageExtensions.has(extension)) {
-      return "🖼️";
+      return "image-stack";
     }
 
-    return "📄";
+    return "file";
   }
 
   function addParentEntry() {
@@ -104,7 +105,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const button = document.createElement("button");
     button.type = "button";
     button.className = "browser-entry-parent-btn";
-    button.textContent = "⬆️ Directorio superior";
+    button.append(window.UiIcons.create("folder"), document.createTextNode(" Directorio superior"));
     button.addEventListener("click", () => openDirectory(parentPath));
     item.appendChild(button);
     entriesList.appendChild(item);
@@ -132,7 +133,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const openButton = document.createElement("button");
         openButton.type = "button";
         openButton.className = "browser-entry-open-btn";
-        openButton.textContent = "📂";
+        openButton.append(window.UiIcons.create("folder"));
         openButton.title = `Abrir ${entry.name}`;
         openButton.setAttribute("aria-label", `Abrir ${entry.name}`);
         openButton.addEventListener("click", () => openDirectory(entry.path));
@@ -142,8 +143,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const selectButton = document.createElement("button");
       selectButton.type = "button";
       selectButton.className = "browser-entry-name-btn";
-      const emoji = getEntryEmoji(entry);
-      selectButton.textContent = emoji ? `${emoji} ${entry.name}` : entry.name;
+      selectButton.append(window.UiIcons.create(getEntryIcon(entry)), document.createTextNode(` ${entry.name}`));
       selectButton.title = `Seleccionar ${entry.name}`;
       selectButton.setAttribute("aria-label", `Seleccionar ${entry.name}`);
       selectButton.addEventListener("click", () => selectEntry(entry));

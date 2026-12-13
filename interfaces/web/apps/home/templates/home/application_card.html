@@ -2,7 +2,7 @@
    class="app-card"
    aria-describedby="application-help-{{ forloop.counter }}">
     <h2 class="app-card-title">
-        <span class="app-card-initial">{{ application.name|slice:":1" }}</span>{{ application.name|slice:"1:" }}
+        {{ application.name }}
     </h2>
     <span id="application-help-{{ forloop.counter }}" role="tooltip" class="app-card-help">{{ application.description }}</span>
 </a>

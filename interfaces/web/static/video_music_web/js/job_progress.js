@@ -21,34 +21,34 @@
   const jobStatusPresentation = {
     queued: {
       label: "En espera",
-      emoji: "⏳",
+      icon: "clock",
       className: "status-badge-espera",
     },
     running: {
       label: "En procesamiento",
-      emoji: "🔄",
+      icon: "refresh",
       className: "status-badge-proceso",
     },
     completed: {
       label: "Completado",
-      emoji: "✅",
+      icon: "check-circle",
       className: "status-badge-exito",
     },
     failed: {
       label: "Fallido",
-      emoji: "❌",
+      icon: "circle-x",
       className: "status-badge-error",
     },
   };
   const trackStatusPresentation = {
-    pending: { label: "Pendiente", emoji: "⏳", className: "track-status-pendiente" },
+    pending: { label: "Pendiente", icon: "clock", className: "track-status-pendiente" },
     running: {
       label: "En procesamiento",
-      emoji: "🔄",
+      icon: "refresh",
       className: "track-status-proceso",
     },
-    completed: { label: "Completada", emoji: "✅", className: "track-status-exito" },
-    failed: { label: "Fallida", emoji: "❌", className: "track-status-error" },
+    completed: { label: "Completada", icon: "check-circle", className: "track-status-exito" },
+    failed: { label: "Fallida", icon: "circle-x", className: "track-status-error" },
   };
   const defaultTrackMessages = {
     pending: "Pendiente",
@@ -67,6 +67,11 @@
     if (element) {
       element.textContent = value ?? "";
     }
+  }
+
+  function setIconLabel(element, icon, label) {
+    if (!element) return;
+    element.replaceChildren(window.UiIcons.create(icon, "ui-icon ui-icon-status"), document.createTextNode(` ${label}`));
   }
 
   function updateTracks(tracks) {
@@ -96,7 +101,7 @@
       const name = document.createElement("strong");
       const presentation = trackStatusPresentation[track.status] || {
         label: "Estado desconocido",
-        emoji: "ℹ️",
+        icon: "info",
         className: "track-status-pendiente",
       };
       const status = document.createElement("div");
@@ -105,7 +110,7 @@
       name.className = "track-title";
       status.className =
         `track-status-header ${presentation.className}`;
-      status.textContent = `${presentation.emoji} ${presentation.label}`;
+      setIconLabel(status, presentation.icon, presentation.label);
       const separator = document.createElement("span");
       separator.className = "track-separator";
       separator.textContent = "|";
@@ -159,10 +164,10 @@
   function updatePage(job) {
     const status = jobStatusPresentation[job.status] || {
       label: "Estado desconocido",
-      emoji: "ℹ️",
+      icon: "info",
       className: "status-badge-espera",
     };
-    setText(elements.status, `${status.emoji} ${status.label}`);
+    setIconLabel(elements.status, status.icon, status.label);
     elements.status.className =
       `status-badge ${status.className}`;
     setText(elements.message, job.message);
@@ -183,7 +188,7 @@
         const errorText = document.createElement("p");
         errorText.className = "alert-error-detail";
         errorText.textContent = job.error_message;
-        error.append(document.createTextNode("⚠️ "), label, errorText);
+        error.append(window.UiIcons.create("alert", "ui-icon ui-icon-status"), document.createTextNode(" "), label, errorText);
         elements.message.after(error);
         elements.error = error;
       } else {
@@ -193,7 +198,7 @@
         const errorText = document.createElement("p");
         errorText.className = "alert-error-detail";
         errorText.textContent = job.error_message;
-        elements.error.append(document.createTextNode("⚠️ "), label, errorText);
+        elements.error.append(window.UiIcons.create("alert", "ui-icon ui-icon-status"), document.createTextNode(" "), label, errorText);
       }
     }
 

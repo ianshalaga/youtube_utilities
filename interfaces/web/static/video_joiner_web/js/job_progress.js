@@ -3,21 +3,21 @@
   if (!config) return;
   const statusEl = document.getElementById("job-status");
   const statusText = {
-    queued: ["⏳ En espera", "status-badge-espera"],
-    running: ["🔄 En procesamiento", "status-badge-proceso"],
-    completed: ["✅ Completado", "status-badge-exito"],
-    failed: ["❌ Fallido", "status-badge-error"],
+    queued: ["En espera", "clock", "status-badge-espera"],
+    running: ["En procesamiento", "refresh", "status-badge-proceso"],
+    completed: ["Completado", "check-circle", "status-badge-exito"],
+    failed: ["Fallido", "circle-x", "status-badge-error"],
   };
   const partStatus = {
-    pending: ["⏳ Pendiente", "track-status-pendiente"],
-    running: ["🔄 En proceso", "track-status-proceso"],
-    completed: ["✅ Completada", "track-status-exito"],
-    failed: ["❌ Fallida", "track-status-error"],
+    pending: ["Pendiente", "clock", "track-status-pendiente"],
+    running: ["En proceso", "refresh", "track-status-proceso"],
+    completed: ["Completada", "check-circle", "track-status-exito"],
+    failed: ["Fallida", "circle-x", "track-status-error"],
   };
 
   function render(job) {
-    const [label, badge] = statusText[job.status] || ["ℹ️ Desconocido", "status-badge-espera"];
-    statusEl.textContent = label;
+    const [label, icon, badge] = statusText[job.status] || ["Desconocido", "info", "status-badge-espera"];
+    statusEl.replaceChildren(window.UiIcons.create(icon, "ui-icon ui-icon-status"), document.createTextNode(` ${label}`));
     statusEl.className = `status-badge ${badge}`;
     document.getElementById("job-message").textContent = job.message;
     document.getElementById("total-videos").textContent = job.total_videos;
@@ -33,17 +33,17 @@
         error.setAttribute("role", "alert");
         document.querySelector(".page-container .panel").append(error);
       }
-      error.textContent = `⚠️ Error: ${job.error_message}`;
+      error.replaceChildren(window.UiIcons.create("alert", "ui-icon ui-icon-status"), document.createTextNode(` Error: ${job.error_message}`));
     }
     const list = document.getElementById("part-list");
     const fragment = document.createDocumentFragment();
     for (const part of job.parts) {
       const item = document.createElement("li");
       item.className = "track-card";
-      const [partLabel, partClass] = partStatus[part.status] || partStatus.pending;
+      const [partLabel, partIcon, partClass] = partStatus[part.status] || partStatus.pending;
       const title = document.createElement("div");
       title.className = `track-status-header ${partClass}`;
-      title.textContent = `${partLabel} | Parte ${part.index}`;
+      title.append(window.UiIcons.create(partIcon, "ui-icon ui-icon-status"), document.createTextNode(` ${partLabel} | Parte ${part.index}`));
       item.append(title);
       if (part.videos?.length) {
         const videos = document.createElement("p");
@@ -51,17 +51,17 @@
         videos.textContent = part.videos.join(", ");
         item.append(videos);
       }
-      for (const [labelText, value] of [["📁 ", part.output_path], ["📝 ", part.timestamps_path]]) {
+      for (const [labelText, icon, value] of [["", "folder", part.output_path], ["", "text", part.timestamps_path]]) {
         if (!value) continue;
         const output = document.createElement("p");
         output.className = "track-output-path";
-        output.textContent = labelText + value;
+        output.append(window.UiIcons.create(icon, "ui-icon ui-icon-status"), document.createTextNode(` ${value}`));
         item.append(output);
       }
       if (part.error_message) {
         const error = document.createElement("p");
         error.className = "track-error";
-        error.textContent = `⚠️ ${part.error_message}`;
+        error.append(window.UiIcons.create("alert", "ui-icon ui-icon-status"), document.createTextNode(` ${part.error_message}`));
         item.append(error);
       }
       fragment.append(item);
