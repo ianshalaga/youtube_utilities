@@ -440,7 +440,7 @@
   }
 
   .btn-primary .ui-icon {
-    @apply text-brand-lime;
+    @apply text-current;
   }
 
   .btn-secondary {
@@ -518,7 +518,8 @@
   .video-music-form .form-group[data-form-field="video_path"],
   .video-music-form .form-actions,
   .video-music-form > [role="alert"],
-  .video-music-form > .file-browser-panel {
+  .video-music-form > .file-browser-panel,
+  .manifest-builder-form > .file-browser-panel {
     @apply col-span-full;
   }
 
@@ -718,6 +719,7 @@
 @layer components {
   .file-browser-panel {
     @apply space-y-5
+           col-span-full
            rounded-xl
            border-2
            border-brand-border
@@ -837,6 +839,10 @@
            hover:bg-brand-lime-hover;
   }
 
+  .browser-icon-button-confirm .ui-icon {
+    @apply text-brand-charcoal-deep;
+  }
+
   .browser-current-selection {
     @apply flex
            min-h-10
@@ -941,6 +947,10 @@
            focus-visible:outline-2
            focus-visible:outline-offset-2
            focus-visible:outline-brand-text;
+  }
+
+  .browser-entry-thumbnail {
+    @apply h-12 w-16 shrink-0 rounded-md border border-brand-border bg-brand-charcoal object-cover;
   }
 
   .browser-entry-parent-btn {
@@ -1320,5 +1330,77 @@
            bg-brand-surface
            p-4
            text-brand-muted;
+  }
+}
+
+@layer components {
+  .manifest-builder-form > .manifest-form-grid,
+  .manifest-builder-form > .manifest-form-error {
+    @apply col-span-full;
+  }
+
+  .manifest-form-grid {
+    @apply grid grid-cols-1 gap-4 md:grid-cols-2;
+  }
+
+  .manifest-field-wide {
+    @apply col-span-full;
+  }
+
+  .manifest-date-grid {
+    @apply grid grid-cols-2 gap-3 sm:grid-cols-4;
+  }
+
+  .manifest-date-part {
+    @apply grid min-w-0 gap-2 text-sm font-semibold text-brand-muted;
+  }
+
+  .playlist-card-list {
+    @apply flex flex-wrap items-start gap-2;
+  }
+
+  .playlist-card {
+    @apply flex w-fit max-w-full min-w-0 items-center justify-between gap-3 rounded-lg border border-brand-border bg-brand-charcoal-deep px-3 py-2;
+  }
+
+  .playlist-card-value {
+    @apply min-w-0 flex-1 break-all font-medium text-brand-text;
+  }
+
+  .playlist-remove-button {
+    @apply flex shrink-0 items-center justify-center border-brand-coral text-brand-coral-soft transition-colors hover:border-brand-coral hover:bg-brand-coral hover:text-brand-charcoal-deep p-2;
+  }
+
+  .playlist-remove-button .ui-icon {
+    @apply text-current;
+  }
+
+  .playlist-clear-button {
+    @apply border-brand-coral text-brand-coral-soft transition-colors hover:border-brand-coral hover:bg-brand-coral hover:text-brand-charcoal-deep;
+  }
+
+  .playlist-editor,
+  .playlist-actions {
+    @apply flex flex-wrap items-center gap-2;
+  }
+
+  .playlist-editor input {
+    @apply min-w-48 flex-1;
+  }
+
+  .thumbnail-preview-wrap {
+    @apply flex min-h-12 justify-center;
+  }
+
+  .thumbnail-preview {
+    @apply mx-auto max-h-64 w-1/2 max-w-full rounded-lg border border-brand-border bg-brand-charcoal object-contain;
+  }
+
+  .manifest-publication-panel {
+    @apply col-span-full grid grid-cols-1 gap-4 rounded-lg border border-brand-border bg-brand-surface p-4 md:grid-cols-2;
+  }
+
+  .manifest-publication-side {
+    @apply grid min-w-0 content-start gap-4;
   }
 }

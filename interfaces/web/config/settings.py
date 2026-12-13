@@ -43,6 +43,7 @@ INSTALLED_APPS = [
     "apps.video_joiner_web",
     "apps.video_music_joiner_web",
     "apps.audio_converter_web",
+    "apps.manifest_builder_web",
     "features.file_browser",
 ]
 

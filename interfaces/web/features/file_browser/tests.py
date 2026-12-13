@@ -14,6 +14,7 @@ class FileBrowserViewTests(TestCase):
         self.directory = Path(self.temp_dir.name)
         (self.directory / "songs").mkdir()
         (self.directory / "track.mp3").write_text("test")
+        (self.directory / "cover.png").write_bytes(b"not-a-real-png")
 
     def tearDown(self):
         self.temp_dir.cleanup()
@@ -67,9 +68,9 @@ class FileBrowserViewTests(TestCase):
             content.index(b'id="file-browser-path"'),
             content.index(b'id="file-browser-selected-path"'),
         )
-        self.assertIn(b'title="Unidades"', content)
-        self.assertIn(b'title="Actualizar"', content)
-        self.assertIn(b'title="Confirmar selecci', content)
+        self.assertIn(b'data-tooltip="Unidades"', content)
+        self.assertIn(b'data-tooltip="Actualizar"', content)
+        self.assertIn(b'data-tooltip="Confirmar selecci', content)
         self.assertNotIn(b'id="file-browser-parent"', content)
         self.assertLess(
             content.index(b'id="file-browser-drives"'),
@@ -94,7 +95,24 @@ class FileBrowserViewTests(TestCase):
         entries = response.json()["entries"]
         names = {entry["name"] for entry in entries}
 
-        self.assertEqual(names, {"songs", "track.mp3"})
+        self.assertEqual(names, {"songs", "track.mp3", "cover.png"})
+
+    def test_list_image_filter_keeps_directories_and_only_image_files(self):
+        response = self.client.get(
+            "/file-browser/",
+            {
+                "action": "list",
+                "path": str(self.directory),
+                "filter": "images",
+            },
+        )
+
+        self.assertEqual(response.status_code, 200)
+        entries = response.json()["entries"]
+        self.assertEqual(
+            {(entry["name"], entry["type"]) for entry in entries},
+            {("songs", "directory"), ("cover.png", "file")},
+        )
 
     def test_list_directories_only(self):
         response = self.client.get(
@@ -155,6 +173,35 @@ class FileBrowserViewTests(TestCase):
             response.json()["selection"]["path"],
             str(file_path.resolve()),
         )
+
+    def test_select_image_rejects_non_image_files(self):
+        response = self.client.post(
+            "/file-browser/select/",
+            {
+                "path": str(self.directory / "track.mp3"),
+                "type": "image",
+            },
+        )
+
+        self.assertEqual(response.status_code, 400)
+
+    def test_select_image_and_preview(self):
+        image_path = self.directory / "cover.png"
+        selection = self.client.post(
+            "/file-browser/select/",
+            {"path": str(image_path), "type": "image"},
+        )
+        preview = self.client.get(
+            "/file-browser/",
+            {"action": "preview", "path": str(image_path)},
+        )
+
+        self.assertEqual(selection.status_code, 200)
+        self.assertEqual(selection.json()["selection"]["type"], "image")
+        self.assertEqual(preview.status_code, 200)
+        self.assertEqual(preview["Content-Type"], "image/png")
+        self.assertEqual(b"".join(preview.streaming_content), b"not-a-real-png")
+        preview.close()
 
     def test_reject_wrong_selection_type(self):
         response = self.client.post(

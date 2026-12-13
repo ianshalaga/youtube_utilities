@@ -44,6 +44,11 @@ urlpatterns = [
     ),
 
     path(
+        "manifest-builder/",
+        include("apps.manifest_builder_web.urls"),
+    ),
+
+    path(
         "file-browser/",
         include("features.file_browser.urls"),
     ),

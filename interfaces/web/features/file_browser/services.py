@@ -3,7 +3,7 @@ from pathlib import Path
 from typing import Literal
 
 
-EntryType = Literal["directory", "file"]
+EntryType = Literal["directory", "file", "image"]
 
 
 class FileBrowserError(Exception):
@@ -20,6 +20,13 @@ class PermissionDeniedError(FileBrowserError):
 
 class FileBrowserService:
     """Explore the filesystem accessible to the current process."""
+
+    IMAGE_EXTENSIONS = frozenset(
+        {
+            ".avif", ".bmp", ".gif", ".heic", ".ico", ".jpeg", ".jpg",
+            ".png", ".svg", ".tif", ".tiff", ".webp",
+        }
+    )
 
     def list_drives(self) -> list[dict[str, str]]:
         """
@@ -111,6 +118,7 @@ class FileBrowserService:
         path: str | Path,
         *,
         show_files: bool = True,
+        file_extensions: frozenset[str] | None = None,
     ) -> list[dict[str, str]]:
         """
         List the immediate contents of a directory.
@@ -143,7 +151,14 @@ class FileBrowserService:
                             "type": "directory",
                         }
                     )
-                elif show_files and entry.is_file():
+                elif (
+                    show_files
+                    and entry.is_file()
+                    and (
+                        file_extensions is None
+                        or entry.suffix.casefold() in file_extensions
+                    )
+                ):
                     results.append(
                         {
                             "name": entry.name,
@@ -182,9 +197,17 @@ class FileBrowserService:
                     f"Expected a directory: {entry}"
                 )
 
-            if expected_type == "file" and not entry.is_file():
+            if expected_type in {"file", "image"} and not entry.is_file():
                 raise InvalidPathError(
                     f"Expected a file: {entry}"
+                )
+
+            if (
+                expected_type == "image"
+                and entry.suffix.casefold() not in self.IMAGE_EXTENSIONS
+            ):
+                raise InvalidPathError(
+                    f"Expected an image file: {entry}"
                 )
         except PermissionError as exc:
             raise PermissionDeniedError(

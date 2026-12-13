@@ -19,4 +19,9 @@ APPLICATIONS = [
         "description": "Convierte archivos de audio entre los formatos compatibles.",
         "url_name": "audio_converter:index",
     },
+    {
+        "name": "Manifest Builder",
+        "description": "Edita el manifiesto YAML de un álbum para preparar su publicación.",
+        "url_name": "manifest_builder:index",
+    },
 ]

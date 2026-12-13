@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Manifest Builder | YouTube Utilities{% endblock %}
+{% block content %}
+    <section class="page-container">
+        <header class="page-header">
+            <h1 class="page-title">{% include "shared/ui_icon.html" with name="library" %} Manifest Builder</h1>
+            <p class="page-description">Edita los datos del álbum y guarda los cambios en el manifiesto YAML que utiliza YouTube Video Manager.</p>
+        </header>
+        {% if messages %}
+            <div class="alert-container" aria-label="Notificaciones">
+                {% for message in messages %}<div role="status" class="alert-success">{{ message }}</div>{% endfor %}
+            </div>
+        {% endif %}
+        {% if page_error %}<div role="alert" class="alert-error">{% include "shared/ui_icon.html" with name="alert" %} {{ page_error }}</div>{% endif %}
+        <section class="panel">
+            <h2 class="panel-title">{% include "shared/ui_icon.html" with name="settings" %} Datos del manifiesto</h2>
+            <form id="manifest-builder-form" method="post" class="video-music-form manifest-builder-form">
+                {% csrf_token %}
+                {% if form.non_field_errors %}<div role="alert" class="alert-error manifest-form-error">{% include "shared/ui_icon.html" with name="alert" %} {{ form.non_field_errors }}</div>{% endif %}
+                <div class="manifest-form-grid">
+                    <div class="form-group">
+                        <div class="form-label">{% include "shared/ui_icon.html" with name="text" %} {{ form.album.label_tag }}</div>
+                        <div class="form-field-row"><div class="form-field-grow">{{ form.album }}</div><button type="button" class="btn-neutral" data-clear-target="id_album">Borrar</button></div>
+                        {% for error in form.album.errors %}<p role="alert" class="form-error-text">{% include "shared/ui_icon.html" with name="alert" %} {{ error }}</p>{% endfor %}
+                    </div>
+                    <div class="form-group">
+                        <div class="form-label">{% include "shared/ui_icon.html" with name="text" %} {{ form.name_prefix.label_tag }}</div>
+                        <div class="form-field-row"><div class="form-field-grow">{{ form.name_prefix }}</div><button type="button" class="btn-neutral" data-clear-target="id_name_prefix">Borrar</button></div>
+                        {% for error in form.name_prefix.errors %}<p role="alert" class="form-error-text">{% include "shared/ui_icon.html" with name="alert" %} {{ error }}</p>{% endfor %}
+                    </div>
+
+                    <div class="form-group manifest-field-wide">
+                        <div class="form-label">{% include "shared/ui_icon.html" with name="list-audio" %} {{ form.videos.label_tag }}</div>
+                        <div class="form-field-row"><div class="form-field-grow">{{ form.videos }}</div><button type="button" class="btn-neutral" data-clear-target="id_videos">Borrar</button></div>
+                        {% if form.videos.help_text %}<p class="form-help-text">{{ form.videos.help_text }}</p>{% endif %}
+                        {% for error in form.videos.errors %}<p role="alert" class="form-error-text">{% include "shared/ui_icon.html" with name="alert" %} {{ error }}</p>{% endfor %}
+                    </div>
+
+                    <div class="form-group manifest-field-wide">
+                        <div class="form-label">{% include "shared/ui_icon.html" with name="text" %} {{ form.description.label_tag }}</div>
+                        <div class="form-field-row"><div class="form-field-grow">{{ form.description }}</div><button type="button" class="btn-neutral" data-clear-target="id_description">Borrar</button></div>
+                        {% for error in form.description.errors %}<p role="alert" class="form-error-text">{% include "shared/ui_icon.html" with name="alert" %} {{ error }}</p>{% endfor %}
+                    </div>
+
+                    <div class="form-group manifest-field-wide" data-form-field="thumbnail" data-file-picker-container="thumbnail">
+                        <div class="form-label">{% include "shared/ui_icon.html" with name="image-stack" %} {{ form.thumbnail.label_tag }}</div>
+                        <div id="path-preview-thumbnail" class="path-breadcrumb" aria-hidden="true"></div>
+                        <div class="form-field-row"><div class="form-field-grow">{{ form.thumbnail }}</div>
+                            <button type="button" data-file-picker="thumbnail" class="btn-secondary">{% include "shared/ui_icon.html" with name="folder-search" %} Examinar</button>
+                            <button type="button" class="btn-neutral" data-clear-target="id_thumbnail">Borrar</button></div>
+                        <div class="thumbnail-preview-wrap">
+                            <img id="thumbnail-preview" class="thumbnail-preview" alt="Vista previa de la miniatura" hidden>
+                            <p id="thumbnail-preview-empty" class="form-help-text">Selecciona una imagen para ver su vista previa.</p>
+                        </div>
+                        <div id="thumbnail-preview-config" data-browser-url="{% url 'file_browser:browse' %}"></div>
+                        {% for error in form.thumbnail.errors %}<p role="alert" class="form-error-text">{% include "shared/ui_icon.html" with name="alert" %} {{ error }}</p>{% endfor %}
+                    </div>
+
+                    <div class="form-group manifest-field-wide">
+                        <div class="form-label">{% include "shared/ui_icon.html" with name="workflow" %} Playlists</div>
+                        <p class="form-help-text">Las playlists se guardarán en el orden mostrado.</p>
+                        <div class="playlist-actions">
+                            <button type="button" id="playlist-add" class="btn-secondary">{% include "shared/ui_icon.html" with name="check" %} Añadir playlist</button>
+                            <button type="button" id="playlist-clear" class="btn-neutral playlist-clear-button">Borrar playlists</button>
+                        </div>
+                        <div id="playlist-hidden-values" hidden></div>
+                        <div id="playlist-editor" class="playlist-editor" hidden></div>
+                        <p id="playlist-message" class="form-help-text" role="status" aria-live="polite" hidden></p>
+                        <ul id="playlist-cards" class="playlist-card-list" aria-label="Playlists del álbum">
+                            {% for playlist in playlists %}
+                                <li class="playlist-card" data-playlist-value="{{ playlist }}">
+                                    <span class="playlist-card-value">{{ playlist }}</span>
+                                    <button type="button" class="btn-neutral playlist-remove-button" aria-label="Eliminar playlist {{ playlist }}">{% include "shared/ui_icon.html" with name="circle-x" %}</button>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+
+                    <div class="manifest-publication-panel">
+                        <div class="form-group">
+                            <div class="form-label">{% include "shared/ui_icon.html" with name="clock" %} Primera publicación</div>
+                            <div id="publish-date-controls" class="manifest-date-grid">
+                                <div class="manifest-date-part"><label for="{{ form.first_publish_day.id_for_label }}">Día</label>{{ form.first_publish_day }}</div>
+                                <div class="manifest-date-part"><label for="{{ form.first_publish_month.id_for_label }}">Mes</label>{{ form.first_publish_month }}</div>
+                                <div class="manifest-date-part"><label for="{{ form.first_publish_year.id_for_label }}">Año</label>{{ form.first_publish_year }}</div>
+                                <div class="manifest-date-part"><label for="{{ form.first_publish_hour.id_for_label }}">Hora</label>{{ form.first_publish_hour }}</div>
+                            </div>
+                            {% for field in form %}{% if field.name == "first_publish_day" or field.name == "first_publish_month" or field.name == "first_publish_year" or field.name == "first_publish_hour" %}{% for error in field.errors %}<p role="alert" class="form-error-text">{% include "shared/ui_icon.html" with name="alert" %} {{ error }}</p>{% endfor %}{% endif %}{% endfor %}
+                            <p class="form-help-text">Los minutos y segundos se guardan automáticamente como 00.</p>
+                            <button type="button" class="btn-neutral" data-clear-group="#publish-date-controls">Borrar fecha y hora</button>
+                        </div>
+
+                        <div class="manifest-publication-side">
+                            <div class="form-group">
+                                <div class="form-label">{% include "shared/ui_icon.html" with name="workflow" %} {{ form.timezone.label_tag }}</div>
+                                <div class="form-field-row"><div class="form-field-grow">{{ form.timezone }}</div><button type="button" class="btn-neutral" data-clear-target="id_timezone">Borrar</button></div>
+                                {% for error in form.timezone.errors %}<p role="alert" class="form-error-text">{% include "shared/ui_icon.html" with name="alert" %} {{ error }}</p>{% endfor %}
+                            </div>
+
+                            <div class="form-group">
+                                <div class="form-label">{% include "shared/ui_icon.html" with name="sliders" %} {{ form.interval_days.label_tag }}</div>
+                                <div class="form-field-row">
+                                    <div class="number-field-control"><div class="form-field-grow">{{ form.interval_days }}</div>
+                                        <span class="number-stepper" role="group" aria-label="Ajustar intervalo de publicación">
+                                            <button type="button" data-number-step="up" data-number-field="id_interval_days" aria-label="Incrementar intervalo" class="number-step-button">+</button>
+                                            <button type="button" data-number-step="down" data-number-field="id_interval_days" aria-label="Reducir intervalo" class="number-step-button">−</button>
+                                        </span>
+                                    </div>
+                                    <button type="button" class="btn-neutral" data-clear-target="id_interval_days">Borrar</button>
+                                </div>
+                                {% for error in form.interval_days.errors %}<p role="alert" class="form-error-text">{% include "shared/ui_icon.html" with name="alert" %} {{ error }}</p>{% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn-primary">{% include "shared/ui_icon.html" with name="media" %} Guardar manifiesto</button>
+                </div>
+            </form>
+        </section>
+
+        <section id="file-browser-panel" hidden data-target="" class="file-browser-panel is-hidden">
+            <header class="browser-header"><div class="browser-title-group"><h2 class="panel-title">{% include "shared/ui_icon.html" with name="folder-search" %} Navegador de archivos</h2>
+                <p id="file-browser-description" class="browser-description">Selecciona una imagen compatible para la miniatura.</p></div>
+                <button type="button" id="file-browser-close" class="btn-neutral">Cerrar</button></header>
+            <div class="browser-toolbar"><button type="button" id="file-browser-drives" data-tooltip="Unidades" aria-label="Unidades" class="browser-icon-button">{% include "shared/ui_icon.html" with name="drive" %}</button>
+                <button type="button" id="file-browser-refresh" disabled data-tooltip="Actualizar" aria-label="Actualizar" class="browser-icon-button">{% include "shared/ui_icon.html" with name="refresh" %}</button>
+                <button type="button" id="file-browser-confirm" disabled data-tooltip="Confirmar selección" aria-label="Confirmar selección" class="browser-icon-button browser-icon-button-confirm">{% include "shared/ui_icon.html" with name="check-circle" %}</button></div>
+            <div class="form-group"><p class="form-label">Ruta actual</p><div id="file-browser-path" class="path-breadcrumb" aria-label="Ruta actual"></div>
+                <div class="browser-current-selection"><span class="form-help-text">Selección</span><div id="file-browser-selected-path" class="path-breadcrumb" aria-label="Imagen seleccionada"></div></div></div>
+            <p id="file-browser-status" role="status" aria-live="polite" class="browser-status">Selecciona una ubicación para comenzar.</p>
+            <div class="browser-entries-container"><ul id="file-browser-entries" aria-label="Imágenes y directorios" class="browser-entries-list"></ul></div>
+        </section>
+    </section>
+{% endblock %}
+{% block extra_scripts %}
+    {{ block.super }}
+    <script src="{% static 'shared/js/path_badges.js' %}?v=2" defer></script>
+    <script src="{% static 'file_browser/js/browser.js' %}?v=7" defer></script>
+    <script src="{% static 'manifest_builder_web/js/file_picker.js' %}?v=1" defer></script>
+    <script src="{% static 'manifest_builder_web/js/manifest_builder_form.js' %}?v=1" defer></script>
+{% endblock %}

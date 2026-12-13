@@ -143,7 +143,21 @@ document.addEventListener("DOMContentLoaded", () => {
       const selectButton = document.createElement("button");
       selectButton.type = "button";
       selectButton.className = "browser-entry-name-btn";
-      selectButton.append(window.UiIcons.create(getEntryIcon(entry)), document.createTextNode(` ${entry.name}`));
+      if (activeTarget === "image" && entry.type === "file") {
+        const preview = document.createElement("img");
+        const previewParams = new URLSearchParams({
+          action: "preview",
+          path: entry.path,
+        });
+        preview.className = "browser-entry-thumbnail";
+        preview.src = `${browserUrl}?${previewParams.toString()}`;
+        preview.alt = "";
+        preview.loading = "lazy";
+        selectButton.append(preview);
+      } else {
+        selectButton.append(window.UiIcons.create(getEntryIcon(entry)));
+      }
+      selectButton.append(document.createTextNode(` ${entry.name}`));
       selectButton.title = `Seleccionar ${entry.name}`;
       selectButton.setAttribute("aria-label", `Seleccionar ${entry.name}`);
       selectButton.addEventListener("click", () => selectEntry(entry));
@@ -214,6 +228,9 @@ document.addEventListener("DOMContentLoaded", () => {
         action: "list",
         path: path,
       });
+      if (activeTarget === "image") {
+        params.set("filter", "images");
+      }
 
       const data = await requestJson(`${browserUrl}?${params.toString()}`);
 
@@ -277,6 +294,9 @@ document.addEventListener("DOMContentLoaded", () => {
   function selectEntry(entry) {
     selectedEntry =
       entry.type === "drive" ? { ...entry, type: "directory" } : entry;
+    if (activeTarget === "image" && entry.type === "file") {
+      selectedEntry = { ...entry, type: "image" };
+    }
     window.PathBadges.render(selectedPathDisplay, entry.name);
     confirmButton.disabled = false;
     setStatus(`Seleccionado: ${entry.name}`);
@@ -317,15 +337,19 @@ document.addEventListener("DOMContentLoaded", () => {
       window.PathBadges.render(selectedPathDisplay, data.selection.name);
       setStatus("Selección validada correctamente.");
 
-      const expectedType = activeTarget === "video" ? "file" : "directory";
+      const expectedType = activeTarget === "video"
+        ? "file"
+        : activeTarget === "image" ? "image" : "directory";
 
       if (data.selection.type !== expectedType) {
         confirmButton.disabled = false;
 
         setStatus(
-          activeTarget !== "video"
-            ? "Debes seleccionar un directorio."
-            : "Debes seleccionar un archivo de vídeo.",
+          activeTarget === "image"
+            ? "Debes seleccionar un archivo de imagen."
+            : activeTarget === "video"
+              ? "Debes seleccionar un archivo de vídeo."
+              : "Debes seleccionar un directorio.",
         );
 
         return;
@@ -348,7 +372,7 @@ document.addEventListener("DOMContentLoaded", () => {
   window.addEventListener("file-browser-open", (event) => {
     const { target, path, startAtDrives } = event.detail || {};
 
-    if (!["audios", "video", "directory"].includes(target)) {
+    if (!["audios", "video", "directory", "image"].includes(target)) {
       return;
     }
 

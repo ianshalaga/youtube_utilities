@@ -1,6 +1,7 @@
 from pathlib import Path
+import mimetypes
 
-from django.http import JsonResponse
+from django.http import FileResponse, JsonResponse
 from django.views import View
 from django.shortcuts import render
 
@@ -58,6 +59,26 @@ class FileBrowserView(View):
             
         browser = FileBrowserService()
 
+        if action == "preview":
+            path = request.GET.get("path")
+
+            if not path:
+                return JsonResponse({"error": "An image path is required."}, status=400)
+
+            try:
+                entry = browser.get_entry(path, expected_type="image")
+                content_type = mimetypes.guess_type(entry["path"])[0]
+                return FileResponse(
+                    open(entry["path"], "rb"),
+                    content_type=content_type or "application/octet-stream",
+                )
+            except PermissionDeniedError as exc:
+                return JsonResponse({"error": str(exc)}, status=403)
+            except (InvalidPathError, FileBrowserError) as exc:
+                return JsonResponse({"error": str(exc)}, status=400)
+            except OSError as exc:
+                return JsonResponse({"error": f"Unable to read image: {exc}"}, status=400)
+
         if action == "default":
             target = request.GET.get("target", "").lower()
             config = ConfigManager()
@@ -109,12 +130,21 @@ class FileBrowserView(View):
                     request.GET.get("show_files", "true").lower()
                     in {"true", "1", "yes"}
                 )
+                file_filter = request.GET.get("filter", "").lower()
+
+                if file_filter not in {"", "images"}:
+                    return JsonResponse({"error": "Unsupported file filter."}, status=400)
 
                 return JsonResponse({
                     "path": str(Path(path)),
                     "entries": browser.list_directory(
                         path,
                         show_files=show_files,
+                        file_extensions=(
+                            browser.IMAGE_EXTENSIONS
+                            if file_filter == "images"
+                            else None
+                        ),
                     ),
                 })
 
@@ -137,9 +167,9 @@ class FileBrowserSelectionView(View):
         path = request.POST.get("path", "")
         entry_type = request.POST.get("type", "")
 
-        if entry_type not in {"file", "directory"}:
+        if entry_type not in {"file", "directory", "image"}:
             return JsonResponse({
-                "error": "Type must be 'file' or 'directory'.",
+                "error": "Type must be 'file', 'image' or 'directory'.",
             }, status=400)
 
         browser = FileBrowserService()
