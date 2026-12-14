@@ -5,6 +5,8 @@ from unittest.mock import Mock
 import pytest
 
 from applications.video_joiner import processor as processor_module
+from applications.video_joiner.input import VideoJoinerInput
+from applications.video_joiner.output import VideoJoinerResult
 from applications.video_joiner.processor import VideoJoinerProcessor
 
 
@@ -50,7 +52,6 @@ def processor_factory(monkeypatch):
         processor = VideoJoinerProcessor(
             mkvmerge_runner=FakeMKVMergeRunner(error),
             ffprobe_provider=Mock(),
-            max_items_per_dir=2,
             console=console,
         )
         monkeypatch.setattr(
@@ -82,13 +83,19 @@ def test_process_reports_job_and_part_events_on_success(
 ) -> None:
     processor, console = processor_factory(tmp_path)
     videos_dir, output_dir, videos = make_video_inputs(tmp_path)
+    input_data = VideoJoinerInput(
+        videos_dir=videos_dir,
+        output_dir=output_dir,
+        base_name="Compilation",
+        max_items_per_dir=2,
+    )
     monkeypatch.setattr(
         processor_module.MediaDiscoveryService,
         "discover",
-        staticmethod(lambda _directory, _extensions: videos),
+        staticmethod(lambda _directory, _extensions, recursive=False: videos),
     )
 
-    processor.process(videos_dir, output_dir, "Compilation")
+    result = processor.process(input_data)
 
     console.job_started.assert_called_once_with(
         videos_dir=videos_dir,
@@ -114,6 +121,15 @@ def test_process_reports_job_and_part_events_on_success(
     console.job_failed.assert_not_called()
     assert (output_dir / "Compilation.mkv").is_file()
     assert (output_dir / "Compilation.txt").is_file()
+    assert isinstance(result, VideoJoinerResult)
+    assert result.videos_dir == videos_dir
+    assert result.output_dir == output_dir
+    assert result.total_videos == 2
+    assert result.total_parts == 1
+    assert result.parts[0].index == 1
+    assert result.parts[0].input_videos == tuple(videos)
+    assert result.parts[0].output_path == output_dir / "Compilation.mkv"
+    assert result.parts[0].timestamps_path == output_dir / "Compilation.txt"
 
 
 def test_process_reports_part_and_job_failure(
@@ -124,14 +140,20 @@ def test_process_reports_part_and_job_failure(
     error = RuntimeError("mkvmerge failed")
     processor, console = processor_factory(tmp_path, error=error)
     videos_dir, output_dir, videos = make_video_inputs(tmp_path)
+    input_data = VideoJoinerInput(
+        videos_dir=videos_dir,
+        output_dir=output_dir,
+        base_name="Compilation",
+        max_items_per_dir=2,
+    )
     monkeypatch.setattr(
         processor_module.MediaDiscoveryService,
         "discover",
-        staticmethod(lambda _directory, _extensions: videos),
+        staticmethod(lambda _directory, _extensions, recursive=False: videos),
     )
 
     with pytest.raises(RuntimeError, match="mkvmerge failed"):
-        processor.process(videos_dir, output_dir, "Compilation")
+        processor.process(input_data)
 
     console.part_failed.assert_called_once_with(
         index=1,

@@ -7,6 +7,7 @@ from django.shortcuts import redirect, render
 from django.views import View
 
 from core.config_manager import ConfigManager
+from applications.video_joiner.input import VideoJoinerInput
 from .forms import VideoJoinerForm
 from .progress.job_progress import ActiveVideoJoinerJobError
 from .progress.job_runner import run_video_joiner_job
@@ -45,18 +46,18 @@ class IndexView(View):
         output_dir_value = Path(data["output_dir"])
         output_dir = output_dir_value if output_dir_value.is_absolute() else videos_dir / output_dir_value
         end_screens_dir = Path(data["end_screens_dir"]) if data["end_screens_dir"] else None
-        options = {
-            "max_items_per_dir": data["max_items_per_dir"],
-            "videos_dir": videos_dir,
-            "output_dir": output_dir,
-            "video_name": data["video_name"],
-            "target_duration": data["target_duration"],
-            "end_screens_dir": end_screens_dir,
-            "random_end_screen": data["random_end_screen"],
-            "timestamps_prefix": data["timestamps_prefix"],
-            "timestamps_secuence": data["timestamps_secuence"],
-            "extra_description": data["extra_description"],
-        }
+        input_data = VideoJoinerInput(
+            videos_dir=videos_dir,
+            output_dir=output_dir,
+            base_name=data["video_name"],
+            max_items_per_dir=data["max_items_per_dir"],
+            target_duration=data["target_duration"],
+            end_screens_dir=end_screens_dir,
+            random_end_screen=data["random_end_screen"],
+            timestamps_prefix=data["timestamps_prefix"],
+            timestamps_secuence=data["timestamps_secuence"],
+            extra_description=data["extra_description"],
+        )
 
         try:
             job_id = job_registry.create_job(videos_dir=videos_dir, output_dir=output_dir)
@@ -77,7 +78,7 @@ class IndexView(View):
                 default_timestamps_secuence=data["timestamps_secuence"],
                 default_extra_description=data["extra_description"],
             )
-            Thread(target=run_video_joiner_job, args=(job_id, options), daemon=True).start()
+            Thread(target=run_video_joiner_job, args=(job_id, input_data), daemon=True).start()
         except Exception as error:
             job_registry.job_failed(job_id, error)
 

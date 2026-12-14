@@ -29,6 +29,19 @@ Estas responsabilidades describen la dirección deseada. Algunas aplicaciones au
 5. Actualizar la interfaz correspondiente solo si el flujo debe exponerse desde CLI o web. La existencia de una carpeta de aplicación no la registra automáticamente.
 6. Actualizar la documentación arquitectónica o de estructura si cambia una frontera, un punto de entrada o una convención compartida.
 
+## Contratos de entrada y salida de aplicaciones
+
+Las aplicaciones que se consumen desde más de una interfaz, o que se prevé exponer desde CLI y web, deben presentar un contrato estable independiente de esas interfaces:
+
+- Definir una entrada tipada en `applications/<aplicacion>/input.py`, normalmente como `dataclass(frozen=True)`. El procesador recibe esa entrada como un único argumento (`process(input_data)`) en lugar de exponer una lista creciente de parámetros posicionales o de palabra clave.
+- Definir en `applications/<aplicacion>/output.py` el resultado tipado que devuelve el procesador cuando el caso de uso produce información útil para quien lo invoca. Para operaciones que solo comunican éxito o fallo, documentar ese contrato; los errores recuperables o fatales deben seguir una política explícita y no convertirse en diccionarios de presentación.
+- Mantener ambos contratos en Python estándar: no incluir objetos `HttpRequest`, formularios de Django, widgets, objetos Rich, respuestas HTTP ni tipos de una biblioteca de interfaz.
+- Hacer que cada adaptador traduzca su entrada a la entrada de aplicación. La CLI puede usar un builder; una vista web valida su formulario y crea el DTO antes de iniciar el trabajo. No pasar `cleaned_data` ni diccionarios genéricos hasta el procesador o el runner de aplicación.
+- La interfaz presenta el resultado de aplicación en su propio formato. La web puede guardar o serializar una proyección del resultado para su registro de trabajos; esa proyección no sustituye al contrato de salida de la aplicación.
+- Mantener el progreso de trabajos largos en un reporter o canal de eventos independiente. El resultado representa lo producido al terminar; los eventos representan el estado durante la ejecución.
+
+La validación de formato y protocolo pertenece al adaptador (por ejemplo, campos requeridos o formato de una petición). Las precondiciones del caso de uso que deben cumplirse desde cualquier interfaz pertenecen a la aplicación o al dominio. Si una función es interna y de un solo uso, no necesita DTOs por formalidad; al convertirla en un caso de uso compartido, normalizar su contrato antes de añadir otro adaptador.
+
 ## Convenciones Python
 
 - Usar `snake_case` para módulos, funciones y variables; `PascalCase` para clases.

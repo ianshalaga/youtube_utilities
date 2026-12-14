@@ -30,6 +30,11 @@ from services.media.video.joiner.partitioner import VideoPartitioner
 from services.media.video.joiner.end_screen_selector import EndScreenSelector
 from services.media.video.joiner.timestamp_file_builder import TimestampFileBuilder
 from applications.video_joiner.progress import VideoJoinerProgressReporter
+from applications.video_joiner.input import VideoJoinerInput
+from applications.video_joiner.output import (
+    VideoJoinerPartResult,
+    VideoJoinerResult,
+)
 
 
 class VideoJoinerProcessor:
@@ -41,7 +46,6 @@ class VideoJoinerProcessor:
         self,
         mkvmerge_runner: MKVMergeRunner,
         ffprobe_provider: FFProbeProvider,
-        max_items_per_dir: int | None = None,
         console: VideoJoinerProgressReporter | None = None,
     ):
         self._config = ConfigManager()
@@ -53,58 +57,17 @@ class VideoJoinerProcessor:
         self._end_screen_selector = EndScreenSelector()
         self._timestamp_builder = TimestampFileBuilder(self._probe_provider)
 
-        self._max_items_per_dir = (
-            max_items_per_dir
-            if max_items_per_dir is not None
-            else self._config.video_joiner_max_items_per_dir
-        )
-
-    def process(
-        self,
-        videos_dir: Path,
-        output_dir: Path,
-        base_name: str,
-        *,
-        target_duration: float | None = None,
-        end_screens_dir: Path | None = None,
-        random_end_screen: bool = False,
-        timestamps_prefix: str = "",
-        timestamps_secuence: bool = True,
-        extra_description: str | None = None,
-        recursive: bool = False,
-    ) -> None:
+    def process(self, input_data: VideoJoinerInput) -> VideoJoinerResult:
         try:
-            self._process(
-                videos_dir=videos_dir,
-                output_dir=output_dir,
-                base_name=base_name,
-                target_duration=target_duration,
-                end_screens_dir=end_screens_dir,
-                random_end_screen=random_end_screen,
-                timestamps_prefix=timestamps_prefix,
-                timestamps_secuence=timestamps_secuence,
-                extra_description=extra_description,
-                recursive=recursive,
-            )
+            return self._process(input_data)
         except Exception as error:
             if self._console is not None:
                 self._console.job_failed(error)
             raise
 
-    def _process(
-        self,
-        videos_dir: Path,
-        output_dir: Path,
-        base_name: str,
-        *,
-        target_duration: float | None = None,
-        end_screens_dir: Path | None = None,
-        random_end_screen: bool = False,
-        timestamps_prefix: str = "",
-        timestamps_secuence: bool = True,
-        extra_description: str | None = None,
-        recursive: bool = False,
-    ) -> None:
+    def _process(self, input_data: VideoJoinerInput) -> VideoJoinerResult:
+        videos_dir = input_data.videos_dir
+        output_dir = input_data.output_dir
 
         if not videos_dir.exists():
             raise FileNotFoundError(videos_dir)
@@ -114,7 +77,7 @@ class VideoJoinerProcessor:
         videos = MediaDiscoveryService.discover(
             videos_dir,
             self._config.video_supported_extensions,
-            recursive=recursive,
+            recursive=input_data.recursive,
         )
 
         if not videos:
@@ -124,14 +87,14 @@ class VideoJoinerProcessor:
 
         partitions = (
             [videos]
-            if target_duration is None
-            else self._partitioner.partition(videos, target_duration)
+            if input_data.target_duration is None
+            else self._partitioner.partition(videos, input_data.target_duration)
         )
 
         total_parts = len(partitions)
         max_workers = calculate_max_workers(
             total_parts,
-            worker_limit=self._max_items_per_dir,
+            worker_limit=input_data.max_items_per_dir,
         )
 
         if self._console is not None:
@@ -140,9 +103,10 @@ class VideoJoinerProcessor:
                 output_dir=output_dir,
                 total_videos=len(videos),
                 total_parts=total_parts,
-                target_duration=target_duration,
+                target_duration=input_data.target_duration,
             )
 
+        results: list[VideoJoinerPartResult] = []
         with ThreadPoolExecutor(max_workers=max_workers) as executor:
             futures = []
 
@@ -154,20 +118,28 @@ class VideoJoinerProcessor:
                         part_videos=part_videos,
                         total_parts=total_parts,
                         output_dir=output_dir,
-                        base_name=base_name,
-                        end_screens_dir=end_screens_dir,
-                        random_end_screen=random_end_screen,
-                        timestamps_prefix=timestamps_prefix,
-                        timestamps_secuence=timestamps_secuence,
-                        extra_description=extra_description
+                        base_name=input_data.base_name,
+                        end_screens_dir=input_data.end_screens_dir,
+                        random_end_screen=input_data.random_end_screen,
+                        timestamps_prefix=input_data.timestamps_prefix,
+                        timestamps_secuence=input_data.timestamps_secuence,
+                        extra_description=input_data.extra_description
                     )
                 )
 
             for future in as_completed(futures):
-                future.result()
+                results.append(future.result())
 
         if self._console is not None:
             self._console.job_completed(total_parts, output_dir)
+
+        results.sort(key=lambda result: result.index)
+        return VideoJoinerResult(
+            videos_dir=videos_dir,
+            output_dir=output_dir,
+            total_videos=len(videos),
+            parts=tuple(results),
+        )
 
     def _build_mkvmerge_command(
         self,
@@ -201,7 +173,7 @@ class VideoJoinerProcessor:
         timestamps_prefix: str,
         timestamps_secuence: bool,
         extra_description: str | None
-    ) -> None:
+    ) -> VideoJoinerPartResult:
 
         output_name = (
             f"{base_name} ({index + 1}-{total_parts})"
@@ -270,6 +242,13 @@ class VideoJoinerProcessor:
                     output_path=final_output,
                     timestamps_path=timestamps_path,
                 )
+
+            return VideoJoinerPartResult(
+                index=index + 1,
+                input_videos=tuple(part_videos),
+                output_path=final_output,
+                timestamps_path=timestamps_path,
+            )
 
         except Exception as error:
             if self._console is not None:

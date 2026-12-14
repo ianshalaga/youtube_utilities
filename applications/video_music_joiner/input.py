@@ -11,6 +11,7 @@ class VideoMusicJoinerInput:
     video_music: VideoMusicInput
     joiner_output_dir: Path
     video_name: str
+    joiner_max_items_per_dir: int
     target_duration: float = 36000
     end_screens_dir: Path | None = None
     random_end_screen: bool = True

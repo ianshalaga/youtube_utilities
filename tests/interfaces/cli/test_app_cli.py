@@ -1,6 +1,7 @@
 from pathlib import Path
 from unittest.mock import Mock
 
+from applications.video_joiner.input import VideoJoinerInput
 from interfaces.cli import app_cli
 
 
@@ -37,6 +38,46 @@ def test_run_video_music_builds_input_processes_and_displays_result(
     processor.process.assert_called_once_with(input_data)
     presenter_factory.assert_called_once_with()
     presenter.display.assert_called_once_with(result)
+
+
+def test_run_video_joiner_builds_input_and_passes_it_to_processor(
+    monkeypatch,
+) -> None:
+    config = Mock()
+    config.video_joiner_default_videos_dir = r"D:\media\videos"
+    config.video_joiner_default_output_dir = "joined"
+    config.video_joiner_default_video_name = "Compilation"
+    config.video_joiner_max_items_per_dir = 3
+    config.video_joiner_default_target_duration = 600
+    config.video_joiner_default_end_screens_dir = r"D:\media\end-screens"
+    config.video_joiner_default_random_end_screen = True
+    config.video_joiner_default_timestamps_prefix = "Track"
+    config.video_joiner_default_timestamps_secuence = False
+    config.video_joiner_default_extra_description = "Extra info"
+    processor = Mock()
+    monkeypatch.setattr(app_cli, "ProcessRunner", Mock())
+    monkeypatch.setattr(app_cli, "MKVMergeRunner", Mock())
+    monkeypatch.setattr(app_cli, "FFProbeProvider", Mock())
+    monkeypatch.setattr(app_cli, "VideoJoinerConsole", Mock())
+    processor_factory = Mock(return_value=processor)
+    monkeypatch.setattr(app_cli, "VideoJoinerProcessor", processor_factory)
+
+    app_cli.run_video_joiner(config)
+
+    processor_factory.assert_called_once()
+    (input_data,) = processor.process.call_args.args
+    assert input_data == VideoJoinerInput(
+        videos_dir=Path(r"D:\media\videos"),
+        output_dir=Path(r"D:\media\videos") / "joined",
+        base_name="Compilation",
+        max_items_per_dir=3,
+        target_duration=600,
+        end_screens_dir=Path(r"D:\media\end-screens"),
+        random_end_screen=True,
+        timestamps_prefix="Track",
+        timestamps_secuence=False,
+        extra_description="Extra info",
+    )
 
 
 def test_run_youtube_video_manager_delegates_composition_and_closes_session(

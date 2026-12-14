@@ -6,6 +6,7 @@ from applications.video_music.output import VideoMusicResult
 from applications.video_music.processor import VideoMusicProcessor
 from applications.video_music_joiner.input import VideoMusicJoinerInput
 from applications.video_joiner.processor import VideoJoinerProcessor
+from applications.video_joiner.input import VideoJoinerInput
 
 
 @dataclass(frozen=True)
@@ -29,10 +30,11 @@ class VideoMusicJoinerProcessor:
 
     def process(self, input_data: VideoMusicJoinerInput) -> VideoMusicJoinerResult:
         music_result = self._video_music_processor.process(input_data.video_music)
-        self._video_joiner_processor.process(
+        joiner_input = VideoJoinerInput(
             videos_dir=input_data.video_music.output_dir,
             output_dir=input_data.joiner_output_dir,
             base_name=input_data.video_name,
+            max_items_per_dir=input_data.joiner_max_items_per_dir,
             target_duration=input_data.target_duration,
             end_screens_dir=input_data.end_screens_dir,
             random_end_screen=input_data.random_end_screen,
@@ -41,6 +43,7 @@ class VideoMusicJoinerProcessor:
             extra_description=input_data.extra_description,
             recursive=True,
         )
+        self._video_joiner_processor.process(joiner_input)
         return VideoMusicJoinerResult(
             video_music=music_result,
             joiner_output_dir=input_data.joiner_output_dir,

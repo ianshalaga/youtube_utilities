@@ -25,6 +25,7 @@ from applications.video_music.processor import VideoMusicProcessor
 from applications.video_music.input import VideoMusicInput
 from applications.video_joiner.processor import VideoJoinerProcessor
 from applications.video_joiner.console import VideoJoinerConsole
+from applications.video_joiner.input import VideoJoinerInput
 from applications.video_music_joiner.input import VideoMusicJoinerInput
 from applications.video_music_joiner.processor import VideoMusicJoinerProcessor
 from applications.ranking_system.create_db import create_db
@@ -85,12 +86,6 @@ def run_video_joiner(config: ConfigManager) -> None:
     mkvmerge_runner = MKVMergeRunner(process_runner)
     ffprobe_provider = FFProbeProvider(process_runner)
 
-    processor = VideoJoinerProcessor(
-        mkvmerge_runner=mkvmerge_runner,
-        ffprobe_provider=ffprobe_provider,
-        console=VideoJoinerConsole(),
-    )
-
     videos_dir = Path(config.video_joiner_default_videos_dir)
 
     output_dir = (
@@ -104,10 +99,11 @@ def run_video_joiner(config: ConfigManager) -> None:
         else None
     )
 
-    processor.process(
+    input_data = VideoJoinerInput(
         videos_dir=videos_dir,
         output_dir=output_dir,
         base_name=config.video_joiner_default_video_name,
+        max_items_per_dir=config.video_joiner_max_items_per_dir,
         target_duration=config.video_joiner_default_target_duration,
         end_screens_dir=end_screens_dir,
         random_end_screen=config.video_joiner_default_random_end_screen,
@@ -115,6 +111,13 @@ def run_video_joiner(config: ConfigManager) -> None:
         timestamps_secuence=config.video_joiner_default_timestamps_secuence,
         extra_description=config.video_joiner_default_extra_description,
     )
+
+    processor = VideoJoinerProcessor(
+        mkvmerge_runner=mkvmerge_runner,
+        ffprobe_provider=ffprobe_provider,
+        console=VideoJoinerConsole(),
+    )
+    processor.process(input_data)
 
 
 def run_video_music_joiner(config: ConfigManager) -> None:
@@ -136,6 +139,9 @@ def run_video_music_joiner(config: ConfigManager) -> None:
         video_music=music_input,
         joiner_output_dir=videos_dir / config.video_music_joiner_joiner_output_dir,
         video_name=config.video_music_joiner_video_name,
+        joiner_max_items_per_dir=(
+            config.video_music_joiner_joiner_max_items_per_dir
+        ),
         target_duration=config.video_music_joiner_target_duration,
         end_screens_dir=end_screens_dir,
         random_end_screen=config.video_music_joiner_random_end_screen,
@@ -148,7 +154,6 @@ def run_video_music_joiner(config: ConfigManager) -> None:
     video_joiner_processor = VideoJoinerProcessor(
         mkvmerge_runner=MKVMergeRunner(process_runner),
         ffprobe_provider=FFProbeProvider(process_runner),
-        max_items_per_dir=config.video_music_joiner_joiner_max_items_per_dir,
         console=VideoJoinerConsole(),
     )
     VideoMusicJoinerProcessor(

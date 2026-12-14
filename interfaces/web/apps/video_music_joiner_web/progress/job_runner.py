@@ -19,7 +19,6 @@ from .runtime import job_registry
 def run_video_music_joiner_job(
     workflow_id: str,
     input_data: VideoMusicJoinerInput,
-    joiner_max_items_per_dir: int,
 ) -> None:
     child_ids = job_registry.child_job_ids(workflow_id)
     if child_ids is None:
@@ -44,7 +43,6 @@ def run_video_music_joiner_job(
         video_joiner_processor = VideoJoinerProcessor(
             mkvmerge_runner=MKVMergeRunner(runner),
             ffprobe_provider=FFProbeProvider(runner),
-            max_items_per_dir=joiner_max_items_per_dir,
             console=joiner_reporter,
         )
         processor = VideoMusicJoinerProcessor(

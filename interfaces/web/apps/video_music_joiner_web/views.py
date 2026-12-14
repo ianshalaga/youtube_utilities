@@ -64,6 +64,7 @@ class IndexView(View):
             video_music=music_input,
             joiner_output_dir=joiner_output_dir,
             video_name=data["video_name"],
+            joiner_max_items_per_dir=data["joiner_max_items_per_dir"],
             target_duration=config.video_music_joiner_target_duration,
             end_screens_dir=(
                 Path(config.video_music_joiner_end_screens_dir)
@@ -100,7 +101,7 @@ class IndexView(View):
             )
             Thread(
                 target=run_video_music_joiner_job,
-                args=(job_id, input_data, data["joiner_max_items_per_dir"]),
+                args=(job_id, input_data),
                 daemon=True,
             ).start()
         except Exception as error:
