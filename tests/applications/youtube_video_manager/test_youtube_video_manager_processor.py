@@ -3,6 +3,11 @@ from unittest.mock import Mock
 
 import pytest
 
+from applications.youtube_video_manager.input import (
+    CreateJobInput,
+    ListJobsInput,
+)
+from applications.youtube_video_manager.output import CreateJobResult
 from applications.youtube_video_manager.processor import (
     YouTubeVideoManagerProcessor,
 )
@@ -64,9 +69,9 @@ def test_list_jobs_cleans_completed_jobs_before_listing(
     jobs = [Mock(spec=Job)]
     dependencies["job_repository"].find_selectable.return_value = jobs
 
-    result = processor.list_jobs()
+    result = processor.list_jobs(ListJobsInput())
 
-    assert result == jobs
+    assert result.jobs == tuple(jobs)
     dependencies["job_repository"].delete_completed.assert_called_once_with()
     dependencies["job_repository"].find_selectable.assert_called_once_with()
 
@@ -85,9 +90,12 @@ def test_create_and_save_job_builds_and_persists_job(
     dependencies["album_builder"].build.return_value = album
     dependencies["planner"].plan.return_value = job
 
-    result = processor.create_and_save_job(manifest_path)
+    result = processor.create_and_save_job(
+        CreateJobInput(manifest_path=manifest_path)
+    )
 
-    assert result is job
+    assert isinstance(result, CreateJobResult)
+    assert result.job is job
     dependencies["manifest_reader"].read.assert_called_once_with(manifest_path)
     dependencies["youtube_discovery"].discover.assert_called_once_with(
         expected_video_titles=manifest.videos,
@@ -139,9 +147,11 @@ def test_missing_playlist_videos_are_resolved_from_id_overrides(
     dependencies["album_builder"].build.return_value = album
     dependencies["planner"].plan.return_value = job
 
-    result = processor.create_and_save_job(manifest_path)
+    result = processor.create_and_save_job(
+        CreateJobInput(manifest_path=manifest_path)
+    )
 
-    assert result is job
+    assert result.job is job
     dependencies["console"].videos_missing_from_uploads.assert_called_once_with(
         ("067 Manifest title",)
     )
@@ -164,8 +174,9 @@ def test_creation_failure_is_reported_and_does_not_save_job(
     error = ValueError("Manifest unavailable")
     dependencies["manifest_reader"].read.side_effect = error
 
-    result = processor.create_and_save_job(manifest_path)
-
-    assert result is None
+    with pytest.raises(ValueError, match="Manifest unavailable"):
+        processor.create_and_save_job(
+            CreateJobInput(manifest_path=manifest_path)
+        )
     dependencies["job_repository"].save.assert_not_called()
-    dependencies["console"].job_creation_failed.assert_called_once_with(error)
+    dependencies["console"].job_creation_failed.assert_not_called()

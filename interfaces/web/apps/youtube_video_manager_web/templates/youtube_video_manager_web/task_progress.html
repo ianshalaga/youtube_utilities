@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Progreso | YouTube Video Manager{% endblock %}
+{% block content %}
+    <section class="page-container">
+        <header class="page-header">
+            <h1 class="page-title">{% include "shared/ui_icon.html" with name="clock" %} Procesando operación de YouTube</h1>
+            <p class="page-description">Sigue el avance de la operación. Esta página se actualizará automáticamente.</p>
+        </header>
+        <section class="panel">
+            <p class="job-meta-item"><strong class="job-meta-label">Operación:</strong> {{ action_label }}</p>
+            <p class="job-meta-status-row"><strong class="job-meta-label">Estado:</strong> <span id="task-status" class="status-badge {% if task.status == 'failed' %}status-badge-error{% elif task.status == 'completed' %}status-badge-exito{% elif task.status == 'running' %}status-badge-proceso{% else %}status-badge-espera{% endif %}">{{ status_label }}</span></p>
+            <p id="task-message" class="job-message">{{ task_message }}</p>
+            <p id="task-error" role="alert" class="alert-error" {% if not task.error_message %}hidden{% endif %}>{{ task.error_message }}</p>
+            <p id="task-return-link"><a class="btn-secondary" href="{% if job_url %}{{ job_url }}{% else %}{{ index_url }}{% endif %}">Volver</a></p>
+        </section>
+        <section class="panel">
+            <h2 class="panel-title">{% include "shared/ui_icon.html" with name="list-audio" %} Eventos</h2>
+            <ol id="task-events" class="track-list" aria-live="polite">
+                {% for event in events %}<li class="track-card"><strong>{{ event.label }}</strong>{% for detail in event.detail_items %} · {{ detail.label }}: {{ detail.value }}{% endfor %}</li>{% empty %}<li id="task-events-empty" class="track-card">Esperando eventos…</li>{% endfor %}
+            </ol>
+        </section>
+    </section>
+    <div id="task-progress-config" data-status-url="{{ status_url }}" data-index-url="{{ index_url }}" data-job-url="{{ job_url }}"></div>
+{% endblock %}
+{% block extra_scripts %}
+    <script src="{% static 'youtube_video_manager_web/js/task_progress.js' %}?v=1" defer></script>
+{% endblock %}

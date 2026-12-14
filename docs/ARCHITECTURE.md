@@ -71,7 +71,9 @@ La CLI es también responsable de ensamblar dependencias en algunos flujos. Para
 
 ### Aplicación web
 
-`interfaces/web/manage.py` inicia Django usando `config.settings`. Las rutas de `interfaces/web/config/urls.py` conectan las aplicaciones web de inicio, video musical, unión de video, conversión de audio y explorador de archivos. Las apps web adaptan solicitudes a sus servicios o procesadores y exponen templates y recursos estáticos.
+`interfaces/web/manage.py` inicia Django usando `config.settings`. Las rutas de `interfaces/web/config/urls.py` conectan las aplicaciones web de inicio, video musical, unión de video, unión de video con música, conversión de audio, construcción del manifiesto, gestión de vídeos de YouTube y exploración de archivos. Las apps web adaptan solicitudes a sus servicios o procesadores y exponen templates y recursos estáticos.
+
+La interfaz web de YouTube Video Manager utiliza los DTOs de `applications/youtube_video_manager/` y ejecuta las acciones que llaman a YouTube en un hilo de trabajo con una sesión SQLAlchemy propia. El registro de eventos web es temporal y vive en memoria; los trabajos y sus operaciones permanecen persistidos por el repositorio de YouTube.
 
 La web y la CLI son interfaces distintas; la presencia de una aplicación en una interfaz no implica que esté disponible en la otra.
 

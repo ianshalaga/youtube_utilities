@@ -44,6 +44,7 @@ INSTALLED_APPS = [
     "apps.video_music_joiner_web",
     "apps.audio_converter_web",
     "apps.manifest_builder_web",
+    "apps.youtube_video_manager_web",
     "features.file_browser",
 ]
 

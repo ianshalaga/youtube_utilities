@@ -28,6 +28,17 @@ from applications.video_joiner.console import VideoJoinerConsole
 from applications.video_joiner.input import VideoJoinerInput
 from applications.video_music_joiner.input import VideoMusicJoinerInput
 from applications.video_music_joiner.processor import VideoMusicJoinerProcessor
+from applications.youtube_video_manager.input import (
+    ContinuePendingJobInput,
+    CreateJobInput,
+    DeleteJobInput,
+    GetJobInput,
+    ListJobsInput,
+    RecoverRunningJobInput,
+    RetryFailedJobInput,
+    StartCreatedJobInput,
+    UpdateFailedThumbnailInput,
+)
 from applications.ranking_system.create_db import create_db
 from applications.ranking_system.loaders.load_legacy import (
     run as load_legacy,
@@ -243,20 +254,29 @@ def run_youtube_video_manager(config: ConfigManager) -> None:
 
         try:
             while True:
-                selection = menu.select(processor.list_jobs())
+                jobs_result = processor.list_jobs(ListJobsInput())
+                selection = menu.select(jobs_result.jobs)
                 if selection is None:
                     return
                 if selection.action is MenuAction.EXIT:
                     return
 
                 if selection.action is MenuAction.CREATE_JOB:
-                    processor.create_and_save_job(manifest_path)
+                    try:
+                        processor.create_and_save_job(
+                            CreateJobInput(manifest_path=manifest_path)
+                        )
+                    except Exception as error:
+                        console.job_creation_failed(error)
                     continue
 
                 if selection.job_id is None:
                     continue
 
-                job = processor.get_job(selection.job_id)
+                job_result = processor.get_job(
+                    GetJobInput(job_id=selection.job_id)
+                )
+                job = job_result.job
                 if job is None:
                     console.job_not_found(selection.job_id)
                     continue
@@ -265,29 +285,46 @@ def run_youtube_video_manager(config: ConfigManager) -> None:
                     if job.status is JobStatus.CREATED:
                         publication = prompts.ask_created_job_publication(job)
                         if publication is not None:
-                            processor.start_created_job(job, publication)
+                            processor.start_created_job(
+                                StartCreatedJobInput(
+                                    job_id=selection.job_id,
+                                    publication=publication,
+                                )
+                            )
                     elif job.status is JobStatus.PENDING:
-                        processor.continue_pending_job(job)
+                        processor.continue_pending_job(
+                            ContinuePendingJobInput(job_id=selection.job_id)
+                        )
                     elif job.status is JobStatus.FAILED:
                         action = prompts.ask_failed_job_action(job)
                         if action == "retry":
-                            processor.retry_failed_job(job)
+                            processor.retry_failed_job(
+                                RetryFailedJobInput(job_id=selection.job_id)
+                            )
                         elif action == "update_thumbnail":
                             thumbnail_path = prompts.ask_thumbnail_path()
                             if thumbnail_path is not None:
                                 processor.update_failed_thumbnail_and_retry(
-                                    job,
-                                    thumbnail_path,
+                                    UpdateFailedThumbnailInput(
+                                        job_id=selection.job_id,
+                                        thumbnail_path=thumbnail_path,
+                                    )
                                 )
                         elif action == "delete":
-                            processor.delete_job(job)
+                            processor.delete_job(
+                                DeleteJobInput(job_id=selection.job_id)
+                            )
                     elif job.status is JobStatus.RUNNING:
                         console.running_job_recovery_warning(job)
                         action = prompts.ask_running_job_action()
                         if action == "resume":
-                            processor.recover_running_job(job)
+                            processor.recover_running_job(
+                                RecoverRunningJobInput(job_id=selection.job_id)
+                            )
                         elif action == "delete":
-                            processor.delete_job(job)
+                            processor.delete_job(
+                                DeleteJobInput(job_id=selection.job_id)
+                            )
                 except Exception as error:
                     console.job_action_failed(error)
         except KeyboardInterrupt:

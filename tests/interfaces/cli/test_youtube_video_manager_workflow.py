@@ -4,6 +4,17 @@ from unittest.mock import Mock
 
 import pytest
 
+from applications.youtube_video_manager.input import (
+    ContinuePendingJobInput,
+    CreateJobInput,
+    GetJobInput,
+    ListJobsInput,
+    RecoverRunningJobInput,
+    RetryFailedJobInput,
+    StartCreatedJobInput,
+    UpdateFailedThumbnailInput,
+)
+from applications.youtube_video_manager.output import GetJobResult, ListJobsResult
 from domain.youtube.job import JobStatus
 from domain.youtube.publication_settings import PublicationSettings
 from interfaces.cli import app_cli
@@ -58,8 +69,8 @@ def test_cli_dispatches_selected_job_by_its_state(
     )
     if prompt_result == "publication":
         prompt_result = publication
-    processor.list_jobs.return_value = [job]
-    processor.get_job.return_value = job
+    processor.list_jobs.return_value = ListJobsResult(jobs=(job,))
+    processor.get_job.return_value = GetJobResult(job=job)
 
     menu = Mock()
     menu.select.side_effect = [
@@ -92,9 +103,21 @@ def test_cli_dispatches_selected_job_by_its_state(
     app_cli.run_youtube_video_manager(config)
 
     if status is JobStatus.CREATED:
-        processor.start_created_job.assert_called_once_with(job, publication)
+        processor.start_created_job.assert_called_once_with(
+            StartCreatedJobInput(job_id=9, publication=publication)
+        )
     else:
-        getattr(processor, processor_method).assert_called_once_with(job)
+        expected_inputs = {
+            "continue_pending_job": ContinuePendingJobInput(job_id=9),
+            "retry_failed_job": RetryFailedJobInput(job_id=9),
+            "recover_running_job": RecoverRunningJobInput(job_id=9),
+        }
+        getattr(processor, processor_method).assert_called_once_with(
+            expected_inputs[processor_method]
+        )
+    assert processor.list_jobs.call_count == 2
+    processor.list_jobs.assert_called_with(ListJobsInput())
+    processor.get_job.assert_called_once_with(GetJobInput(job_id=9))
     if status is JobStatus.FAILED:
         prompts.ask_failed_job_action.assert_called_once_with(job)
     session.close.assert_called_once_with()
@@ -108,8 +131,8 @@ def test_cli_updates_failed_thumbnail_path_and_retries(monkeypatch):
     job = Mock()
     job.status = JobStatus.FAILED
     job.id = 9
-    processor.list_jobs.return_value = [job]
-    processor.get_job.return_value = job
+    processor.list_jobs.return_value = ListJobsResult(jobs=(job,))
+    processor.get_job.return_value = GetJobResult(job=job)
     menu = Mock()
     menu.select.side_effect = [
         MenuSelection(MenuAction.SELECT_JOB, 9),
@@ -135,8 +158,10 @@ def test_cli_updates_failed_thumbnail_path_and_retries(monkeypatch):
     app_cli.run_youtube_video_manager(config)
 
     processor.update_failed_thumbnail_and_retry.assert_called_once_with(
-        job,
-        Path("new-thumbnail.jpg"),
+        UpdateFailedThumbnailInput(
+            job_id=9,
+            thumbnail_path=Path("new-thumbnail.jpg"),
+        )
     )
     session.close.assert_called_once_with()
 
@@ -146,7 +171,7 @@ def test_cli_creates_job_and_returns_to_menu(monkeypatch):
     config.youtube_video_manager_album_manifest_path = Path("manifest.yaml")
     session = Mock()
     processor = Mock()
-    processor.list_jobs.return_value = []
+    processor.list_jobs.return_value = ListJobsResult(jobs=())
     menu = Mock()
     menu.select.side_effect = [
         MenuSelection(MenuAction.CREATE_JOB),
@@ -171,7 +196,9 @@ def test_cli_creates_job_and_returns_to_menu(monkeypatch):
 
     app_cli.run_youtube_video_manager(config)
 
-    processor.create_and_save_job.assert_called_once_with(Path("manifest.yaml"))
+    processor.create_and_save_job.assert_called_once_with(
+        CreateJobInput(manifest_path=Path("manifest.yaml"))
+    )
     assert menu.select.call_count == 2
     session.close.assert_called_once_with()
 
@@ -202,6 +229,7 @@ def test_cli_exits_when_exit_option_is_selected(monkeypatch):
 
     app_cli.run_youtube_video_manager(config)
 
-    menu.select.assert_called_once_with(processor.list_jobs.return_value)
+    menu.select.assert_called_once_with(processor.list_jobs.return_value.jobs)
+    processor.list_jobs.assert_called_once_with(ListJobsInput())
     processor.create_and_save_job.assert_not_called()
     session.close.assert_called_once_with()

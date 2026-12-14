@@ -49,6 +49,11 @@ urlpatterns = [
     ),
 
     path(
+        "youtube-video-manager/",
+        include("apps.youtube_video_manager_web.urls"),
+    ),
+
+    path(
         "file-browser/",
         include("features.file_browser.urls"),
     ),

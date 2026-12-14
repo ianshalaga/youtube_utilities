@@ -12,7 +12,7 @@ from domain.youtube.operation import (
     OperationType,
 )
 
-from services.youtube.console import YouTubeConsole
+from services.youtube.reporter import YouTubeReporter
 from services.youtube.api.methods import (
     YouTubeMethods,
     YouTubeQuotaExceededError,
@@ -39,7 +39,7 @@ class Updater:
         self,
         youtube_methods: YouTubeMethods,
         job_repository: JobRepository,
-        console: YouTubeConsole,
+        console: YouTubeReporter,
         max_attempts: int = 3,
     ) -> None:
         if max_attempts < 1:
@@ -139,13 +139,17 @@ class Updater:
                 self._console.job_quota_exceeded()
                 return _OperationExecutionResult.INTERRUPTED
             except Exception as error:
-                self._report_operation_failure(operation, attempt, error)
+                self._console.operation_attempt_failed(
+                    operation,
+                    attempt,
+                    error,
+                )
 
                 if attempt == self._max_attempts:
                     operation.fail()
                     job.fail()
                     self._job_repository.save(job)
-                    self._report_job_failure(operation, error)
+                    self._console.job_failed_on_operation(operation, error)
                     self._console.job_failed()
                     return _OperationExecutionResult.INTERRUPTED
 
@@ -239,27 +243,3 @@ class Updater:
             "snippet": snippet,
             "status": status,
         }
-
-    @staticmethod
-    def _report_operation_failure(
-        operation: Operation,
-        attempt: int,
-        error: Exception,
-    ) -> None:
-        print(
-            f"Operation failed "
-            f"(video={operation.video.video_id}, "
-            f"type={operation.operation_type.value}, "
-            f"attempt={attempt}): {error}"
-        )
-
-    @staticmethod
-    def _report_job_failure(
-        operation: Operation,
-        error: Exception,
-    ) -> None:
-        print(
-            f"Job failed on operation "
-            f"(video={operation.video.video_id}, "
-            f"type={operation.operation_type.value}): {error}"
-        )

@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}YouTube Video Manager | YouTube Utilities{% endblock %}
+{% block content %}
+    <section class="page-container">
+        <header class="page-header">
+            <h1 class="page-title">{% include "shared/ui_icon.html" with name="workflow" %} YouTube Video Manager</h1>
+            <p class="page-description">Crea y gestiona trabajos de publicación de vídeos en YouTube.</p>
+        </header>
+        {% if page_error %}<div role="alert" class="alert-error">{% include "shared/ui_icon.html" with name="alert" %} {{ page_error }}</div>{% endif %}
+        <section class="panel">
+            <h2 class="panel-title">{% include "shared/ui_icon.html" with name="library" %} Manifiesto configurado</h2>
+            <p class="job-meta-item">{{ manifest_path }}</p>
+            <form method="post" class="form-actions">
+                {% csrf_token %}
+                <button type="submit" class="btn-primary">{% include "shared/ui_icon.html" with name="media" %} Crear trabajo desde el manifiesto</button>
+            </form>
+        </section>
+        <section class="section-group">
+            <h2 class="panel-title">{% include "shared/ui_icon.html" with name="list-audio" %} Trabajos disponibles</h2>
+            {% for row in jobs %}
+                <article class="panel">
+                    <h3 class="panel-title">{{ row.job.name|default:"Trabajo sin nombre" }}</h3>
+                    <p class="job-meta-item"><strong class="job-meta-label">ID:</strong> {{ row.job.id }}</p>
+                    <p class="job-meta-status-row"><strong class="job-meta-label">Estado:</strong> <span class="status-badge {{ row.status_class }}">{{ row.status_label }}</span></p>
+                    <p class="job-meta-item">Operaciones: {{ row.completed_count }} completadas de {{ row.operation_count }}{% if row.failed_count %} · {{ row.failed_count }} fallidas{% endif %}</p>
+                    <a class="btn-secondary" href="{% url 'youtube_video_manager:job_detail' job_id=row.job.id %}">Ver trabajo</a>
+                </article>
+            {% empty %}
+                <div class="panel"><p>No hay trabajos disponibles. Crea uno desde el manifiesto para empezar.</p></div>
+            {% endfor %}
+        </section>
+    </section>
+{% endblock %}

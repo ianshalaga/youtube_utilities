@@ -2,6 +2,16 @@ from datetime import datetime, timezone
 from pathlib import Path
 from unittest.mock import Mock
 
+import pytest
+
+from applications.youtube_video_manager.input import (
+    CreateJobInput,
+    DeleteJobInput,
+    RecoverRunningJobInput,
+    RetryFailedJobInput,
+    StartCreatedJobInput,
+    UpdateFailedThumbnailInput,
+)
 from domain.youtube.job import Job, JobStatus
 from domain.youtube.job_repository import JobRepository
 from domain.youtube.operation import Operation, OperationStatus, OperationType
@@ -91,38 +101,46 @@ def test_create_and_save_job_persists_and_reports_success(monkeypatch):
     create = Mock(return_value=job)
     monkeypatch.setattr(processor, "_create_job", create)
 
-    result = processor.create_and_save_job(Path("manifest.yaml"))
+    result = processor.create_and_save_job(
+        CreateJobInput(manifest_path=Path("manifest.yaml"))
+    )
 
-    assert result is job
+    assert result.job is job
     create.assert_called_once_with(Path("manifest.yaml"))
     repository.save.assert_called_once_with(job)
     console.job_created.assert_called_once_with(job)
 
 
-def test_create_and_save_job_reports_failure_and_returns_none(monkeypatch):
+def test_create_and_save_job_propagates_failure(monkeypatch):
     processor, repository, _, console = create_processor()
     error = ValueError("Invalid manifest")
     create = Mock(side_effect=error)
     monkeypatch.setattr(processor, "_create_job", create)
 
-    result = processor.create_and_save_job(Path("manifest.yaml"))
+    with pytest.raises(ValueError, match="Invalid manifest"):
+        processor.create_and_save_job(
+            CreateJobInput(manifest_path=Path("manifest.yaml"))
+        )
 
-    assert result is None
     repository.save.assert_not_called()
-    console.job_creation_failed.assert_called_once_with(error)
+    console.job_creation_failed.assert_not_called()
 
 
 def test_start_created_job_recalculates_schedule_before_updating():
     processor, repository, updater, _ = create_processor()
     job = create_job()
+    repository.find_by_id.return_value = job
     publication = PublicationSettings(
         first_publish_at=datetime(2026, 5, 20, 10, 30),
         timezone="Europe/Paris",
         interval_days=4,
     )
 
-    processor.start_created_job(job, publication)
+    result = processor.start_created_job(
+        StartCreatedJobInput(job_id=15, publication=publication)
+    )
 
+    assert result.job is job
     assert job.publication is publication
     assert job.operations[0].data.publish_at.isoformat() == (
         "2026-05-20T10:30:00+02:00"
@@ -132,11 +150,13 @@ def test_start_created_job_recalculates_schedule_before_updating():
 
 
 def test_retry_failed_job_retries_only_from_failed_operation():
-    processor, _, updater, _ = create_processor()
+    processor, repository, updater, _ = create_processor()
     job = create_job(JobStatus.FAILED, OperationStatus.FAILED)
+    repository.find_by_id.return_value = job
 
-    processor.retry_failed_job(job)
+    result = processor.retry_failed_job(RetryFailedJobInput(job_id=15))
 
+    assert result.job is job
     assert job.status is JobStatus.PENDING
     assert job.operations[0].status is OperationStatus.PENDING
     updater.update.assert_called_once_with(job)
@@ -160,8 +180,12 @@ def test_update_failed_thumbnail_path_and_retry():
     )
     new_path = Path("new-thumbnail.jpg")
 
-    processor.update_failed_thumbnail_and_retry(job, new_path)
+    repository.find_by_id.return_value = job
+    result = processor.update_failed_thumbnail_and_retry(
+        UpdateFailedThumbnailInput(job_id=16, thumbnail_path=new_path)
+    )
 
+    assert result.job is job
     assert job.status is JobStatus.PENDING
     assert thumbnail_operation.status is OperationStatus.PENDING
     assert thumbnail_operation.data == new_path
@@ -173,9 +197,11 @@ def test_update_failed_thumbnail_path_and_retry():
 def test_recover_running_job_resets_interrupted_operation_and_saves_pending():
     processor, repository, updater, _ = create_processor()
     job = create_job(JobStatus.RUNNING, OperationStatus.RUNNING)
+    repository.find_by_id.return_value = job
 
-    processor.recover_running_job(job)
+    result = processor.recover_running_job(RecoverRunningJobInput(job_id=15))
 
+    assert result.job is job
     assert job.status is JobStatus.PENDING
     assert job.operations[0].status is OperationStatus.PENDING
     repository.save.assert_called_once_with(job)
@@ -185,8 +211,10 @@ def test_recover_running_job_resets_interrupted_operation_and_saves_pending():
 def test_delete_job_delegates_to_repository_and_reports_result():
     processor, repository, _, console = create_processor()
     job = create_job(JobStatus.FAILED, OperationStatus.FAILED)
+    repository.find_by_id.return_value = job
 
-    processor.delete_job(job)
+    result = processor.delete_job(DeleteJobInput(job_id=15))
 
+    assert result.job is job
     repository.delete.assert_called_once_with(job)
     console.job_deleted.assert_called_once_with(job)

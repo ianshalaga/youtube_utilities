@@ -2,6 +2,8 @@ from pathlib import Path
 from unittest.mock import Mock
 
 from applications.video_joiner.input import VideoJoinerInput
+from applications.youtube_video_manager.input import ListJobsInput
+from applications.youtube_video_manager.output import ListJobsResult
 from interfaces.cli import app_cli
 
 
@@ -89,7 +91,7 @@ def test_run_youtube_video_manager_delegates_composition_and_closes_session(
     )
     session = Mock()
     processor = Mock()
-    processor.list_jobs.return_value = []
+    processor.list_jobs.return_value = ListJobsResult(jobs=())
     create_processor = Mock(return_value=processor)
     menu = Mock()
     menu.select.return_value = None
@@ -119,8 +121,8 @@ def test_run_youtube_video_manager_delegates_composition_and_closes_session(
         console=app_cli.YouTubeConsole.return_value,
     )
     processor.process.assert_not_called()
-    processor.list_jobs.assert_called_once_with()
-    menu.select.assert_called_once_with([])
+    processor.list_jobs.assert_called_once_with(ListJobsInput())
+    menu.select.assert_called_once_with(())
     session.close.assert_called_once_with()
 
 

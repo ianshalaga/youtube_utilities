@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Trabajo {{ job.id }} | YouTube Video Manager{% endblock %}
+{% block content %}
+    <section class="page-container">
+        <header class="page-header">
+            <h1 class="page-title">{% include "shared/ui_icon.html" with name="workflow" %} {{ job.name|default:"Trabajo sin nombre" }}</h1>
+            <p class="page-description">Trabajo #{{ job.id }} · <span class="status-badge {% if job.status.value == 'failed' %}status-badge-error{% elif job.status.value == 'running' %}status-badge-proceso{% elif job.status.value == 'pending' %}status-badge-espera{% else %}status-badge-exito{% endif %}">{{ status_label }}</span></p>
+        </header>
+        <p><a class="btn-secondary" href="{% url 'youtube_video_manager:index' %}">Volver a los trabajos</a></p>
+        {% if page_error %}<div role="alert" class="alert-error">{% include "shared/ui_icon.html" with name="alert" %} {{ page_error }}</div>{% endif %}
+        {% if form_error_messages %}<div role="alert" class="alert-error">{% include "shared/ui_icon.html" with name="alert" %} {% for error in form_error_messages %}<p>{{ error }}</p>{% endfor %}</div>{% endif %}
+        <section class="panel">
+            <h2 class="panel-title">{% include "shared/ui_icon.html" with name="list-audio" %} Operaciones</h2>
+            <ul class="track-list">
+                {% for operation in operations %}
+                    <li class="track-card">
+                        <div class="track-status-header {% if operation.status == 'failed' %}track-status-error{% elif operation.status == 'completed' %}track-status-exito{% elif operation.status == 'running' %}track-status-proceso{% else %}track-status-pendiente{% endif %}">
+                            <strong>{{ operation.title }}</strong> · {{ operation.type_label }} · {{ operation.status|capfirst }}
+                        </div>
+                        <p class="job-meta-item">YouTube ID: {{ operation.video_id }}</p>
+                    </li>
+                {% endfor %}
+            </ul>
+        </section>
+        {% if job.status.value == "created" %}
+            <section class="panel">
+                <h2 class="panel-title">{% include "shared/ui_icon.html" with name="clock" %} Programación de publicación</h2>
+                <p class="form-help-text">La fecha y hora se interpretan en la zona horaria elegida. La recuperación de trabajos interrumpidos puede repetir una operación ya enviada a YouTube.</p>
+                <form method="post" class="video-music-form">
+                    {% csrf_token %}
+                    {% if publication_form.non_field_errors %}<div role="alert" class="alert-error">{{ publication_form.non_field_errors }}</div>{% endif %}
+                    {% for field in publication_form %}
+                        <div class="form-group">
+                            <div class="form-label">{{ field.label_tag }}</div>
+                            <div class="form-field-row"><div class="form-field-grow">{{ field }}</div></div>
+                            {% for error in field.errors %}<p role="alert" class="form-error-text">{{ error }}</p>{% endfor %}
+                        </div>
+                    {% endfor %}
+                    <input type="hidden" name="action" value="start">
+                    <div class="form-actions"><button class="btn-primary" type="submit">{% include "shared/ui_icon.html" with name="media" %} Guardar programación e iniciar</button></div>
+                </form>
+            </section>
+        {% elif job.status.value == "pending" %}
+            <section class="panel">
+                <h2 class="panel-title">Trabajo pendiente</h2>
+                <p>Continúa la ejecución desde la siguiente operación pendiente.</p>
+                <form method="post">{% csrf_token %}<input type="hidden" name="action" value="continue"><button class="btn-primary" type="submit">{% include "shared/ui_icon.html" with name="media" %} Continuar trabajo</button></form>
+            </section>
+        {% elif job.status.value == "failed" %}
+            <section class="panel">
+                <h2 class="panel-title">Acciones para el trabajo fallido</h2>
+                <div class="form-actions">
+                    <form method="post">{% csrf_token %}<input type="hidden" name="action" value="retry"><button class="btn-primary" type="submit">{% include "shared/ui_icon.html" with name="refresh" %} Reintentar operación fallida</button></form>
+                    {% if has_failed_thumbnail %}
+                        <form method="post" class="video-music-form">
+                            {% csrf_token %}<input type="hidden" name="action" value="update_thumbnail">
+                            <div class="form-group"><div class="form-label">{{ failed_form.thumbnail_path.label_tag }}</div><div class="form-field-row"><div class="form-field-grow">{{ failed_form.thumbnail_path }}</div></div>{% for error in failed_form.thumbnail_path.errors %}<p role="alert" class="form-error-text">{{ error }}</p>{% endfor %}</div>
+                            <button class="btn-secondary" type="submit">{% include "shared/ui_icon.html" with name="image-stack" %} Cambiar miniatura y reintentar</button>
+                        </form>
+                    {% endif %}
+                    <form method="post">{% csrf_token %}<input type="hidden" name="action" value="delete"><label class="form-label"><input type="checkbox" name="confirm" value="on" required> Confirmo que quiero eliminar este trabajo</label><button class="btn-neutral playlist-clear-button" type="submit">{% include "shared/ui_icon.html" with name="circle-x" %} Eliminar trabajo</button></form>
+                </div>
+            </section>
+        {% elif job.status.value == "running" %}
+            <section class="panel">
+                <h2 class="panel-title">Trabajo interrumpido</h2>
+                <div role="alert" class="alert-warning">{% include "shared/ui_icon.html" with name="alert" %} Recuperar puede repetir una operación que ya haya llegado a YouTube. Por ejemplo, añadir un vídeo a una playlist puede crear un duplicado.</div>
+                <div class="form-actions">
+                    <form method="post">{% csrf_token %}<input type="hidden" name="action" value="recover"><label class="form-label"><input type="checkbox" name="confirm" value="on" required> Entiendo el riesgo de repetir una operación</label><button class="btn-primary" type="submit">{% include "shared/ui_icon.html" with name="refresh" %} Recuperar trabajo</button></form>
+                    <form method="post">{% csrf_token %}<input type="hidden" name="action" value="delete"><label class="form-label"><input type="checkbox" name="confirm" value="on" required> Confirmo que quiero eliminar este trabajo</label><button class="btn-neutral playlist-clear-button" type="submit">{% include "shared/ui_icon.html" with name="circle-x" %} Eliminar trabajo</button></form>
+                </div>
+            </section>
+        {% endif %}
+    </section>
+{% endblock %}

@@ -7,10 +7,12 @@ from rich.panel import Panel
 from rich.table import Table
 
 from domain.youtube.job import Job
+from domain.youtube.operation import Operation
 from domain.youtube.video import Video
+from services.youtube.reporter import YouTubeReporter
 
 
-class YouTubeConsole:
+class YouTubeConsole(YouTubeReporter):
     """Console presentation for the YouTube Video Manager workflow."""
 
     def __init__(self, console: Console | None = None) -> None:
@@ -192,4 +194,28 @@ class YouTubeConsole:
         self._console.print()
         self._console.print(
             "✗ [bold red]JOB FAILED[/bold red]"
+        )
+
+    def operation_attempt_failed(
+        self,
+        operation: Operation,
+        attempt: int,
+        error: Exception,
+    ) -> None:
+        self._console.print(
+            f"[red]Operation failed[/red] · "
+            f"video={operation.video.video_id} · "
+            f"type={operation.operation_type.value} · "
+            f"attempt={attempt} · {error}"
+        )
+
+    def job_failed_on_operation(
+        self,
+        operation: Operation,
+        error: Exception,
+    ) -> None:
+        self._console.print(
+            f"[red]Job failed on operation[/red] · "
+            f"video={operation.video.video_id} · "
+            f"type={operation.operation_type.value} · {error}"
         )

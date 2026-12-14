@@ -14,12 +14,12 @@ from services.youtube.api.methods import (
     YouTubeThumbnailRateLimitExceededError,
 )
 from services.youtube.updater import JobRepository, Updater
-from services.youtube.console import YouTubeConsole
+from services.youtube.reporter import YouTubeReporter
 
 
 @pytest.fixture
 def console() -> MagicMock:
-    return MagicMock(spec=YouTubeConsole)
+    return MagicMock(spec=YouTubeReporter)
 
 @pytest.fixture
 def video_metadata() -> VideoMetadata:
@@ -527,7 +527,7 @@ def test_final_normal_error_marks_operation_and_job_failed(
     youtube_methods: MagicMock,
     job_repository: MagicMock,
     update_metadata_operation: Operation,
-    capsys: pytest.CaptureFixture[str],
+    console: MagicMock,
 ) -> None:
     youtube_methods.videos_update.side_effect = RuntimeError("permanent error")
     job = Job([update_metadata_operation])
@@ -539,10 +539,14 @@ def test_final_normal_error_marks_operation_and_job_failed(
     assert job.status is JobStatus.FAILED
     job_repository.save.assert_has_calls([call(job), call(job)])
 
-    output = capsys.readouterr().out
-    assert "Operation failed" in output
-    assert "permanent error" in output
-    assert "Job failed on operation" in output
+    assert console.operation_attempt_failed.call_count == 3
+    operation, attempt, error = console.operation_attempt_failed.call_args.args
+    assert operation is update_metadata_operation
+    assert attempt == 3
+    assert str(error) == "permanent error"
+    failed_operation, job_error = console.job_failed_on_operation.call_args.args
+    assert failed_operation is update_metadata_operation
+    assert str(job_error) == "permanent error"
 
 
 def test_final_normal_error_stops_before_subsequent_operations(
@@ -654,7 +658,7 @@ def test_quota_is_not_reported_as_normal_operation_failure(
     updater: Updater,
     youtube_methods: MagicMock,
     update_metadata_operation: Operation,
-    capsys: pytest.CaptureFixture[str],
+    console: MagicMock,
 ) -> None:
     youtube_methods.videos_update.side_effect = YouTubeQuotaExceededError(
         "quota exceeded"
@@ -663,10 +667,8 @@ def test_quota_is_not_reported_as_normal_operation_failure(
 
     updater.update(job)
 
-    output = capsys.readouterr().out
-
-    assert "Operation failed" not in output
-    assert "Job failed" not in output
+    console.operation_attempt_failed.assert_not_called()
+    console.job_failed_on_operation.assert_not_called()
 
 
 def test_thumbnail_rate_limit_defers_thumbnail_and_continues_other_operations(

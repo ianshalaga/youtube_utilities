@@ -79,7 +79,7 @@ El punto de entrada del repositorio, `app.py`, delega en `interfaces.cli.app_cli
 
 ### `interfaces/web/`
 
-Proyecto Django independiente con configuración en `config/`, comando de gestión en `manage.py`, aplicaciones Django en `apps/`, funcionalidades compartidas en `features/`, templates y recursos estáticos. Sus rutas principales enlazan inicio, video musical, unión de video, conversión de audio y explorador de archivos.
+Proyecto Django independiente con configuración en `config/`, comando de gestión en `manage.py`, aplicaciones Django en `apps/`, funcionalidades compartidas en `features/`, templates y recursos estáticos. Sus rutas principales enlazan inicio, video musical, unión de video, unión de video con música, conversión de audio, construcción del manifiesto, gestión de vídeos de YouTube y explorador de archivos.
 
 Los recursos de frontend se dividen entre `static_src/` (fuentes) y `static/` (recursos servidos). La configuración de Tailwind está en `package.json` y `package-lock.json` dentro de esta interfaz.
 
@@ -108,6 +108,7 @@ Antes de mover o reemplazar bases locales, verificar sus consumidores y estado; 
 | Video musical CLI | Comando `video_music` | `applications/video_music/` con composición en `composition/video_music.py` |
 | Unión de video CLI | Comando `video_joiner` | `applications/video_joiner/` y `services/media/video/` |
 | Gestor YouTube CLI | Comando `youtube_video_manager` | `applications/youtube_video_manager/` y `services/youtube/` |
+| Gestor YouTube web | `/youtube-video-manager/` | `interfaces/web/apps/youtube_video_manager_web/` y `applications/youtube_video_manager/` |
 
 Para saber si otra aplicación está disponible, revisar el parser y el mapa de comandos de la CLI, las rutas Django y sus `INSTALLED_APPS`; no deducirlo únicamente por el nombre de la carpeta.
 

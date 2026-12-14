@@ -24,4 +24,9 @@ APPLICATIONS = [
         "description": "Edita el manifiesto YAML de un álbum para preparar su publicación.",
         "url_name": "manifest_builder:index",
     },
+    {
+        "name": "YouTube Video Manager",
+        "description": "Prepara y gestiona la publicación de vídeos y playlists en YouTube.",
+        "url_name": "youtube_video_manager:index",
+    },
 ]
