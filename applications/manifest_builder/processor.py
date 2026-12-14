@@ -1,33 +1,34 @@
-from pathlib import Path
-
 from domain.youtube.album_manifest import AlbumManifest
 from domain.youtube.publication_settings import PublicationSettings
 from services.youtube.album_manifest.yaml_reader import YamlReader
 from services.youtube.album_manifest.yaml_writer import YamlWriter
 
-from applications.manifest_builder.input import ManifestBuilderInput
+from applications.manifest_builder.input import (
+    ManifestBuilderLoadInput,
+    ManifestBuilderSaveInput,
+)
+from applications.manifest_builder.output import ManifestBuilderResult
 
 
 class ManifestBuilderProcessor:
-    """Load and update the configured album manifest."""
+    """Load and update album manifests through typed application contracts."""
 
     def __init__(
         self,
-        manifest_path: Path,
         manifest_reader: YamlReader,
         manifest_writer: YamlWriter,
     ) -> None:
-        self._manifest_path = manifest_path
         self._manifest_reader = manifest_reader
         self._manifest_writer = manifest_writer
 
-    def load(self) -> AlbumManifest:
+    def load(self, input_data: ManifestBuilderLoadInput) -> ManifestBuilderResult:
         """Return the current validated manifest."""
-        return self._manifest_reader.read(self._manifest_path)
+        manifest = self._manifest_reader.read(input_data.manifest_path)
+        return ManifestBuilderResult(manifest=manifest)
 
-    def save(self, input_data: ManifestBuilderInput) -> AlbumManifest:
+    def save(self, input_data: ManifestBuilderSaveInput) -> ManifestBuilderResult:
         """Update editable values while retaining protected manifest fields."""
-        current = self._manifest_reader.read(self._manifest_path)
+        current = self._manifest_reader.read(input_data.manifest_path)
         updated = AlbumManifest(
             name=input_data.album,
             name_prefix=input_data.name_prefix,
@@ -45,5 +46,5 @@ class ManifestBuilderProcessor:
                 interval_days=input_data.interval_days,
             ),
         )
-        self._manifest_writer.write(self._manifest_path, updated)
-        return updated
+        self._manifest_writer.write(input_data.manifest_path, updated)
+        return ManifestBuilderResult(manifest=updated)

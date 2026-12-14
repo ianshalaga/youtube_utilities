@@ -2,6 +2,7 @@ from pathlib import Path
 from unittest.mock import Mock
 
 from applications.video_joiner.input import VideoJoinerInput
+from applications.video_joiner.output import VideoJoinerResult
 from applications.video_music.input import VideoMusicInput
 from applications.video_music_joiner.input import VideoMusicJoinerInput
 from applications.video_music_joiner.processor import VideoMusicJoinerProcessor
@@ -30,6 +31,13 @@ def test_processor_passes_normalized_input_to_video_joiner() -> None:
     music_processor = Mock()
     music_processor.process.return_value = music_result
     joiner_processor = Mock()
+    joiner_result = VideoJoinerResult(
+        videos_dir=music_input.output_dir,
+        output_dir=input_data.joiner_output_dir,
+        total_videos=0,
+        parts=(),
+    )
+    joiner_processor.process.return_value = joiner_result
     processor = VideoMusicJoinerProcessor(
         video_music_processor=music_processor,
         video_joiner_processor=joiner_processor,
@@ -54,4 +62,5 @@ def test_processor_passes_normalized_input_to_video_joiner() -> None:
         ),
     )
     assert result.video_music is music_result
+    assert result.video_joiner is joiner_result
     assert result.joiner_output_dir == input_data.joiner_output_dir

@@ -4,9 +4,17 @@ from pathlib import Path
 
 
 @dataclass(frozen=True)
-class ManifestBuilderInput:
-    """Editable values required to update an album manifest."""
+class ManifestBuilderLoadInput:
+    """Input required to load a validated album manifest."""
 
+    manifest_path: Path
+
+
+@dataclass(frozen=True)
+class ManifestBuilderSaveInput:
+    """Input required to update an album manifest."""
+
+    manifest_path: Path
     album: str
     name_prefix: str
     videos: tuple[str, ...]

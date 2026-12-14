@@ -4,7 +4,10 @@ from django.contrib import messages
 from django.shortcuts import redirect, render
 from django.views import View
 
-from applications.manifest_builder.input import ManifestBuilderInput
+from applications.manifest_builder.input import (
+    ManifestBuilderLoadInput,
+    ManifestBuilderSaveInput,
+)
 from applications.manifest_builder.processor import ManifestBuilderProcessor
 from core.config_manager import ConfigManager
 from services.youtube.album_manifest.exceptions import ManifestError
@@ -19,14 +22,14 @@ class IndexView(View):
 
     @staticmethod
     def _create_processor() -> ManifestBuilderProcessor:
-        config = ConfigManager()
         return ManifestBuilderProcessor(
-            manifest_path=Path(
-                config.youtube_video_manager_album_manifest_path
-            ),
             manifest_reader=YamlReader(),
             manifest_writer=YamlWriter(),
         )
+
+    @staticmethod
+    def _manifest_path() -> Path:
+        return Path(ConfigManager().youtube_video_manager_album_manifest_path)
 
     @staticmethod
     def _initial(manifest) -> dict:
@@ -70,7 +73,10 @@ class IndexView(View):
     def get(self, request, *args, **kwargs):
         try:
             processor = self._create_processor()
-            manifest = processor.load()
+            result = processor.load(
+                ManifestBuilderLoadInput(manifest_path=self._manifest_path())
+            )
+            manifest = result.manifest
         except (ManifestError, OSError, ValueError) as error:
             return self._render_form(
                 request,
@@ -93,7 +99,8 @@ class IndexView(View):
             return self._render_form(request, form, playlists=playlists)
 
         values = form.cleaned_data
-        input_data = ManifestBuilderInput(
+        input_data = ManifestBuilderSaveInput(
+            manifest_path=self._manifest_path(),
             album=values["album"],
             name_prefix=values["name_prefix"],
             videos=values["videos"],

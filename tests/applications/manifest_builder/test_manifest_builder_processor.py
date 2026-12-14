@@ -1,7 +1,10 @@
 from datetime import datetime
 from pathlib import Path
 
-from applications.manifest_builder.input import ManifestBuilderInput
+from applications.manifest_builder.input import (
+    ManifestBuilderLoadInput,
+    ManifestBuilderSaveInput,
+)
 from applications.manifest_builder.processor import ManifestBuilderProcessor
 from services.youtube.album_manifest.yaml_reader import YamlReader
 from services.youtube.album_manifest.yaml_writer import YamlWriter
@@ -35,9 +38,8 @@ def write_manifest(path: Path) -> None:
     )
 
 
-def create_processor(manifest_path: Path) -> ManifestBuilderProcessor:
+def create_processor() -> ManifestBuilderProcessor:
     return ManifestBuilderProcessor(
-        manifest_path=manifest_path,
         manifest_reader=YamlReader(),
         manifest_writer=YamlWriter(),
     )
@@ -46,8 +48,9 @@ def create_processor(manifest_path: Path) -> ManifestBuilderProcessor:
 def test_save_updates_editable_fields_and_preserves_protected_values(tmp_path):
     manifest_path = tmp_path / "album_manifest.yaml"
     write_manifest(manifest_path)
-    processor = create_processor(manifest_path)
-    input_data = ManifestBuilderInput(
+    processor = create_processor()
+    input_data = ManifestBuilderSaveInput(
+        manifest_path=manifest_path,
         album="New Album",
         name_prefix="New Prefix",
         videos=("01 New Track", "New Compilation"),
@@ -62,7 +65,7 @@ def test_save_updates_editable_fields_and_preserves_protected_values(tmp_path):
     saved = processor.save(input_data)
     restored = YamlReader().read(manifest_path)
 
-    assert saved.name == "New Album"
+    assert saved.manifest.name == "New Album"
     assert restored.name_prefix == "New Prefix"
     assert restored.videos == ("01 New Track", "New Compilation")
     assert restored.description == "New description"
@@ -104,7 +107,9 @@ def test_load_returns_current_validated_manifest(tmp_path):
         encoding="utf-8",
     )
 
-    manifest = create_processor(manifest_path).load()
+    result = create_processor().load(
+        ManifestBuilderLoadInput(manifest_path=manifest_path)
+    )
 
-    assert manifest.name == "Album"
-    assert manifest.videos == ()
+    assert result.manifest.name == "Album"
+    assert result.manifest.videos == ()

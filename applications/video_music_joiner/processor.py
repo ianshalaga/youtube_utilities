@@ -1,20 +1,8 @@
-from dataclasses import dataclass
-from pathlib import Path
-
-from applications.video_music.input import VideoMusicInput
-from applications.video_music.output import VideoMusicResult
 from applications.video_music.processor import VideoMusicProcessor
 from applications.video_music_joiner.input import VideoMusicJoinerInput
-from applications.video_joiner.processor import VideoJoinerProcessor
+from applications.video_music_joiner.output import VideoMusicJoinerResult
 from applications.video_joiner.input import VideoJoinerInput
-
-
-@dataclass(frozen=True)
-class VideoMusicJoinerResult:
-    """Results of both sequential application steps."""
-
-    video_music: VideoMusicResult
-    joiner_output_dir: Path
+from applications.video_joiner.processor import VideoJoinerProcessor
 
 
 class VideoMusicJoinerProcessor:
@@ -43,8 +31,8 @@ class VideoMusicJoinerProcessor:
             extra_description=input_data.extra_description,
             recursive=True,
         )
-        self._video_joiner_processor.process(joiner_input)
+        joiner_result = self._video_joiner_processor.process(joiner_input)
         return VideoMusicJoinerResult(
             video_music=music_result,
-            joiner_output_dir=input_data.joiner_output_dir,
+            video_joiner=joiner_result,
         )

@@ -33,7 +33,7 @@ Estas responsabilidades describen la dirección deseada. Algunas aplicaciones au
 
 Las aplicaciones que se consumen desde más de una interfaz, o que se prevé exponer desde CLI y web, deben presentar un contrato estable independiente de esas interfaces:
 
-- Definir una entrada tipada en `applications/<aplicacion>/input.py`, normalmente como `dataclass(frozen=True)`. El procesador recibe esa entrada como un único argumento (`process(input_data)`) en lugar de exponer una lista creciente de parámetros posicionales o de palabra clave.
+- Definir una entrada tipada en `applications/<aplicacion>/input.py`, normalmente como `dataclass(frozen=True)`. Cada operación pública recibe su DTO como único argumento (por ejemplo, `process(input_data)`); si la aplicación expone operaciones distintas, puede definir un DTO por operación (por ejemplo, `load(load_input)` y `save(save_input)`) en lugar de agruparlas en una entrada artificial.
 - Definir en `applications/<aplicacion>/output.py` el resultado tipado que devuelve el procesador cuando el caso de uso produce información útil para quien lo invoca. Para operaciones que solo comunican éxito o fallo, documentar ese contrato; los errores recuperables o fatales deben seguir una política explícita y no convertirse en diccionarios de presentación.
 - Mantener ambos contratos en Python estándar: no incluir objetos `HttpRequest`, formularios de Django, widgets, objetos Rich, respuestas HTTP ni tipos de una biblioteca de interfaz.
 - Hacer que cada adaptador traduzca su entrada a la entrada de aplicación. La CLI puede usar un builder; una vista web valida su formulario y crea el DTO antes de iniciar el trabajo. No pasar `cleaned_data` ni diccionarios genéricos hasta el procesador o el runner de aplicación.

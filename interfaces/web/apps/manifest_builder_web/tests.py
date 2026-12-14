@@ -90,7 +90,6 @@ class ManifestBuilderWebViewTests(TestCase):
             encoding="utf-8",
         )
         self.processor = ManifestBuilderProcessor(
-            manifest_path=self.manifest_path,
             manifest_reader=YamlReader(),
             manifest_writer=YamlWriter(),
         )
@@ -99,7 +98,10 @@ class ManifestBuilderWebViewTests(TestCase):
         self.temp_dir.cleanup()
 
     def test_get_loads_manifest_values_and_registers_home_card(self):
-        with patch.object(IndexView, "_create_processor", return_value=self.processor):
+        with (
+            patch.object(IndexView, "_manifest_path", return_value=self.manifest_path),
+            patch.object(IndexView, "_create_processor", return_value=self.processor),
+        ):
             response = self.client.get("/manifest-builder/")
             home = self.client.get("/")
 
@@ -111,7 +113,10 @@ class ManifestBuilderWebViewTests(TestCase):
         self.assertContains(home, "Manifest Builder")
 
     def test_post_saves_editable_fields_and_redirects(self):
-        with patch.object(IndexView, "_create_processor", return_value=self.processor):
+        with (
+            patch.object(IndexView, "_manifest_path", return_value=self.manifest_path),
+            patch.object(IndexView, "_create_processor", return_value=self.processor),
+        ):
             response = self.client.post(
                 "/manifest-builder/",
                 {
