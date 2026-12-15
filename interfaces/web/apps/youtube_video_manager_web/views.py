@@ -197,6 +197,16 @@ def _event_payload(event, *, include_video_details: bool = True) -> dict:
     return {
         **asdict(event),
         "label": label,
+        "operation_type_label": (
+            operation_type
+            if event.name in _OPERATION_EVENT_NAMES
+            else ""
+        ),
+        "operation_status_label": (
+            _OPERATION_EVENT_STATUS_LABELS[event.name]
+            if event.name in _OPERATION_EVENT_NAMES
+            else ""
+        ),
         "detail_items": details,
         "video_id": event.details.get("video_id"),
         "event_class": {

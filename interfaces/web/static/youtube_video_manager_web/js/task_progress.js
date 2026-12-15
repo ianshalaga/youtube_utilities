@@ -47,7 +47,20 @@
     item.dataset.eventSequence = event.sequence;
     const title = document.createElement("strong");
     title.className = "progress-operation-label";
-    title.textContent = event.label || event.name;
+    if (event.operation_type_label) {
+      const operationType = document.createElement("span");
+      operationType.className = "progress-operation-type";
+      operationType.textContent = `Operación: ${event.operation_type_label}`;
+      const separator = document.createElement("span");
+      separator.className = "progress-operation-separator";
+      separator.textContent = " · ";
+      const operationStatus = document.createElement("span");
+      operationStatus.className = "progress-operation-state";
+      operationStatus.textContent = event.operation_status_label;
+      title.append(operationType, separator, operationStatus);
+    } else {
+      title.textContent = event.label || event.name;
+    }
     item.append(title);
     addDetails(item, event);
     parent.querySelector(".progress-video-operation-list").append(item);

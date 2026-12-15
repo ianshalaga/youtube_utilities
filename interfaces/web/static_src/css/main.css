@@ -1382,11 +1382,28 @@
   }
 
   .progress-operation-label {
-    @apply font-semibold text-brand-lime;
+    @apply font-semibold;
+  }
+
+  .progress-operation-type {
+    @apply text-brand-text;
+  }
+
+  .progress-operation-state {
+    @apply text-brand-lime;
+  }
+
+  .progress-operation-separator {
+    @apply text-brand-muted;
   }
 
   .progress-operation-card-warning .progress-operation-label,
   .progress-operation-card-error .progress-operation-label {
+    @apply text-brand-text;
+  }
+
+  .progress-operation-card-warning .progress-operation-state,
+  .progress-operation-card-error .progress-operation-state {
     @apply text-brand-text;
   }
 

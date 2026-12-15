@@ -4,10 +4,13 @@ from pathlib import Path
 
 @dataclass(frozen=True)
 class VideoJoinerPartResult:
-    """Generated files and source videos for one joined part."""
+    """Generated files and timestamp display names for one joined part."""
 
     index: int
     input_videos: tuple[Path, ...]
+    # Formatted names in timestamp order, including configured numbering and
+    # any end screen included in that part's timestamps.
+    timestamp_names: tuple[str, ...]
     output_path: Path
     timestamps_path: Path
 

@@ -14,6 +14,9 @@ from typing import Iterable
 
 from services.media.media_provider import MediaProvider
 from core.time_utils import seconds_to_youtube_timestamp
+from services.media.video.joiner.timestamp_name_formatter import (
+    TimestampNameFormatter,
+)
 
 
 class TimestampFileBuilder:
@@ -24,6 +27,7 @@ class TimestampFileBuilder:
 
     def __init__(self, media_provider: MediaProvider):
         self.media_provider = media_provider
+        self._name_formatter = TimestampNameFormatter()
 
     def build(
         self,
@@ -32,8 +36,8 @@ class TimestampFileBuilder:
         output_path: Path,
         prefix: str = "",
         secuence: bool = True,
-        extra_description: str | None = None
-    ) -> None:
+        extra_description: str | None = None,
+    ) -> tuple[str, ...]:
         """
         Genera un archivo de timestamps.
 
@@ -46,6 +50,10 @@ class TimestampFileBuilder:
                 Texto a anteponer a cada línea (opcional).
             extra_description:
                 Texto adicional al final del archivo.
+
+        Returns:
+            Nombres que aparecen en las líneas de timestamps, en el mismo
+            orden y con la numeración configurada.
         """
         videos = list(videos)
 
@@ -61,6 +69,7 @@ class TimestampFileBuilder:
         use_hours = total_duration >= 3600
 
         lines: list[str] = []
+        names: list[str] = []
 
         current_time = 0.0
         padding = len(str(len(videos)))
@@ -70,14 +79,15 @@ class TimestampFileBuilder:
                 current_time, use_hours=use_hours)
 
             number = f"{index:0{padding}d}"
-            name = video.stem
+            name = self._name_formatter.format_name(video.stem)
 
-            # Construcción de la línea
             if secuence:
-                line = f"{timestamp} {prefix}{number} {name}".strip()
+                display_name = f"{prefix}{number} {name}".strip()
             else:
-                line = f"{timestamp} {name}".strip()
-            lines.append(line)
+                display_name = name
+
+            names.append(display_name)
+            lines.append(f"{timestamp} {display_name}".strip())
 
             current_time += duration
 
@@ -90,3 +100,4 @@ class TimestampFileBuilder:
             "\n".join(lines),
             encoding="utf-8"
         )
+        return tuple(names)

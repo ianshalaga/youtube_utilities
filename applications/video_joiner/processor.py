@@ -227,7 +227,7 @@ class VideoJoinerProcessor:
 
             shutil.move(str(temp_output), str(final_output))
 
-            self._timestamp_builder.build(
+            timestamp_names = self._timestamp_builder.build(
                 videos=final_videos,
                 output_path=timestamps_path,
                 prefix=timestamps_prefix,
@@ -246,6 +246,7 @@ class VideoJoinerProcessor:
             return VideoJoinerPartResult(
                 index=index + 1,
                 input_videos=tuple(part_videos),
+                timestamp_names=timestamp_names,
                 output_path=final_output,
                 timestamps_path=timestamps_path,
             )

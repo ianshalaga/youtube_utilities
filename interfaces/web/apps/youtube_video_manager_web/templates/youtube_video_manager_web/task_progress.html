@@ -27,7 +27,7 @@
                             <ol class="progress-video-operation-list">
                                 {% for operation_event in event.operations %}
                                     <li class="progress-operation-card {{ operation_event.event_class }}" data-event-sequence="{{ operation_event.sequence }}">
-                                        <strong class="progress-operation-label">{{ operation_event.label }}</strong>
+                                        <strong class="progress-operation-label"><span class="progress-operation-type">Operación: {{ operation_event.operation_type_label }}</span><span class="progress-operation-separator"> · </span><span class="progress-operation-state">{{ operation_event.operation_status_label }}</span></strong>
                                         <div class="progress-event-details">
                                             {% for detail in operation_event.detail_items %}<span class="progress-event-detail"><span class="progress-event-detail-label">{{ detail.label }}:</span> <span class="{{ detail.value_class }}">{{ detail.value }}</span></span>{% endfor %}
                                         </div>
@@ -43,5 +43,5 @@
     <div id="task-progress-config" data-status-url="{{ status_url }}" data-index-url="{{ index_url }}" data-job-url="{{ job_url }}"></div>
 {% endblock %}
 {% block extra_scripts %}
-    <script src="{% static 'youtube_video_manager_web/js/task_progress.js' %}?v=1" defer></script>
+    <script src="{% static 'youtube_video_manager_web/js/task_progress.js' %}?v=2" defer></script>
 {% endblock %}

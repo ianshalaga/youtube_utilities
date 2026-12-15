@@ -28,6 +28,13 @@
                 </form>
             </section>
         {% endif %}
+        {% if job.status.value == "pending" %}
+            <section class="panel">
+                <h2 class="panel-title">Trabajo pendiente</h2>
+                <p>Continúa la ejecución desde la siguiente operación pendiente.</p>
+                <form method="post">{% csrf_token %}<input type="hidden" name="action" value="continue"><button class="btn-primary" type="submit">{% include "shared/ui_icon.html" with name="media" %} Continuar trabajo</button></form>
+            </section>
+        {% endif %}
         <section class="panel">
             <h2 class="panel-title">{% include "shared/ui_icon.html" with name="list-audio" %} Operaciones</h2>
             <ul class="track-list">
@@ -41,13 +48,7 @@
                 {% endfor %}
             </ul>
         </section>
-        {% if job.status.value == "pending" %}
-            <section class="panel">
-                <h2 class="panel-title">Trabajo pendiente</h2>
-                <p>Continúa la ejecución desde la siguiente operación pendiente.</p>
-                <form method="post">{% csrf_token %}<input type="hidden" name="action" value="continue"><button class="btn-primary" type="submit">{% include "shared/ui_icon.html" with name="media" %} Continuar trabajo</button></form>
-            </section>
-        {% elif job.status.value == "failed" %}
+        {% if job.status.value == "failed" %}
             <section class="panel">
                 <h2 class="panel-title">Acciones para el trabajo fallido</h2>
                 <div class="form-actions">
