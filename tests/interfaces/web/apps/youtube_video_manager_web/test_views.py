@@ -47,6 +47,10 @@ def test_index_lists_jobs_and_renders_create_action(monkeypatch) -> None:
 
     assert response.status_code == 200
     assert b"Crear trabajo desde el manifiesto" in response.content
+    assert b"Editar manifiesto" in response.content
+    assert b'class="btn-primary manifest-action-button"' in response.content
+    assert b'class="form-actions manifest-actions"' in response.content
+    assert b"return_to=youtube_video_manager:index" in response.content
     assert b"album.yaml" in response.content
 
 
@@ -75,6 +79,37 @@ def test_created_job_post_maps_publication_form_to_application_input(
     assert isinstance(task_input, StartCreatedJobInput)
     assert task_input.job_id == 19
     assert task_input.publication.interval_days == 3
+
+
+def test_created_job_detail_shows_publication_before_operations(monkeypatch) -> None:
+    monkeypatch.setattr(views, "_get_job", lambda job_id: _job(JobStatus.CREATED))
+
+    response = views.JobDetailView.as_view()(
+        RequestFactory().get("/youtube-video-manager/jobs/19/"),
+        job_id=19,
+    )
+
+    assert response.status_code == 200
+    content = response.content.decode()
+    assert content.index("Programación de publicación") < content.index(
+        "Operaciones"
+    )
+
+
+def test_job_context_localizes_operation_statuses() -> None:
+    job = _job(JobStatus.CREATED)
+    expected_labels = {
+        OperationStatus.PENDING: "Pendiente",
+        OperationStatus.RUNNING: "En curso",
+        OperationStatus.COMPLETED: "Completada",
+        OperationStatus.FAILED: "Fallida",
+    }
+
+    for status, label in expected_labels.items():
+        job.operations[0].status = status
+        operation = views._job_context(job)["operations"][0]
+        assert operation["status"] == status.value
+        assert operation["status_label"] == label
 
 
 def test_failed_job_post_maps_retry_to_operation_input(monkeypatch) -> None:
@@ -147,7 +182,20 @@ def test_task_status_api_returns_localized_event_projection(monkeypatch) -> None
     registry = YouTubeVideoManagerJobRegistry()
     task_id = registry.create_task("RetryFailedJobInput", job_id=19)
     registry.task_started(task_id)
-    registry.record_event(task_id, "video_started", video_id="abc", index=1)
+    registry.record_event(
+        task_id,
+        "video_started",
+        video_id="abc",
+        title="Track title",
+        index=1,
+        total=2,
+    )
+    registry.record_event(
+        task_id,
+        "operation_completed",
+        video_id="abc",
+        operation_type="set_thumbnail",
+    )
     monkeypatch.setattr(views, "job_registry", registry)
 
     response = views.TaskStatusView.as_view()(
@@ -158,9 +206,52 @@ def test_task_status_api_returns_localized_event_projection(monkeypatch) -> None
     assert response.status_code == 200
     payload = json.loads(response.content)
     event = payload["events"][0]
-    assert event["label"] == "Procesando vídeo"
-    assert event["detail_items"] == [
-        {"label": "ID de YouTube", "value": "abc"},
-        {"label": "Número", "value": "1"},
+    assert event["label"] == "Procesando vídeo 1/2"
+    assert [
+        (detail["label"], detail["value"])
+        for detail in event["detail_items"]
+    ] == [
+        ("ID de YouTube", "abc"),
     ]
+    operation = payload["events"][1]
+    assert operation["label"] == "Operación: Miniatura · Completada"
+    assert operation["detail_items"] == []
     assert payload["redirect_url"].endswith("/jobs/19/")
+
+
+def test_task_progress_groups_operation_events_under_video(monkeypatch) -> None:
+    from interfaces.web.apps.youtube_video_manager_web.progress.job_progress import (
+        YouTubeVideoManagerJobRegistry,
+    )
+
+    registry = YouTubeVideoManagerJobRegistry()
+    task_id = registry.create_task("StartCreatedJobInput", job_id=19)
+    registry.record_event(
+        task_id,
+        "video_started",
+        video_id="abc",
+        title="Track title",
+        index=1,
+        total=1,
+    )
+    registry.record_event(
+        task_id,
+        "operation_completed",
+        video_id="abc",
+        operation_type="update_metadata",
+    )
+    monkeypatch.setattr(views, "job_registry", registry)
+
+    response = views.TaskProgressView.as_view()(
+        RequestFactory().get(f"/youtube-video-manager/tasks/{task_id}/"),
+        task_id=task_id,
+    )
+
+    assert response.status_code == 200
+    content = response.content.decode()
+    assert "progress-video-card" in content
+    assert "progress-video-operation-list" in content
+    assert "Operación: Metadatos · Completada" in content
+    assert content.index("Procesando vídeo") < content.index(
+        "Operación: Metadatos · Completada"
+    )

@@ -143,3 +143,55 @@ class ManifestBuilderWebViewTests(TestCase):
         self.assertIs(manifest.made_for_kids, True)
         self.assertEqual(manifest.tags, ("protected-tag",))
         self.assertEqual(manifest.game, "protected-game")
+
+    def test_post_returns_to_youtube_video_manager_when_requested(self):
+        with (
+            patch.object(IndexView, "_manifest_path", return_value=self.manifest_path),
+            patch.object(IndexView, "_create_processor", return_value=self.processor),
+        ):
+            response = self.client.post(
+                "/manifest-builder/",
+                {
+                    "return_to": "youtube_video_manager:index",
+                    "album": "Updated Album",
+                    "name_prefix": "Updated Prefix",
+                    "videos": "01 Updated Track",
+                    "description": "Updated description",
+                    "thumbnail": "",
+                    "playlists": [],
+                    "first_publish_day": "9",
+                    "first_publish_month": "2",
+                    "first_publish_year": "2027",
+                    "first_publish_hour": "16",
+                    "timezone": "Europe/Paris",
+                    "interval_days": "2",
+                },
+            )
+
+        self.assertRedirects(response, "/youtube-video-manager/")
+
+    def test_post_rejects_unrecognized_return_destination(self):
+        with (
+            patch.object(IndexView, "_manifest_path", return_value=self.manifest_path),
+            patch.object(IndexView, "_create_processor", return_value=self.processor),
+        ):
+            response = self.client.post(
+                "/manifest-builder/",
+                {
+                    "return_to": "https://example.com/",
+                    "album": "Updated Album",
+                    "name_prefix": "Updated Prefix",
+                    "videos": "01 Updated Track",
+                    "description": "Updated description",
+                    "thumbnail": "",
+                    "playlists": [],
+                    "first_publish_day": "9",
+                    "first_publish_month": "2",
+                    "first_publish_year": "2027",
+                    "first_publish_hour": "16",
+                    "timezone": "Europe/Paris",
+                    "interval_days": "2",
+                },
+            )
+
+        self.assertRedirects(response, "/manifest-builder/")

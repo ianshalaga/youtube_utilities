@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Audio Converter | YouTube Utilities{% endblock %}
+{% block content %}
+<section class="page-container">
+    <header class="page-header">
+        <h1 class="page-title">{% include "shared/ui_icon.html" with name="audio" %} Audio Converter</h1>
+        <p class="page-description">Convierte y normaliza un archivo de audio al formato configurado.</p>
+    </header>
+    <section class="panel">
+        <h2 class="panel-title">{% include "shared/ui_icon.html" with name="settings" %} Parámetros de conversión</h2>
+        <form method="post" class="video-music-form">
+            {% csrf_token %}
+            {% if form.non_field_errors %}<div role="alert" class="alert-error">{{ form.non_field_errors }}</div>{% endif %}
+            <div class="form-group" data-file-picker-container="source_path">
+                <div class="form-label">{% include "shared/ui_icon.html" with name="audio" %} {{ form.source_path.label_tag }}</div>
+                <div id="path-preview-source_path" class="path-breadcrumb" aria-hidden="true"></div>
+                <div class="form-field-row"><div class="form-field-grow">{{ form.source_path }}</div>
+                    <button type="button" data-file-picker="source_path" class="btn-secondary">{% include "shared/ui_icon.html" with name="folder-search" %} Examinar</button></div>
+                {% for error in form.source_path.errors %}<p role="alert" class="form-error-text">{% include "shared/ui_icon.html" with name="alert" %} {{ error }}</p>{% endfor %}
+            </div>
+            <div class="form-group">
+                <div class="form-label">{% include "shared/ui_icon.html" with name="folder" %} {{ form.output_dir.label_tag }}</div>
+                <div class="form-field-row"><div class="form-field-grow">{{ form.output_dir }}</div></div>
+                {% for error in form.output_dir.errors %}<p role="alert" class="form-error-text">{% include "shared/ui_icon.html" with name="alert" %} {{ error }}</p>{% endfor %}
+            </div>
+            <p class="form-help-text">La conversión aplica normalización de sonoridad y los parámetros de códec definidos en la configuración.</p>
+            <div class="form-actions"><button type="submit" class="btn-primary">{% include "shared/ui_icon.html" with name="audio" %} Convertir audio</button></div>
+        </form>
+    </section>
+    {% if result %}<section class="panel" role="status"><h2 class="panel-title">Conversión completada</h2><p>Archivo generado: <code>{{ result.output_path }}</code></p></section>{% endif %}
+    <section id="file-browser-panel" hidden class="file-browser-panel is-hidden">
+        <header class="browser-header"><div class="browser-title-group"><h2 class="panel-title">{% include "shared/ui_icon.html" with name="folder-search" %} Navegador de archivos</h2><p id="file-browser-description" class="browser-description">Selecciona el archivo de audio.</p></div><button type="button" id="file-browser-close" class="btn-neutral">Cerrar</button></header>
+        <div class="browser-toolbar"><button type="button" id="file-browser-drives" data-tooltip="Unidades" aria-label="Unidades" class="browser-icon-button">{% include "shared/ui_icon.html" with name="drive" %}</button><button type="button" id="file-browser-refresh" disabled data-tooltip="Actualizar" aria-label="Actualizar" class="browser-icon-button">{% include "shared/ui_icon.html" with name="refresh" %}</button><button type="button" id="file-browser-confirm" disabled data-tooltip="Confirmar selección" aria-label="Confirmar selección" class="browser-icon-button browser-icon-button-confirm">{% include "shared/ui_icon.html" with name="check-circle" %}</button></div>
+        <div class="form-group"><p class="form-label">Ruta actual</p><div id="file-browser-path" class="path-breadcrumb" aria-label="Ruta actual"></div><div class="browser-current-selection"><span class="form-help-text">Selección</span><div id="file-browser-selected-path" class="path-breadcrumb" aria-label="Archivo seleccionado"></div></div></div>
+        <p id="file-browser-status" role="status" aria-live="polite" class="browser-status">Selecciona una ubicación para comenzar.</p><div class="browser-entries-container"><ul id="file-browser-entries" aria-label="Archivos y directorios" class="browser-entries-list"></ul></div>
+    </section>
+</section>
+{% endblock %}
+{% block extra_scripts %}
+{{ block.super }}
+<script src="{% static 'shared/js/path_badges.js' %}?v=2" defer></script>
+<script src="{% static 'file_browser/js/browser.js' %}?v=8" defer></script>
+<script src="{% static 'audio_converter_web/js/file_picker.js' %}?v=1" defer></script>
+{% endblock %}

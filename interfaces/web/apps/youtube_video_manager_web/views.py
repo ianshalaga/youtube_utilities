@@ -46,6 +46,12 @@ _OPERATION_LABELS = {
     OperationType.SET_THUMBNAIL: "Miniatura",
     OperationType.ADD_TO_PLAYLIST: "Añadir a playlist",
 }
+_OPERATION_STATUS_LABELS = {
+    OperationStatus.PENDING: "Pendiente",
+    OperationStatus.RUNNING: "En curso",
+    OperationStatus.COMPLETED: "Completada",
+    OperationStatus.FAILED: "Fallida",
+}
 _EVENT_LABELS = {
     "job_created": "Trabajo creado",
     "created_job_starting": "Iniciando trabajo",
@@ -60,6 +66,8 @@ _EVENT_LABELS = {
     "video_id_fallback_error": "Error al leer los IDs alternativos",
     "video_id_fallback_failed": "No se resolvieron todos los vídeos",
     "video_started": "Procesando vídeo",
+    "operation_completed": "Operación completada",
+    "operation_deferred": "Operación aplazada",
     "operation_attempt_failed": "Falló el intento de una operación",
     "job_failed_on_operation": "Trabajo fallido en una operación",
     "job_completed": "Trabajo completado",
@@ -84,7 +92,36 @@ _EVENT_DETAIL_LABELS = {
     "operation_type": "Operación",
     "attempt": "Intento",
     "error": "Error",
+    "reason": "Motivo",
     "count": "Cantidad",
+}
+_OPERATION_EVENT_LABELS = {
+    OperationType.UPDATE_METADATA.value: "Metadatos",
+    OperationType.SET_THUMBNAIL.value: "Miniatura",
+    OperationType.ADD_TO_PLAYLIST.value: "Añadir a playlist",
+}
+_EVENT_DETAIL_CLASSES = {
+    "video_id": "progress-event-value-id",
+    "title": "progress-event-value-title",
+    "index": "progress-event-value-index",
+    "total": "progress-event-value-total",
+    "operation_type": "progress-event-value-operation",
+    "attempt": "progress-event-value-attempt",
+    "error": "progress-event-value-error",
+}
+_OPERATION_EVENT_NAMES = {
+    "operation_completed",
+    "operation_deferred",
+    "operation_attempt_failed",
+    "job_failed_on_operation",
+    "thumbnail_rate_limit_deferred",
+}
+_OPERATION_EVENT_STATUS_LABELS = {
+    "operation_completed": "Completada",
+    "operation_deferred": "Pendiente",
+    "operation_attempt_failed": "Reintentando",
+    "job_failed_on_operation": "Fallida",
+    "thumbnail_rate_limit_deferred": "Pendiente",
 }
 _TASK_STATUS_LABELS = {
     "queued": "En espera",
@@ -103,27 +140,98 @@ _TASK_ACTION_LABELS = {
 }
 
 
-def _event_payload(event) -> dict:
+def _event_payload(event, *, include_video_details: bool = True) -> dict:
     details = []
     for key, value in event.details.items():
         if value is None:
             continue
+        if (
+            not include_video_details
+            and key in {"video_id", "title"}
+        ) or (
+            event.name in _OPERATION_EVENT_NAMES
+            and key in {"video_id", "title", "operation_type"}
+        ) or (
+            event.name == "video_started"
+            and key in {"title", "index", "total"}
+        ):
+            continue
         if isinstance(value, (tuple, list)):
             value = ", ".join(str(item) for item in value)
+        if key == "operation_type":
+            value = _OPERATION_EVENT_LABELS.get(str(value), str(value))
+        elif key == "reason" and value == "quota_exceeded":
+            value = "Cuota de API agotada"
         details.append(
             {
+                "key": key,
                 "label": _EVENT_DETAIL_LABELS.get(key, key.replace("_", " ")),
                 "value": str(value),
+                "value_class": _EVENT_DETAIL_CLASSES.get(
+                    key,
+                    "progress-event-value",
+                ),
             }
         )
-    return {
-        **asdict(event),
-        "label": _EVENT_LABELS.get(
+    if event.name in _OPERATION_EVENT_NAMES:
+        operation_value = event.details.get("operation_type", "")
+        operation_type = _OPERATION_EVENT_LABELS.get(
+            str(operation_value),
+            str(operation_value or "Operación"),
+        )
+        label = (
+            f"Operación: {operation_type} · "
+            f"{_OPERATION_EVENT_STATUS_LABELS[event.name]}"
+        )
+    elif event.name == "video_started":
+        label = (
+            f"Procesando vídeo {event.details.get('index', '?')}/"
+            f"{event.details.get('total', '?')}"
+        )
+    else:
+        label = _EVENT_LABELS.get(
             event.name,
             event.name.replace("_", " ").capitalize(),
-        ),
+        )
+
+    return {
+        **asdict(event),
+        "label": label,
         "detail_items": details,
+        "video_id": event.details.get("video_id"),
+        "event_class": {
+            "operation_completed": "progress-operation-card-success",
+            "operation_deferred": "progress-operation-card-warning",
+            "operation_attempt_failed": "progress-operation-card-error",
+            "job_failed_on_operation": "progress-operation-card-error",
+            "thumbnail_rate_limit_deferred": "progress-operation-card-warning",
+        }.get(event.name, ""),
     }
+
+
+def _group_task_events(events) -> list[dict]:
+    grouped = []
+    videos_by_id = {}
+    for event in events:
+        is_operation_event = (
+            event.name in _OPERATION_EVENT_NAMES
+            and event.details.get("video_id") is not None
+        )
+        if is_operation_event:
+            parent = videos_by_id.get(event.details["video_id"])
+            payload = _event_payload(event, include_video_details=False)
+            if parent is not None:
+                parent["operations"].append(payload)
+                continue
+            grouped.append(payload)
+            continue
+
+        payload = _event_payload(event)
+        if event.name == "video_started":
+            payload["operations"] = []
+            videos_by_id[event.details.get("video_id")] = payload
+        grouped.append(payload)
+    return grouped
 
 
 def _task_message(task) -> str:
@@ -165,6 +273,7 @@ def _job_context(job: Job) -> dict:
             "video_id": operation.video.video_id,
             "type_label": _OPERATION_LABELS[operation.operation_type],
             "status": operation.status.value,
+            "status_label": _OPERATION_STATUS_LABELS[operation.status],
         }
         for operation in job.operations
     ]
@@ -405,7 +514,7 @@ class TaskProgressView(View):
                     if task.job_id is not None
                     else ""
                 ),
-                "events": [_event_payload(event) for event in task.events],
+                "events": _group_task_events(task.events),
             },
         )
 

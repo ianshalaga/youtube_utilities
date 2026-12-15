@@ -9,19 +9,6 @@
         <p><a class="btn-secondary" href="{% url 'youtube_video_manager:index' %}">Volver a los trabajos</a></p>
         {% if page_error %}<div role="alert" class="alert-error">{% include "shared/ui_icon.html" with name="alert" %} {{ page_error }}</div>{% endif %}
         {% if form_error_messages %}<div role="alert" class="alert-error">{% include "shared/ui_icon.html" with name="alert" %} {% for error in form_error_messages %}<p>{{ error }}</p>{% endfor %}</div>{% endif %}
-        <section class="panel">
-            <h2 class="panel-title">{% include "shared/ui_icon.html" with name="list-audio" %} Operaciones</h2>
-            <ul class="track-list">
-                {% for operation in operations %}
-                    <li class="track-card">
-                        <div class="track-status-header {% if operation.status == 'failed' %}track-status-error{% elif operation.status == 'completed' %}track-status-exito{% elif operation.status == 'running' %}track-status-proceso{% else %}track-status-pendiente{% endif %}">
-                            <strong>{{ operation.title }}</strong> · {{ operation.type_label }} · {{ operation.status|capfirst }}
-                        </div>
-                        <p class="job-meta-item">YouTube ID: {{ operation.video_id }}</p>
-                    </li>
-                {% endfor %}
-            </ul>
-        </section>
         {% if job.status.value == "created" %}
             <section class="panel">
                 <h2 class="panel-title">{% include "shared/ui_icon.html" with name="clock" %} Programación de publicación</h2>
@@ -40,7 +27,21 @@
                     <div class="form-actions"><button class="btn-primary" type="submit">{% include "shared/ui_icon.html" with name="media" %} Guardar programación e iniciar</button></div>
                 </form>
             </section>
-        {% elif job.status.value == "pending" %}
+        {% endif %}
+        <section class="panel">
+            <h2 class="panel-title">{% include "shared/ui_icon.html" with name="list-audio" %} Operaciones</h2>
+            <ul class="track-list">
+                {% for operation in operations %}
+                    <li class="track-card">
+                        <div class="track-status-header {% if operation.status == 'failed' %}track-status-error{% elif operation.status == 'completed' %}track-status-exito{% elif operation.status == 'running' %}track-status-proceso{% else %}track-status-pendiente{% endif %}">
+                            <strong>{{ operation.title }}</strong> · {{ operation.type_label }} · {{ operation.status_label }}
+                        </div>
+                        <p class="job-meta-item">YouTube ID: <span class="youtube-id-value">{{ operation.video_id }}</span></p>
+                    </li>
+                {% endfor %}
+            </ul>
+        </section>
+        {% if job.status.value == "pending" %}
             <section class="panel">
                 <h2 class="panel-title">Trabajo pendiente</h2>
                 <p>Continúa la ejecución desde la siguiente operación pendiente.</p>

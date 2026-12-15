@@ -41,6 +41,14 @@ class YouTubeReporter(Protocol):
 
     def video_started(self, video: Video, index: int, total: int) -> None: ...
 
+    def operation_completed(self, operation: Operation) -> None: ...
+
+    def operation_deferred(
+        self,
+        operation: Operation,
+        reason: str,
+    ) -> None: ...
+
     def operation_attempt_failed(
         self,
         operation: Operation,
@@ -58,7 +66,7 @@ class YouTubeReporter(Protocol):
 
     def job_quota_exceeded(self) -> None: ...
 
-    def thumbnail_rate_limit_deferred(self, video: Video) -> None: ...
+    def thumbnail_rate_limit_deferred(self, operation: Operation) -> None: ...
 
     def job_operations_deferred(self, count: int) -> None: ...
 

@@ -17,6 +17,7 @@
             <h2 class="panel-title">{% include "shared/ui_icon.html" with name="settings" %} Datos del manifiesto</h2>
             <form id="manifest-builder-form" method="post" class="video-music-form manifest-builder-form">
                 {% csrf_token %}
+                {% if return_to %}<input type="hidden" name="return_to" value="{{ return_to }}">{% endif %}
                 {% if form.non_field_errors %}<div role="alert" class="alert-error manifest-form-error">{% include "shared/ui_icon.html" with name="alert" %} {{ form.non_field_errors }}</div>{% endif %}
                 <div class="manifest-form-grid">
                     <div class="form-group">
@@ -137,7 +138,7 @@
 {% block extra_scripts %}
     {{ block.super }}
     <script src="{% static 'shared/js/path_badges.js' %}?v=2" defer></script>
-    <script src="{% static 'file_browser/js/browser.js' %}?v=7" defer></script>
+    <script src="{% static 'file_browser/js/browser.js' %}?v=8" defer></script>
     <script src="{% static 'manifest_builder_web/js/file_picker.js' %}?v=1" defer></script>
     <script src="{% static 'manifest_builder_web/js/manifest_builder_form.js' %}?v=1" defer></script>
 {% endblock %}

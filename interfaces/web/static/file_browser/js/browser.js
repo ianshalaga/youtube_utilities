@@ -101,7 +101,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     const item = document.createElement("li");
-    item.className = "browser-entry-item";
+    item.className = "browser-entry-item browser-entry-parent-item";
     const button = document.createElement("button");
     button.type = "button";
     button.className = "browser-entry-parent-btn";
@@ -128,6 +128,8 @@ document.addEventListener("DOMContentLoaded", () => {
     for (const entry of entries) {
       const item = document.createElement("li");
       item.className = "browser-entry-item";
+      const imageEntry = activeTarget === "image" && entry.type === "file";
+      if (imageEntry) item.classList.add("browser-entry-image-item");
 
       if (entry.type === "directory" || entry.type === "drive") {
         const openButton = document.createElement("button");
@@ -143,7 +145,8 @@ document.addEventListener("DOMContentLoaded", () => {
       const selectButton = document.createElement("button");
       selectButton.type = "button";
       selectButton.className = "browser-entry-name-btn";
-      if (activeTarget === "image" && entry.type === "file") {
+      if (imageEntry) {
+        selectButton.classList.add("browser-entry-image-btn");
         const preview = document.createElement("img");
         const previewParams = new URLSearchParams({
           action: "preview",

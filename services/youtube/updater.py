@@ -130,10 +130,14 @@ class Updater:
                 self._dispatch(operation)
             except YouTubeThumbnailRateLimitExceededError:
                 operation.reset()
-                self._console.thumbnail_rate_limit_deferred(operation.video)
+                self._console.thumbnail_rate_limit_deferred(operation)
                 return _OperationExecutionResult.DEFERRED
             except YouTubeQuotaExceededError:
                 operation.reset()
+                self._console.operation_deferred(
+                    operation,
+                    reason="quota_exceeded",
+                )
                 job.reset()
                 self._job_repository.save(job)
                 self._console.job_quota_exceeded()
@@ -158,6 +162,7 @@ class Updater:
                 continue
             else:
                 operation.complete()
+                self._console.operation_completed(operation)
                 return _OperationExecutionResult.COMPLETED
 
         raise RuntimeError("Unreachable execution state.")

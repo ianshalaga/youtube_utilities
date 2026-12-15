@@ -2,7 +2,7 @@
 {% load static %}
 {% block title %}Progreso de Video Music Joiner | YouTube Utilities{% endblock %}
 {% block content %}
-<section class="page-container">
+<section class="page-container video-music-joiner-progress">
     <header class="page-header"><h1 class="page-title">{% include "shared/ui_icon.html" with name="clock" %} Progreso de Video Music Joiner</h1><p class="page-description">El trabajo se ejecuta en dos etapas consecutivas.</p></header>
     <section class="panel"><h2 class="panel-title">{% include "shared/ui_icon.html" with name="chart" %} Información del trabajo</h2>
         <p class="job-meta-item"><strong class="job-meta-label">Identificador:</strong> {{ job.job_id }}</p>
@@ -21,7 +21,7 @@
         <div class="stats-grid-progress">
             <div class="stat-card stat-card-indigo"><p class="stat-label">{% include "shared/ui_icon.html" with name="folder" %} Directorio actual</p><p class="stat-value-indigo"><span id="music-current-directory">{{ job.music.current_directory }}</span><span class="stat-separator"> / </span><span id="music-total-directories">{{ job.music.total_directories }}</span></p></div>
             <div class="stat-card stat-card-green"><p class="stat-label">{% include "shared/ui_icon.html" with name="check-circle" %} Pistas completadas</p><p class="stat-value-green"><span id="music-completed">{{ job.music.completed_tracks }}</span><span class="stat-separator"> / </span><span id="music-total">{{ job.music.total_tracks }}</span></p></div>
-            <div class="stat-card stat-card-violet"><p class="stat-label">{% include "shared/ui_icon.html" with name="audio" %} En procesamiento</p><p id="music-running" class="stat-value-violet">{{ job.music.running_tracks }}</p></div>
+            <div class="stat-card stat-card-processing"><p class="stat-label">{% include "shared/ui_icon.html" with name="audio" %} En procesamiento</p><p id="music-running" class="stat-value-processing">{{ job.music.running_tracks }}</p></div>
             <div class="stat-card stat-card-red"><p class="stat-label">{% include "shared/ui_icon.html" with name="circle-x" %} Pistas fallidas</p><p id="music-failed" class="stat-value-red">{{ job.music.failed_tracks }}</p></div>
         </div>
     </section>

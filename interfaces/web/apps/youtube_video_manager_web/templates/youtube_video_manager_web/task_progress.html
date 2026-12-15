@@ -17,7 +17,26 @@
         <section class="panel">
             <h2 class="panel-title">{% include "shared/ui_icon.html" with name="list-audio" %} Eventos</h2>
             <ol id="task-events" class="track-list" aria-live="polite">
-                {% for event in events %}<li class="track-card"><strong>{{ event.label }}</strong>{% for detail in event.detail_items %} · {{ detail.label }}: {{ detail.value }}{% endfor %}</li>{% empty %}<li id="task-events-empty" class="track-card">Esperando eventos…</li>{% endfor %}
+                {% for event in events %}
+                    <li class="track-card progress-event-card {% if event.operations != None %}progress-video-card{% endif %}" data-event-sequence="{{ event.sequence }}" data-event-name="{{ event.name }}" data-event-video-id="{{ event.video_id|default:'' }}">
+                        <strong class="progress-event-label">{{ event.label }}</strong>
+                        <div class="progress-event-details">
+                            {% for detail in event.detail_items %}<span class="progress-event-detail"><span class="progress-event-detail-label">{{ detail.label }}:</span> <span class="{{ detail.value_class }}">{{ detail.value }}</span></span>{% endfor %}
+                        </div>
+                        {% if event.name == "video_started" %}
+                            <ol class="progress-video-operation-list">
+                                {% for operation_event in event.operations %}
+                                    <li class="progress-operation-card {{ operation_event.event_class }}" data-event-sequence="{{ operation_event.sequence }}">
+                                        <strong class="progress-operation-label">{{ operation_event.label }}</strong>
+                                        <div class="progress-event-details">
+                                            {% for detail in operation_event.detail_items %}<span class="progress-event-detail"><span class="progress-event-detail-label">{{ detail.label }}:</span> <span class="{{ detail.value_class }}">{{ detail.value }}</span></span>{% endfor %}
+                                        </div>
+                                    </li>
+                                {% endfor %}
+                            </ol>
+                        {% endif %}
+                    </li>
+                {% empty %}<li id="task-events-empty" class="track-card">Esperando eventos…</li>{% endfor %}
             </ol>
         </section>
     </section>

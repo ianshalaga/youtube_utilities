@@ -162,6 +162,14 @@ class YouTubeConsole(YouTubeReporter):
         self._console.print(f"  ID: [dim]{video.video_id}[/dim]")
         self._console.print()
 
+    def operation_completed(self, operation: Operation) -> None:
+        """The API methods already print successful calls to the terminal."""
+        return None
+
+    def operation_deferred(self, operation: Operation, reason: str) -> None:
+        """The quota warning already reports the deferred operation."""
+        return None
+
     def job_completed(self) -> None:
         """Report successful Job completion."""
         self._console.print()
@@ -176,12 +184,12 @@ class YouTubeConsole(YouTubeReporter):
             "⚠ [bold yellow]YOUTUBE QUOTA EXCEEDED · JOB PAUSED[/bold yellow]"
         )
 
-    def thumbnail_rate_limit_deferred(self, video: Video) -> None:
+    def thumbnail_rate_limit_deferred(self, operation: Operation) -> None:
         self._console.print(
             "⚠ [bold yellow]THUMBNAIL RATE LIMIT · OPERATION DEFERRED[/bold yellow]"
         )
-        self._console.print(f"  [bold]{video.metadata.title}[/bold]")
-        self._console.print(f"  ID: [dim]{video.video_id}[/dim]")
+        self._console.print(f"  [bold]{operation.video.metadata.title}[/bold]")
+        self._console.print(f"  ID: [dim]{operation.video.video_id}[/dim]")
 
     def job_operations_deferred(self, count: int) -> None:
         label = "operation" if count == 1 else "operations"

@@ -559,6 +559,22 @@
            pt-5;
   }
 
+  .manifest-actions {
+    @apply grid gap-3;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  }
+
+  .manifest-action-button {
+    @apply flex
+           h-20
+           w-full
+           items-center
+           justify-center
+           gap-2
+           text-center
+           leading-tight;
+  }
+
   .form-input-readonly {
     @apply w-full
            rounded-lg
@@ -890,9 +906,8 @@
   }
 
   .browser-entries-list {
-    @apply flex
-           flex-col
-           gap-2;
+    @apply grid gap-3;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
   }
 
   .browser-entry-empty {
@@ -911,6 +926,20 @@
            p-2
            transition-colors
            hover:bg-brand-surface-raised;
+  }
+
+  .browser-entry-parent-item {
+    @apply col-span-full;
+  }
+
+  .browser-entry-image-item {
+    @apply min-w-0
+           flex-col
+           items-stretch
+           rounded-lg
+           border
+           border-brand-border
+           bg-brand-surface-raised;
   }
 
   .browser-entry-open-btn {
@@ -949,8 +978,16 @@
            focus-visible:outline-brand-text;
   }
 
+  .browser-entry-image-btn {
+    @apply flex
+           w-full
+           flex-col
+           items-start
+           gap-2;
+  }
+
   .browser-entry-thumbnail {
-    @apply h-12 w-16 shrink-0 rounded-md border border-brand-border bg-brand-charcoal object-cover;
+    @apply h-20 w-28 shrink-0 rounded-md border border-brand-border bg-brand-charcoal object-cover;
   }
 
   .browser-entry-parent-btn {
@@ -1176,6 +1213,36 @@
     @apply border-brand-lime/50;
   }
 
+  .video-music-joiner-progress .stat-card-processing {
+    @apply border-brand-ochre/60;
+  }
+
+  .video-music-joiner-progress .stat-card-processing .stat-label .ui-icon {
+    @apply text-brand-ochre;
+  }
+
+  .video-music-joiner-progress .stat-value-processing {
+    @apply mt-2
+           text-2xl
+           font-bold
+           text-brand-ochre;
+  }
+
+  .video-music-joiner-progress .status-badge-proceso {
+    @apply border-brand-ochre
+           bg-brand-ochre-deep
+           text-brand-text;
+  }
+
+  .video-music-joiner-progress .status-badge-proceso .ui-icon,
+  .video-music-joiner-progress .track-status-proceso .ui-icon {
+    @apply text-brand-ochre;
+  }
+
+  .video-music-joiner-progress .track-status-proceso {
+    @apply text-brand-text;
+  }
+
   .stat-card-red {
     @apply border-brand-coral/60;
   }
@@ -1255,6 +1322,72 @@
            border-brand-border
            bg-brand-surface
            p-4;
+  }
+
+  .progress-event-label {
+    @apply text-brand-lime;
+  }
+
+  .progress-event-details {
+    @apply mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm;
+  }
+
+  .progress-event-detail {
+    @apply inline-flex flex-wrap gap-1;
+  }
+
+  .progress-event-detail-label,
+  .progress-event-value-total,
+  .progress-event-value-attempt {
+    @apply text-brand-muted;
+  }
+
+  .progress-event-value-id,
+  .youtube-id-value {
+    @apply font-semibold text-brand-lime;
+  }
+
+  .progress-event-value-title,
+  .progress-event-value-error {
+    @apply text-brand-text;
+  }
+
+  .progress-event-value {
+    @apply text-brand-text;
+  }
+
+  .progress-event-value-index,
+  .progress-event-value-operation {
+    @apply font-semibold text-brand-lime;
+  }
+
+  .progress-video-operation-list {
+    @apply mt-4 space-y-2 border-l-2 border-brand-border pl-4;
+  }
+
+  .progress-operation-card {
+    @apply rounded-md border border-brand-border bg-brand-charcoal-deep p-3;
+  }
+
+  .progress-operation-card-success {
+    @apply border-l-4 border-l-brand-lime;
+  }
+
+  .progress-operation-card-warning {
+    @apply border-l-4 border-l-brand-ochre;
+  }
+
+  .progress-operation-card-error {
+    @apply border-l-4 border-l-brand-coral;
+  }
+
+  .progress-operation-label {
+    @apply font-semibold text-brand-lime;
+  }
+
+  .progress-operation-card-warning .progress-operation-label,
+  .progress-operation-card-error .progress-operation-label {
+    @apply text-brand-text;
   }
 
   .track-status-header {

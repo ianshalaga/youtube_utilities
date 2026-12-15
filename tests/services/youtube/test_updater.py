@@ -152,6 +152,7 @@ def test_update_executes_update_metadata_and_completes_job(
     updater: Updater,
     youtube_methods: MagicMock,
     job_repository: MagicMock,
+    console: MagicMock,
     update_metadata_operation: Operation,
 ) -> None:
     job = Job([update_metadata_operation])
@@ -160,6 +161,7 @@ def test_update_executes_update_metadata_and_completes_job(
 
     assert job.status is JobStatus.COMPLETED
     assert update_metadata_operation.status is OperationStatus.COMPLETED
+    console.operation_completed.assert_called_once_with(update_metadata_operation)
     youtube_methods.videos_update.assert_called_once()
     job_repository.save.assert_has_calls([call(job), call(job)])
 
@@ -594,6 +596,7 @@ def test_quota_exhaustion_resets_current_operation_and_job(
     updater: Updater,
     youtube_methods: MagicMock,
     job_repository: MagicMock,
+    console: MagicMock,
     update_metadata_operation: Operation,
 ) -> None:
     youtube_methods.videos_update.side_effect = YouTubeQuotaExceededError(
@@ -606,6 +609,10 @@ def test_quota_exhaustion_resets_current_operation_and_job(
     assert update_metadata_operation.status is OperationStatus.PENDING
     assert job.status is JobStatus.PENDING
     job_repository.save.assert_has_calls([call(job), call(job)])
+    console.operation_deferred.assert_called_once_with(
+        update_metadata_operation,
+        reason="quota_exceeded",
+    )
     assert youtube_methods.videos_update.call_count == 1
 
 
@@ -704,7 +711,7 @@ def test_thumbnail_rate_limit_defers_thumbnail_and_continues_other_operations(
     assert youtube_methods.playlist_items_insert.call_count == 1
     job_repository.save.assert_has_calls([call(job), call(job)])
     console.thumbnail_rate_limit_deferred.assert_called_once_with(
-        thumbnail_operation.video
+        thumbnail_operation
     )
     console.job_operations_deferred.assert_called_once_with(1)
     console.job_completed.assert_not_called()

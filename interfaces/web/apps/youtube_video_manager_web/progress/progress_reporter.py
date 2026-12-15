@@ -88,6 +88,21 @@ class WebYouTubeVideoManagerReporter(YouTubeReporter):
             total=total,
         )
 
+    def operation_completed(self, operation: Operation) -> None:
+        self._record(
+            "operation_completed",
+            video_id=operation.video.video_id,
+            operation_type=operation.operation_type.value,
+        )
+
+    def operation_deferred(self, operation: Operation, reason: str) -> None:
+        self._record(
+            "operation_deferred",
+            video_id=operation.video.video_id,
+            operation_type=operation.operation_type.value,
+            reason=reason,
+        )
+
     def operation_attempt_failed(
         self,
         operation: Operation,
@@ -120,11 +135,11 @@ class WebYouTubeVideoManagerReporter(YouTubeReporter):
     def job_quota_exceeded(self) -> None:
         self._record("job_quota_exceeded")
 
-    def thumbnail_rate_limit_deferred(self, video: Video) -> None:
+    def thumbnail_rate_limit_deferred(self, operation: Operation) -> None:
         self._record(
             "thumbnail_rate_limit_deferred",
-            video_id=video.video_id,
-            title=video.metadata.title,
+            video_id=operation.video.video_id,
+            operation_type=operation.operation_type.value,
         )
 
     def job_operations_deferred(self, count: int) -> None:

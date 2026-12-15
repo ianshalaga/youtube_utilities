@@ -19,6 +19,7 @@ from .forms import ManifestBuilderForm
 
 class IndexView(View):
     template_name = "manifest_builder_web/index.html"
+    _YOUTUBE_VIDEO_MANAGER_RETURN = "youtube_video_manager:index"
 
     @staticmethod
     def _create_processor() -> ManifestBuilderProcessor:
@@ -57,7 +58,15 @@ class IndexView(View):
             return tuple(value.strip() for value in raw_values if value.strip())
         return ()
 
-    def _render_form(self, request, form, *, playlists=(), page_error=""):
+    def _render_form(
+        self,
+        request,
+        form,
+        *,
+        playlists=(),
+        page_error="",
+        return_to="",
+    ):
         thumbnail_path = form["thumbnail"].value() if form.is_bound else ""
         return render(
             request,
@@ -67,10 +76,20 @@ class IndexView(View):
                 "playlists": playlists,
                 "thumbnail_path": thumbnail_path or "",
                 "page_error": page_error,
+                "return_to": return_to,
             },
         )
 
+    @classmethod
+    def _validated_return_to(cls, value: str) -> str:
+        if value == cls._YOUTUBE_VIDEO_MANAGER_RETURN:
+            return value
+        return ""
+
     def get(self, request, *args, **kwargs):
+        return_to = self._validated_return_to(
+            request.GET.get("return_to", "")
+        )
         try:
             processor = self._create_processor()
             result = processor.load(
@@ -82,6 +101,7 @@ class IndexView(View):
                 request,
                 ManifestBuilderForm(),
                 page_error=str(error),
+                return_to=return_to,
             )
 
         form = ManifestBuilderForm(initial=self._initial(manifest))
@@ -89,14 +109,23 @@ class IndexView(View):
             request,
             form,
             playlists=manifest.playlists,
+            return_to=return_to,
         )
 
     def post(self, request, *args, **kwargs):
+        return_to = self._validated_return_to(
+            request.POST.get("return_to", "")
+        )
         form = ManifestBuilderForm(request.POST)
         playlists = self._playlist_values(request, form)
 
         if not form.is_valid():
-            return self._render_form(request, form, playlists=playlists)
+            return self._render_form(
+                request,
+                form,
+                playlists=playlists,
+                return_to=return_to,
+            )
 
         values = form.cleaned_data
         input_data = ManifestBuilderSaveInput(
@@ -116,7 +145,14 @@ class IndexView(View):
             self._create_processor().save(input_data)
         except (ManifestError, OSError, TypeError, ValueError) as error:
             form.add_error(None, str(error))
-            return self._render_form(request, form, playlists=playlists)
+            return self._render_form(
+                request,
+                form,
+                playlists=playlists,
+                return_to=return_to,
+            )
 
         messages.success(request, "El manifiesto del álbum se guardó correctamente.")
+        if return_to:
+            return redirect("youtube_video_manager:index")
         return redirect("manifest_builder:index")

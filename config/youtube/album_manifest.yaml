@@ -1,52 +1,30 @@
-album: ZELDA Triforce Trilogy
-name_prefix: The Legend of Zelda OST
+album: SIGNALIS | Memories | Side B
+name_prefix: SIGNALIS OST
 videos:
-- 01 Title
-- 02 Overworld
-- 03 Game House
-- 04 Death Mountain
-- 05 Underground
-- 06 Crystal
-- 07 Boss
-- 08 Sanctuary
-- 09 Dark World
-- 10 Ganon Battle
-- 11 Goddess Appearance
-- 12 Ending
-- The Legend of Zelda | ZELDA Triforce Trilogy
-description: "\U0001F3AE THE LEGEND OF ZELDA | 1986\r\n\r\n\U0001F4C0 Nazo no Murasamejo\
-  \ / The Legend of Zelda: The Hyrule Fantasy OST - Orchestra Version | https://www.youtube.com/playlist?list=PL90QAKwVH1t5TmnkCitcq-q6c7N7zpzc5\r\
-  \n\U0001F4C0 The Hyrule Fantasy: The Legend of Zelda / Nazo no Murasamejo | https://www.youtube.com/playlist?list=PL90QAKwVH1t5cjyZDh-XFGi97FnyJjHPt\r\
-  \n\U0001F4C0 Gamerip Tracks | https://www.youtube.com/playlist?list=PL90QAKwVH1t7oEVacVzp0MeSEj9vSBow7\r\
-  \n\U0001F4C0 Complete OST | https://www.youtube.com/playlist?list=PL90QAKwVH1t4oohxP4-sZ6FysLvvWPOKR\r\
-  \n\r\n\U0001F3AE ZELDA II: THE ADVENTURE OF LINK | 1987\r\n\r\n\U0001F4C0 FDS |\
-  \ Gamerip Tracks | https://www.youtube.com/playlist?list=PL90QAKwVH1t5IVOLKJ6ItZORPsk1P-06A\r\
-  \n\U0001F4C0 NES | Gamerip Tracks | https://www.youtube.com/playlist?list=PL90QAKwVH1t6w7E9dGjr2GWbqj32zRn1t\r\
-  \n\U0001F4C0 Complete OST | https://www.youtube.com/playlist?list=PL90QAKwVH1t7jJSQTiNfXoBbG6hj21PIn\r\
-  \n\r\n\U0001F3AE THE LEGEND OF ZELDA: A LINK TO THE PAST | 1991\r\n\r\n\U0001F4C0\
-  \ SNES - Gamerip Tracks | https://www.youtube.com/playlist?list=PL90QAKwVH1t6XNpVAkHvQu9_flww3drYa\r\
-  \n\U0001F4C0 GBA - Gamerip Tracks | https://www.youtube.com/playlist?list=PLJhWe-nKD2Vk\r\
-  \n\U0001F4C0 OST | https://www.youtube.com/playlist?list=PLeqjBP6arISc\r\n\U0001F4C0\
-  \ SOUND & DRAMA - Disc 1 | https://www.youtube.com/playlist?list=PLBNIgAUZ_rDk\r\
-  \n\U0001F4C0 SOUND & DRAMA - Disc 2 | https://www.youtube.com/playlist?list=PLU62dbJRJKtk\r\
-  \n\U0001F4C0 SOUND & DRAMA | https://www.youtube.com/playlist?list=PLKJt4yrWp6pE\r\
-  \n\U0001F4C0 Arranged Tracks - Andrew James Thomas | https://www.youtube.com/playlist?list=PLIqHRek99GqY\r\
-  \n\U0001F4C0 Mirror Image - A Link to the Past ReMixed | https://www.youtube.com/playlist?list=PLTaTZP536Tn4\r\
-  \n\U0001F4C0 SNES - Gamerip Tracks - Hi-Fi Render | https://www.youtube.com/playlist?list=PLau3vSgJ2tYM\r\
-  \n\U0001F4C0 OST - Looped | https://www.youtube.com/playlist?list=PLSNXWqGXgDqQ\r\
-  \n\U0001F4C0 The Versions | https://www.youtube.com/playlist?list=PLLRjQpO-x8kc\r\
-  \n\U0001F4C0 Complete OST | https://www.youtube.com/playlist?list=PL90QAKwVH1t77ou014gVjbIRxt-b35jSJ\r\
-  \n\r\n\U0001F4C0 ZELDA Triforce Trilogy | https://www.youtube.com/playlist?list=PLJtwQwzA0Xp0"
-thumbnail: D:/@Seyfer/Proyectos/@YouTube/OST/02 In Progress/The Legend of Zelda/03
-  The Legend of Zelda - A Link to the Past - 1991/10 ZELDA Triforce Trilogy/images/miniatura1.png
+- 01 Ariane's Theme | Gestaltzerfall
+- 02 3000 Cycles | Key of Love
+- 03 Home | Kamilla
+- 04 Die Toteninsel | Shooting Stars
+- 05 Ritual | Vineta
+- 06 Warm Light | Graves
+- 07 The Promise | Last Goodbye
+- SIGNALIS | Memories | Side B
+description: "\U0001F3AE SIGNALIS | 2022\r\n\r\n\U0001F4C0 OST Digital | https://www.youtube.com/playlist?list=PLYOHqjifKHSo\r\
+  \n\U0001F4C0 Piano Collections | https://www.youtube.com/playlist?list=PLPNYZMiCbe-s\r\
+  \n\U0001F4C0 Memories - Side A | https://www.youtube.com/playlist?list=PLY8yvzU6pZnA\r\
+  \n\U0001F4C0 Memories - Side B | https://www.youtube.com/playlist?list=PLaJvMgobcRP4\r\
+  \n\U0001F4C0 SIGNALIS Complete OST | https://www.youtube.com/playlist?list=PLT1qp-WhO0TI"
+thumbnail: D:/@Seyfer/Proyectos/@YouTube/OST/02 In Progress/SIGNALIS/05 Memories -
+  Side B/images/miniatura1.png
 playlists:
-- PLJtwQwzA0Xp0
+- PLT1qp-WhO0TI
+- PLaJvMgobcRP4
 made_for_kids: false
 contains_synthetic_media: false
 tags:
 - tags
 game: game
 publication:
-  first_publish_at: '2027-01-08T15:00:00'
+  first_publish_at: '2027-01-09T14:00:00'
   timezone: Europe/Paris
   interval_days: 1

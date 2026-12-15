@@ -10,9 +10,10 @@
         <section class="panel">
             <h2 class="panel-title">{% include "shared/ui_icon.html" with name="library" %} Manifiesto configurado</h2>
             <p class="job-meta-item">{{ manifest_path }}</p>
-            <form method="post" class="form-actions">
+            <form method="post" class="form-actions manifest-actions">
                 {% csrf_token %}
-                <button type="submit" class="btn-primary">{% include "shared/ui_icon.html" with name="media" %} Crear trabajo desde el manifiesto</button>
+                <button type="submit" class="btn-primary manifest-action-button">{% include "shared/ui_icon.html" with name="media" %}<span>Crear trabajo desde el manifiesto</span></button>
+                <a class="btn-primary manifest-action-button" href="{% url 'manifest_builder:index' %}?return_to=youtube_video_manager:index">{% include "shared/ui_icon.html" with name="settings" %}<span>Editar manifiesto</span></a>
             </form>
         </section>
         <section class="section-group">
