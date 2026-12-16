@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% load ranking_tags %}
+{% block title %}Ranking System | YouTube Utilities{% endblock %}
+{% block content %}
+<section class="ranking-page">
+    <header class="ranking-header">
+        <p class="ranking-eyebrow">Ranking System</p>
+        <h1 class="page-title">Inspección de batallas</h1>
+        <p class="ranking-summary">{{ total }} batallas encontradas. Los filtros se cargan desde los valores guardados en la base de datos.</p>
+    </header>
+    {% if error %}<p class="ranking-error" role="alert">{{ error }}</p>{% endif %}
+    <form method="get" class="ranking-controls">
+        <fieldset class="ranking-filter-grid">
+            <legend>Filtros</legend>
+            {% for key, label in filters.items %}
+                <label class="form-group"><span>{{ label }}</span>
+                    <select name="{{ key }}"><option value="">Todos</option>
+                        {% for option in options|get_item:key %}<option value="{{ option }}" {% if filter_values|get_item:key == option %}selected{% endif %}>{{ option }}</option>{% endfor %}
+                    </select>
+                </label>
+            {% endfor %}
+        </fieldset>
+        <div class="ranking-date-range">
+            <label class="form-group"><span>Desde</span><input type="date" name="date_from" value="{{ date_from }}"></label>
+            <label class="form-group"><span>Hasta</span><input type="date" name="date_to" value="{{ date_to }}"></label>
+        </div>
+        <fieldset class="ranking-columns">
+            <legend>Columnas visibles</legend>
+            {% for key, label in columns.items %}<label><input type="checkbox" name="columns" value="{{ key }}" {% if key in selected_columns %}checked{% endif %}> {{ label }}</label>{% endfor %}
+        </fieldset>
+        <input type="hidden" name="sort" value="{{ sort }}"><input type="hidden" name="direction" value="{{ direction }}">
+        <button class="ranking-submit" type="submit">Aplicar filtros</button>
+    </form>
+    <div class="ranking-table-wrap"><table class="ranking-table"><thead><tr>
+        {% for key in selected_columns %}<th><a href="?{% for name,value in filter_values.items %}{% if value %}{{ name }}={{ value|urlencode }}&amp;{% endif %}{% endfor %}sort={{ key }}&amp;direction={% if sort == key and direction == 'asc' %}desc{% else %}asc{% endif %}{% for column in selected_columns %}&amp;columns={{ column }}{% endfor %}">{{ columns|get_item:key }}</a></th>{% endfor %}
+    </tr></thead><tbody>
+    {% for row in rows %}<tr>{% for key in selected_columns %}<td>{{ row|get_item:key }}</td>{% endfor %}</tr>
+    {% empty %}<tr><td colspan="{{ selected_columns|length }}">No hay batallas para los filtros seleccionados.</td></tr>{% endfor %}
+    </tbody></table></div>
+    <nav class="ranking-pagination" aria-label="Paginación">
+        {% if has_previous %}<a href="?page={{ page|add:'-1' }}&amp;sort={{ sort }}&amp;direction={{ direction }}{% for name,value in filter_values.items %}{% if value %}&amp;{{ name }}={{ value|urlencode }}{% endif %}{% endfor %}{% for column in selected_columns %}&amp;columns={{ column }}{% endfor %}">Anterior</a>{% endif %}
+        <span>Página {{ page }} · {{ page_size }} por página</span>
+        {% if has_next %}<a href="?page={{ page|add:'1' }}&amp;sort={{ sort }}&amp;direction={{ direction }}{% for name,value in filter_values.items %}{% if value %}&amp;{{ name }}={{ value|urlencode }}{% endif %}{% endfor %}{% for column in selected_columns %}&amp;columns={{ column }}{% endfor %}">Siguiente</a>{% endif %}
+    </nav>
+</section>
+{% endblock %}

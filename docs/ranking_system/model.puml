@@ -1,226 +1,178 @@
-@startuml Ranking System - Modelo de Datos
+@startuml RankingSystemModel
+title Jerarquía lógica del sistema de ranking
+hide circle
+skinparam linetype ortho
 
-' ======================================================
-' El modelo soporta:
-' - Rankings por jugador, equipo, personaje, país, región, plataforma
-' - Duelos 1v1, multi-player y por equipos
-' - Torneos, ligas y temporadas
-' - Cálculo incremental y reproducible del ranking
-' 
-' Una entidad debe tener code si cumple al menos una de estas condiciones:
-' - Representa un concepto del dominio (no puramente técnico)
-' - Puede ser referenciada externamente (API, URL, UI, documentación)
-' - Puede necesitar estabilidad de identidad entre cargas, temporadas o bases
-' - Puede ser rankeada, filtrada o comparada de forma independiente
-' - Puede existir fuera del contexto inmediato de otra entidad
-
-' Una entidad NO debe tener code si:
-' - Es puramente relacional
-' - Es interna, técnica o efímera
-' - No tiene significado aislado
-' - Nunca será referenciada sola
-' ======================================================
-
-' ==================================================
-' ENTIDADES BASE
-' ==================================================
-
-entity Country {
-  id
-  code
-  name
-  iso_code
-}
-
-entity Region {
-  id
-  code
-  name
-}
-
-entity Platform {
-  id
-  code
-  name
-}
-
-entity Game {
-  id
-  code
-  name
-}
-
-entity GameVersion {
-  id
-  code
-  version
-}
-
-entity CharacterIdentity {
-  id
-  code
-  name
-  franchise
-}
-
-entity GameCharacter {
-  id
-  code
-}
-
-' ==================================================
-' JUGADORES
-' ==================================================
-
-entity Player {
-  id
-  code
-  nickname
-}
-
-entity PlayerAlias {
-  id
-  alias
-}
-
-entity PlayerSocial {
-  id
-  platform
-  handle
-}
-
-' ==================================================
-' TEMPORADAS Y EVENTOS
-' ==================================================
+note top
+  Las tablas/campos de compatibilidad heredados aún presentes en ORM
+  se omiten de este diagrama lógico.
+end note
 
 entity Season {
-  id
-  code
-  name
-}
-
-entity EventType {
-  id
-  name
+  * id : int
+  --
+  name : str
+  start_date : date
+  end_date : date?
 }
 
 entity Event {
-  id
-  code
-  name
-  event_date
-  bracket_url
-  playlist_url
+  * id : int
+  --
+  season_id : FK
+  event_type_id : FK
+  region_id : FK
+  game_version_platform_id : FK
+  name : str
+  event_date : datetime
+  sequence_number : int
 }
 
-' ==================================================
-' DUELOS Y EQUIPOS
-' ==================================================
+entity TeamDuel {
+  * id : int
+  --
+  event_id : FK
+  duel_type_id : FK
+  winner_team_id : FK
+  sequence_number : int
+}
 
-entity DuelType {
-  id
-  name
+entity TeamDuelParticipant {
+  * id : int
+  --
+  team_duel_id : FK
+  team_id : FK
+  position : int
 }
 
 entity Duel {
-  id
-  code
-  order
-  video_url
+  * id : int
+  --
+  event_id : FK
+  team_duel_id : FK?
+  duel_type_id : FK
+  winner_id : FK
+  sequence_number : int
 }
 
-entity Team {
-  id
-  code
-  name
+entity DuelParticipant {
+  * id : int
+  --
+  duel_id : FK
+  player_id : FK
+  team_duel_participant_id : FK?
 }
-
-entity DuelTeam {
-  id
-}
-
-entity DuelTeamMember {
-  id
-}
-
-' ==================================================
-' BATALLAS Y ROUNDS
-' ==================================================
 
 entity Battle {
-  id
-  order
+  * id : int
+  --
+  duel_id : FK
+  stage_id : FK
+  winner_id : FK?
+  loser_id : FK?
+  is_draw : bool
+  sequence_number : int
 }
 
 entity BattleParticipant {
-  id
+  * id : int
+  --
+  battle_id : FK
+  player_id : FK
+  game_character_id : FK
+  position : int
 }
 
 entity Round {
-  id
-  order
+  * id : int
+  --
+  battle_id : FK
+  winner_id : FK?
+  loser_id : FK?
+  is_draw : bool
+  sequence_number : int
 }
 
 entity RoundResult {
-  id
-  result_code
+  * id : int
+  --
+  round_id : FK
+  player_id : FK
+  result_code : str
 }
 
-' ==================================================
-' RELACIONES Y CARDINALIDADES
-' ==================================================
+entity Player {
+  * id : int
+  --
+  country_id : FK
+  canonical_name : str
+  display_name : str
+}
 
-' ──────────────
-' JUGADORES
-' ──────────────
-Country "1" <-- "0..*" Player : un jugador representa un país
-Player "1" -- "0..*" PlayerAlias : un jugador puede tener varios alias
-Player "1" -- "0..*" PlayerSocial : un jugador puede tener múltiples redes
+entity Team {
+  * id : int
+  --
+  name : str
+}
 
-' ──────────────
-' JUEGOS
-' ──────────────
-Game "1" -- "1..*" GameVersion : un juego tiene múltiples versiones
-Platform "1" -- "1..*" GameVersion : una versión pertenece a una plataforma
-CharacterIdentity "1" -- "1..*" GameCharacter : identidad abstracta
-GameVersion "1" -- "0..*" GameCharacter : personaje específico por versión
+entity GameCharacter {
+  * id : int
+  --
+  character_identity_id : FK
+  game_version_platform_id : FK
+}
 
-' ──────────────
-' EVENTOS
-' ──────────────
-Season "1" -- "0..*" Event : una temporada contiene eventos
-Region "1" -- "0..*" Event : un evento ocurre en una región
-EventType "1" -- "0..*" Event : torneo, liga, FT, etc
-GameVersion "1" -- "0..*" Event : evento jugado en versión concreta
+entity CharacterIdentity {
+  * id : int
+  --
+  franchise_id : FK
+  name : str
+}
 
-' ──────────────
-' DUELOS
-' ──────────────
-Event "1" -- "1..*" Duel : un evento tiene uno o más duelos
-DuelType "1" -- "0..*" Duel : FT5, FT10, triple amenaza, teams
+entity Stage {
+  * id : int
+  --
+  game_version_platform_id : FK
+  name : str
+}
 
-' ──────────────
-' EQUIPOS Y PARTICIPANTES
-' ──────────────
-Duel "1" -- "1..*" DuelTeam : un duelo tiene uno o más equipos
-Team "1" -- "0..*" DuelTeam : un equipo puede participar en muchos duelos
-DuelTeam "1" -- "1..*" DuelTeamMember : un equipo de duelo tiene miembros
-Player "1" -- "0..*" DuelTeamMember : jugador participa en equipos
+entity DuelType {
+  * id : int
+  --
+  name : str
+}
 
-' ──────────────
-' BATALLAS
-' ──────────────
-Duel "1" -- "1..*" Battle : un duelo se compone de batallas
-Battle "1" -- "2" BattleParticipant : cada batalla enfrenta dos jugadores
-Player "1" -- "0..*" BattleParticipant : jugador participa en batallas
-GameCharacter "1" -- "0..*" BattleParticipant : personaje usado en batalla
-DuelTeam "0..1" -- "0..*" BattleParticipant : opcional (solo en team battles)
+Season ||--o{ Event
+Event ||--o{ Duel
+Event ||--o{ TeamDuel
+TeamDuel ||--|{ TeamDuelParticipant
+Team ||--o{ TeamDuelParticipant
+TeamDuel |o--|{ Duel : parent opcional
+Duel ||--|{ DuelParticipant
+Player ||--o{ DuelParticipant
+TeamDuelParticipant |o--o{ DuelParticipant : equipo representado
+Duel ||--|{ Battle
+Battle ||--|{ BattleParticipant
+Player ||--o{ BattleParticipant
+GameCharacter ||--o{ BattleParticipant
+Battle ||--|{ Round
+Round ||--|{ RoundResult : exactamente dos por round
+Player ||--o{ RoundResult
+CharacterIdentity ||--o{ GameCharacter
+Stage ||--o{ Battle
+DuelType ||--o{ Duel
+DuelType ||--o{ TeamDuel
 
-' ──────────────
-' ROUNDS
-' ──────────────
-Battle "1" -- "1..*" Round : una batalla tiene rounds
-Round "1" -- "2" RoundResult : cada round tiene dos resultados
-Player "1" -- "0..*" RoundResult : resultado pertenece a un jugador
+note right of TeamDuel
+  Enfrenta dos equipos.
+  El ganador es el equipo que
+  gana más duelos individuales hijos.
+end note
+
+note right of Battle
+  Puede ser empate.
+  Los empates no determinan
+  ganador de Duel ni TeamDuel.
+end note
 
 @enduml

@@ -97,7 +97,11 @@ La implementación actual se centra en planificar y ejecutar las operaciones def
 
 ### Ranking
 
-La aplicación de ranking contiene loaders, consultas, resolvers y creación de base de datos. Sus servicios de almacenamiento están en `services/ranking/`. Mantener esta persistencia separada de la base del gestor de YouTube.
+El sistema de ranking persiste sus datos mediante SQLAlchemy en `services/ranking/storage/` y dispone de cargadores legacy y v2 en `services/ranking/loaders/`. La jerarquía competitiva distingue `TeamDuel` de `Duel`: el primero agrupa duelos individuales entre players; ambos contienen resultados que llegan hasta Battle y Round. La sesión de ranking usa `sse.db`, separada de la base del gestor de YouTube.
+
+La aplicación de ranking aún no consume esa jerarquía de forma completa. La CLI actual construye e imprime una consulta, pero no presenta resultados de ranking ni un listado de batallas para auditoría.
+
+La evolución prevista es mantener la orquestación de casos de uso y consultas en `applications/ranking_system`, apoyada por repositorios/servicios de lectura en `services/ranking/`. Una futura aplicación web Django debe actuar como interfaz: solicitar datos al caso de uso y presentar filas, filtros, orden y selección de columnas. Los desplegables deben obtener sus opciones desde la base; el rango de fechas se presenta con controles de fecha. Esta interfaz web de ranking todavía no existe.
 
 ## Configuración y dependencias externas
 

@@ -66,15 +66,31 @@ class CsvLegacyLoader:
         duel_agg = LegacyDuelAggregator()
         event_agg = LegacyEventAggregator()
         season_agg = LegacySeasonAggregator()
+        seen_battles: set[tuple[str, str, int, int]] = set()
 
         # ------------------------------
         # Phase 1: Ingestion
         # ------------------------------
 
-        for row_dict in self._read_csv(file_path):
+        for row_number, row_dict in enumerate(self._read_csv(file_path), start=2):
 
             mapper = RowLegacyMapper(row_dict)
             dto = RowLegacyDTO.from_mapper(mapper)
+
+            battle_key = (
+                dto.season_name,
+                dto.event_name,
+                dto.normal_duel_order,
+                dto.combat_order,
+            )
+            if battle_key in seen_battles:
+                raise ValueError(
+                    f"CSV row {row_number}: duplicate battle key "
+                    f"{battle_key}. Each (season, event, duel, combat) "
+                    "combination must identify one battle."
+                )
+            seen_battles.add(battle_key)
+
             RowLegacyValidator.validate(dto)
             battle = RowLegacyNormalizer.normalize(dto)
 

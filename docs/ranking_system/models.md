@@ -1,120 +1,61 @@
-🔷 Núcleo Competitivo
-Season
+# Modelos del sistema de ranking
 
-Representa un período competitivo delimitado en el tiempo.
-Agrupa múltiples eventos bajo una misma etapa histórica del ranking.
+Este documento resume el modelo relacional utilizado por
+`services/ranking/storage/models/`. La jerarquía competitiva es:
 
-Event
+```text
+Season → Event → TeamDuel → Duel → Battle → Round → RoundResult
+                    Event → Duel (independiente) → Battle → Round → RoundResult
+```
 
-Representa un torneo o competencia específica dentro de una season.
-Contiene múltiples duelos y define contexto regional, tipo de evento y versión del juego.
+## Competición
 
-Duel
+- **Season** agrupa eventos en un período.
+- **Event** define fecha, tipo, región, juego, plataforma y versión.
+- **TeamDuel** representa un enfrentamiento de equipos y registra su tipo,
+  secuencia, equipos participantes y ganador.
+- **Duel** representa exclusivamente un enfrentamiento entre dos jugadores.
+  Su relación opcional con `TeamDuel` permite que sea independiente o hijo de
+  un duelo de equipos.
+- **DuelParticipant** asocia cada player al duelo individual y, cuando
+  corresponde, al lado/equipo que representa en el `TeamDuel`.
+- **TeamDuelParticipant** registra un equipo y su posición lógica en el duelo
+  de equipos. La posición no indica P1/P2 de las batallas.
+- **Battle** registra el enfrentamiento entre dos players y puede ser empate.
+- **BattleParticipant** asocia cada player y posición con su `GameCharacter`.
+- **Round** registra la resolución estructural de un round.
+- **RoundResult** guarda el código de resultado de cada player en el round.
 
-Unidad competitiva dentro de un evento.
-Puede tener dos o más participantes.
-Tiene un único ganador explícito y agrupa varias battles.
+## Dominio y contexto
 
-DuelParticipant
+`Player`, `Team`, `Country`, `Region`, `EventType`, `DuelType`, `Franchise`,
+`Game`, `Platform`, `GameVersionPlatform`, `CharacterIdentity`,
+`GameCharacter` y `Stage` aportan identidad o contexto a los registros
+competitivos. Un `PlayerCharacter` de ranking no es una tabla independiente:
+es la agrupación de un player con el personaje de juego usado en sus batallas.
 
-Asocia jugadores a un duelo.
-Define el conjunto de competidores de ese enfrentamiento.
+## Ganadores y validaciones
 
-DuelTeam
+- Una battle empatada almacena `is_draw = true` y no tiene ganador ni perdedor.
+- Un `Duel` individual y un `TeamDuel` tienen ganador único. El cargador
+  calcula el ganador antes de confirmar la transacción y rechaza empates.
+- El ganador individual se determina por la mayoría de battles ganadas; los
+  empates de battle no cuentan como victoria.
+- El ganador de equipo se determina por la mayoría de duelos individuales
+  hijos ganados.
+- Los cargadores validan que los participantes, la relación con el team padre,
+  los resultados y la secuencia sean coherentes.
 
-Representa un equipo participante dentro de un duelo por equipos.
+## Compatibilidad pendiente de retirar
 
-DuelTeamMember
+El ORM todavía registra las tablas `DuelTeam` y `DuelTeamMember`, la columna
+`BattleParticipant.duel_team_id` y campos antiguos de equipo en `Duel`. Los
+cargadores adaptados no escriben esas relaciones: usan `TeamDuel`,
+`TeamDuelParticipant` y `DuelParticipant.team_duel_participant_id`. Esos
+elementos antiguos permanecen por consumidores de ranking que aún deben
+adaptarse; no forman parte de la jerarquía lógica definida aquí.
 
-Asocia jugadores a un equipo específico dentro de un duelo.
-
-Battle
-
-Subunidad de un duelo.
-Generalmente representa un enfrentamiento directo (ej. 1v1).
-Tiene ganador/loser explícitos o puede terminar en empate.
-
-BattleParticipant
-
-Asocia jugadores (y su personaje elegido) a una battle.
-Define la composición concreta del enfrentamiento.
-
-Round
-
-Unidad mínima competitiva dentro de una battle.
-Tiene resultado estructural explícito (winner/loser/draw).
-
-RoundResult
-
-Resultado individual de un jugador en un round.
-Contiene el result_code, que describe cómo terminó el round desde su perspectiva (W, LB, LY, PW, PL, D).
-Es la base para el cálculo de puntos.
-
-🔷 Dominio del Juego
-Franchise
-
-Marca o universo al que pertenece un juego (ej. una saga).
-
-Game
-
-Juego específico dentro de una franquicia.
-
-Platform
-
-Plataforma donde se ejecuta el juego (PS, PC, etc.).
-
-GameVersionPlatform
-
-Combinación específica de juego + plataforma + versión.
-Define el entorno técnico exacto del evento.
-
-CharacterIdentity
-
-Identidad conceptual de un personaje dentro de una franquicia.
-
-GameCharacter
-
-Instancia jugable de un personaje en una versión/plataforma concreta.
-
-Stage
-
-Escenario donde se desarrolla una battle.
-Depende de la versión del juego.
-
-🔷 Participantes
-Player
-
-Competidor individual del sistema.
-
-PlayerAlias
-
-Alias alternativo usado por un jugador.
-
-PlayerSocialAccount
-
-Cuenta social asociada a un jugador en una plataforma específica.
-
-Team
-
-Entidad colectiva reutilizable en distintos duelos por equipos.
-
-Country
-
-País asociado a un jugador.
-
-Region
-
-Región competitiva donde se desarrolla un evento.
-
-🔷 Clasificación y Tipos
-EventType
-
-Clasificación del evento (ej. major, regional, online).
-
-DuelType
-
-Tipo de duelo (individual, por equipos, etc.).
-
-SocialPlatform
-
-Plataforma social (Twitter, Twitch, etc.).
+La creación de tablas con `Base.metadata.create_all()` no altera tablas de una
+base ya existente. La base local de ranking se reconstruyó para adoptar esta
+estructura y se cargó el histórico legacy; no se define una migración de los
+datos anteriores.

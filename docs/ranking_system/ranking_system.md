@@ -1,384 +1,185 @@
-# Especificación del Sistema de Ranking
+# Sistema de ranking
 
-## Proyecto: youtube_utilities
+## Alcance y estado
 
-## App: ranking_system
+Este documento define las entidades competitivas, la jerarquía de resultados,
+los modos de ranking y los filtros que debe ofrecer el sistema. Describe el
+contrato de datos acordado; no afirma que el cálculo de ranking ni la interfaz
+web estén terminados.
 
-## Versión: 1.4
+La versión actual del contrato es **1.5**. Los cargadores legacy y v2 están
+adaptados para persistir datos en la jerarquía descrita abajo; la carga del
+archivo legacy ya se completó en `sse.db`. La aplicación de ranking y sus
+consultas deben adaptarse para consumirla. La futura interfaz web de control
+debe usar casos de uso de `applications/ranking_system` y servicios de lectura,
+sin contener lógica de ranking ni SQL.
 
----
+## 1. Entidades rankeables y granularidad
 
-## 1. Objetivo
+El sistema expone cuatro entidades competitivas y tres modos de ranking:
 
-Este documento define formalmente el **contrato conceptual** del sistema de ranking utilizado para evaluar el desempeño competitivo de las entidades del proyecto **youtube_utilities**.
+| Entidad | Modo principal | Unidad contada | Modo adicional |
+|---|---|---|---|
+| Player | Duelos entre jugadores | Cada duelo individual en que participa, incluso si es hijo de un duelo de equipos | Ranking por batallas |
+| Team | Duelos de equipos | Cada duelo de equipos una sola vez | — |
+| Character | Batallas | Cada batalla en que se utiliza el personaje | — |
+| PlayerCharacter | Batallas | Cada batalla de esa combinación jugador-personaje | — |
 
-El sistema está diseñado para:
+`PlayerCharacter` es la combinación de un `Player` y un `GameCharacter` usado
+por ese jugador. `Character` se identifica por `GameCharacter`, es decir, por
+una identidad de personaje dentro de una versión/plataforma de juego.
 
-- Reflejar rendimiento competitivo real basado en resultados objetivos.
-- Ser invariante ante cambios en la escala de daño.
-- Penalizar muestras pequeñas y la inconsistencia histórica.
-- Separar explícitamente los niveles semánticos de competencia.
-- Evitar inversiones de mérito (el derrotado nunca supera al vencedor).
+El ranking principal de players es por duelos. El ranking de batallas para
+players es un modo distinto y no sustituye al modo por duelos.
 
-Este documento es **normativo**: el código debe ajustarse a lo aquí definido.
+## 2. Jerarquía competitiva
 
----
-
-## 2. Entidades competitivas
-
-### 2.1 Tipos de entidades
-
-Existen cuatro tipos de entidades:
-
-- **Players**
-- **Teams**
-- **Characters**
-- **PlayerCharacters**
-
-### 2.2 Nivel semántico de competencia
-
-Las entidades se dividen en **dos niveles competitivos** claramente diferenciados:
-
-#### Duel-level entities
-
-- Players
-- Teams
-
-#### Battle-level entities
-
-- Characters
-- PlayerCharacters
-
-Este nivel **define completamente** la semántica de las estadísticas y la granularidad de cálculo.
-
----
-
-## 3. Jerarquía competitiva
-
-### 3.1 Duel-level
-
-```
-Round → Battle → Duel → Ranking
+```text
+Season → Event → TeamDuel → Duel (entre jugadores) → Battle → Round → RoundResult
+                    └───────────────┘
+Event → Duel (entre jugadores sin equipo) → Battle → Round → RoundResult
 ```
 
-Aplica a **Players** y **Teams**.
-
-### 3.2 Battle-level
-
-```
-Round → Battle → Ranking
-```
-
-Aplica a **Characters** y **PlayerCharacters**.
-
----
-
-## 4. Definición de duelos y batallas
-
-### 4.1 Batallas (Battles)
-
-- Una batalla siempre tiene exactamente dos participantes.
-- Los participantes pueden ser Characters o PlayerCharacters.
-- En una batalla existen tres resultados posibles: win, loss o draw.
-- Las batallas están compuestas por rounds.
-
-### 4.2 Duelos (Duels)
-
-- Un duelo está compuesto por una o más batallas.
-- Los duelos solo existen para Players y Teams.
-- Un duelo siempre tiene un ganador (no existen empates de duelo).
-- En un mismo duelo:
-  - Las posiciones de los jugadores pueden variar entre batallas.
-  - Las batallas empatadas no determinan la victoria, pero sí aportan puntos.
-
----
-
-## 5. Sistema atómico de puntos (raw_points)
-
-### 5.1 Definición
-
-Los **raw_points** representan el daño real infligido durante un round.
-
-- El valor máximo por round es la vida total del rival.
-- El perdedor puede obtener puntos parciales según el daño infligido.
-
-### 5.2 Invariancia de escala
-
-El sistema es invariante ante cambios de escala de daño:
-
-- Los raw_points escalan linealmente.
-- Los factores multiplicativos son adimensionales.
-- El orden relativo del ranking no se altera.
-
----
-
-## 6. Beating Factor
-
-El **beating_factor** mide la proporción de éxito en un conjunto de eventos.
-
-```
-beating_factor = (wins + draws × draws_weight + ε) / (total + ε)
-```
-
-Parámetros:
-
-- ε = 0.5
-- draws_weight = 0.5
-
-Propiedades:
-
-- Nunca es cero.
-- Diferencia correctamente 0/x de 1/x.
-- Es válido para cualquier nivel:
-  - rounds_beating_factor (battle-level)
-  - battles_beating_factor (duel-level)
-
----
-
-## 7. Win Rate Bayesiano
-
-Para evitar sesgos por muestras pequeñas se utiliza un win rate suavizado:
-
-```
-adjusted_win_rate = (wins + draws × draw_weight + α) / (games + α + β)
-```
-
-Parámetros:
-
-- α = 1
-- β = 1
-- draw_weight = 0.5
-
-Este valor se utiliza **exclusivamente** para el cálculo del level factor.
-
----
-
-## 8. Level Factor (lvl_factor)
-
-El **lvl_factor** ajusta los puntos obtenidos según la diferencia de nivel entre competidores.
-
-```
-lvl_factor = clamp(
-    1 + k × (win_rate_opponent − win_rate_self),
-    min_factor,
-    max_factor
-)
-```
-
-### Parámetros
-
-**Battle-level**
-
-```
-k = 0.03
-min = 0.85
-max = 1.15
-```
-
-**Duel-level**
-
-```
-k = 0.02
-min = 0.90
-max = 1.10
-```
-
-### Invariante fundamental
-
-El lvl_factor **nunca** permite que el derrotado obtenga más puntos que el vencedor.
-
----
-
-## 9. Cálculo de puntos
-
-### 9.1 Battle-level (Characters, PlayerCharacters)
-
-```
-battle_points = raw_points × rounds_beating_factor × battles_lvl_factor
-battle_raw_score = Σ battle_points
-```
-
-El cálculo se realiza **battle a battle**.
-
----
-
-### 9.2 Duel-level (Players, Teams)
-
-```
-battles_points = Σ battle_points
-duel_points = battles_points × battles_beating_factor × duels_lvl_factor
-duel_raw_score = Σ duel_points
-```
-
-El cálculo se realiza **duel a duel**.
-
----
-
-## 10. Semántica de estadísticas
-
-### 10.1 Duel-level entities
-
-- events_played = duelos jugados
-- wins = duelos ganados
-- losses = duelos perdidos
-- draws = 0 (no existen empates de duelo)
-- win_rate = duel win rate
-
-### 10.2 Battle-level entities
-
-- events_played = batallas jugadas
-- wins = batallas ganadas
-- losses = batallas perdidas
-- draws = batallas empatadas
-- win_rate = battle win rate
-
----
-
-## 11. Consistency Factor
-
-```
-consistency_factor = games_played / (games_played + C)
-```
-
-Parámetro:
-
-- C = 10
-
-Penaliza muestras pequeñas e inconsistencia histórica.
-
----
-
-## 12. Score
-
-### Duel-level
-
-```
-score = duel_raw_score × consistency_factor
-```
-
-Se actualiza duelo a duelo.
-
-### Battle-level
-
-```
-score = battle_raw_score × consistency_factor
-```
-
-Se actualiza batalla a batalla.
-
----
-
-## 13. Rating
-
-### Valor inicial
-
-```
-rating_initial = 1500
-```
-
-### Actualización
-
-**Duel-level**
-
-`rating_new = rating_old + duel_points × k_rating`
-
-**Battle-level**
-
-`rating_new = rating_old + battle_points × k_rating`
-
-Parámetro:
-
-- k_rating = 0.02
-
----
-
-## 14. Invariantes globales
-
-1. El vencedor nunca obtiene menos puntos que el derrotado.
-2. Ningún factor invierte resultados competitivos.
-3. El sistema es invariante a la escala de daño.
-4. Las muestras pequeñas están penalizadas.
-5. FT variables no rompen el modelo.
-6. El nivel semántico de la entidad define el cálculo.
-
----
-
-## 15. Estado del documento
-
-Este documento define la **base contractual** del sistema de ranking.  
-Cualquier cambio requiere una nueva versión.
-
-NEW RATING SYSTEM
-
-7️⃣ Cómo hacer que rating suba o baje correctamente
-
-La forma correcta es introducir expectativa.
-
-Es decir:
-
-expected_performance
-
-Similar a ELO pero usando tu sistema.
-
-Ejemplo conceptual:
-
-expected_factor = f(rating_self, rating_opponent)
-
-Entonces:
-
-rating_delta = k_rating × (actual_performance - expected_performance)
-
-Donde:
-
-actual_performance ∈ [0,1]
-
-expected_performance ∈ [0,1]
-
-Si:
-
-Ganas contra más débil → pequeño incremento.
-
-Pierdes contra más débil → decremento fuerte.
-
-Ganas contra más fuerte → gran incremento.
-
-Pierdes contra más fuerte → pequeño decremento.
-
-Esto mantiene:
-
-Score acumulativo.
-
-Rating dinámico.
-
-Sistema no conservativo.
-
-No necesitas raw_points negativos.
-
-🧮 8️⃣ Aplicado a tu modelo
-
-Podrías definir:
-
-actual_performance = battles_beating_factor
-
-Y:
-
-expected_performance =
-rating_self / (rating_self + rating_opponent)
-
-O versión logística:
-
-expected = 1 / (1 + 10^((R_op - R_self)/400))
-
-Entonces:
-
-rating_delta = k_rating × duel_points × (actual - expected)
-
-Ahora:
-
-Duel_points sigue siendo positivo.
-
-Pero (actual - expected) puede ser negativo.
-
-Rating puede bajar.
-
-Score sigue creciendo.
+- Un `Event` puede contener duelos individuales independientes y duelos de
+  equipos.
+- Un `TeamDuel` enfrenta exactamente a dos equipos y contiene uno o más
+  `Duel` individuales.
+- Cada `Duel` representa un enfrentamiento entre exactamente dos players. Su
+  relación con `TeamDuel` es opcional: si no tiene padre, es un duelo
+  individual independiente.
+- Cada `Duel` contiene una o más batallas.
+- Cada `Battle` enfrenta exactamente a dos players y contiene uno o más rounds.
+- Cada `Round` tiene dos resultados, uno por player.
+
+## 3. Resultados y ganadores
+
+### Round y batalla
+
+Un round puede terminar en victoria, derrota o empate. Sus códigos (`W`, `PW`,
+`LB`, `LY`, `PL`, `D`) conservan el resultado desde la perspectiva de cada
+player. El cargador valida la pareja de resultados y conserva ambos valores.
+
+Una batalla puede terminar en victoria, derrota o empate. El ganador de la
+batalla se determina por la cantidad de rounds ganados; si ambos players ganan
+la misma cantidad de rounds, la batalla es un empate. Los empates de batalla
+son válidos y no deciden el ganador del duelo individual ni del duelo de
+equipos.
+
+### Duelo individual entre players
+
+Todo duelo individual tiene exactamente dos players y un ganador único. Se
+determina por la cantidad de batallas ganadas; las batallas empatadas no suman
+victorias para ninguno. No existen empates de duelo individual. Si una carga
+produce un empate o no permite determinar un ganador, debe rechazarse y
+revertirse.
+
+### Duelo de equipos
+
+Todo duelo de equipos tiene exactamente dos equipos y uno o más duelos
+individuales hijos. Gana el equipo cuyos integrantes ganan más duelos
+individuales hijos. No existen empates de duelos de equipos. Si una carga
+produce un empate o no permite determinar un ganador, debe rechazarse y
+revertirse.
+
+Los players pueden cambiar de posición entre batallas. Su equipo se obtiene de
+la participación del player en el duelo de equipos, no de la posición P1/P2 de
+una batalla.
+
+## 4. Filtros competitivos
+
+Los filtros definen el conjunto de datos antes de agregar resultados. Las
+opciones discretas deben obtenerse de la base de datos; la interfaz no debe
+pedir al usuario que escriba nombres o tipos conocidos. El filtro por fecha se
+presenta como intervalo de fechas, porque un desplegable de cada fecha no es
+práctico.
+
+| Filtro | Dato de origen | Alcance |
+|---|---|---|
+| Season | `Season.name` | Todos los modos |
+| Event | `Event.name` | Todos los modos |
+| Fecha del event | `Event.event_date` | Todos los modos; intervalo desde/hasta |
+| Tipo de event | `EventType.name` | Todos los modos |
+| Región | `Region.name` | Todos los modos |
+| Juego | `Game.name` | Todos los modos |
+| Franquicia | `Franchise.name` | Todos los modos |
+| Plataforma | `Platform.name` | Todos los modos |
+| Versión | `GameVersionPlatform.version` | Todos los modos |
+| Tipo de duelo individual | `DuelType` relacionado con `Duel` | Duelos, batallas y sus rankings descendientes |
+| Tipo de duelo de equipos | `DuelType` relacionado con `TeamDuel` | Duelos de equipos y sus duelos/batallas hijos |
+| Player | Participantes de `Duel`, `Battle` o `RoundResult` | Todos los modos |
+| Team | Participantes de `TeamDuel` y asociación del player | Todos los modos que incluyan contexto de equipo |
+| Character | `CharacterIdentity` / `GameCharacter` en `BattleParticipant` | Batallas y sus rankings |
+| Stage | `Stage` de `Battle` | Batallas y sus rankings |
+| País del player | `Player.country` | Filtra por los players participantes |
+| Resultado de battle | Ganador, perdedor o empate | Batallas y sus rankings |
+| Resultado de round | `RoundResult.result_code` | Batallas y sus rankings |
+
+Un team no tiene un país propio en el modelo. El filtro de país se refiere al
+país de los players participantes; no debe interpretarse como nacionalidad del
+team. En un ranking de teams, se incluye un team cuando uno de sus players
+participantes en el duelo de equipos coincide con el país seleccionado; no se
+filtra por el país de los jugadores rivales.
+
+Los filtros de tipo de duelo individual y de equipo son distintos aunque ambos
+utilicen el catálogo `DuelType`. `TeamDuel` determina el tipo de enfrentamiento
+de equipos; `Duel` determina el formato del enfrentamiento individual, por
+ejemplo FT2 o FT3.
+
+## 5. Presentación del control de datos
+
+La futura aplicación web de ranking debe permitir:
+
+- Listar las batallas persistidas y mostrar sus rounds, participantes,
+  personajes, escenario y contexto de evento/duelo.
+- Filtrar con desplegables alimentados por valores existentes en la base de
+  datos; permitir selección múltiple cuando sea útil.
+- Filtrar la fecha del evento mediante un rango de fechas.
+- Ordenar por las columnas mostradas.
+- Seleccionar qué columnas mostrar.
+
+Los nombres, tipos, entidades participantes, resultados y contexto son buenos
+filtros categóricos. Los números de secuencia, posiciones, URLs, UUID y valores
+de orden son campos de presentación/ordenación y no necesitan desplegables de
+filtro. La selección de columnas debe variar según el modo de ranking o el
+listado de batallas.
+
+El caso de uso y la consulta residirán en `applications/ranking_system` y sus
+servicios. La aplicación web será un adaptador de presentación que invoque esas
+funcionalidades. Esta interfaz aún no está implementada.
+
+## 6. Formatos de entrada
+
+### Legacy
+
+- Una fila representa una batalla.
+- Las columnas `r1_p1` … `r5_p2` describen sus rounds; `0` representa una
+  posición sin round jugado.
+- `duel` identifica el duelo individual dentro del evento.
+- `team_duel` identifica el duelo de equipos padre y agrupa varios valores de
+  `duel`.
+- `p1_team` y `p2_team` asignan a los jugadores a equipos; `t_duel_type` es el
+  formato del duelo de equipos.
+- El cargador infiere resultados de battle, duelo individual y duelo de
+  equipos siguiendo las reglas de la sección 3.
+
+### V2
+
+- Una fila representa un round.
+- Cada fila repite el contexto necesario para identificar season, event,
+  duelo individual, battle, jugadores, personajes y round.
+- Los campos opcionales `team_duel_order`, `team_duel_type`, `p1_team` y
+  `p2_team` expresan que el duelo individual pertenece a un duelo de equipos.
+- El cargador agrupa las filas y resuelve los ganadores desde los resultados
+  de rounds. El ganador final de cada duelo de equipos se obtiene por mayoría
+  de duelos individuales hijos.
+
+Ambos cargadores escriben los mismos modelos relacionales. La diferencia de
+formato no cambia la jerarquía de destino.
+
+## 7. Estado de cálculo
+
+Los modos de ranking y sus unidades están definidos en este documento. La
+implementación actual del cálculo no está conectada de extremo a extremo con
+estos modelos y necesita una etapa posterior. Las fórmulas históricas de
+score/rating no se consideran aquí un contrato ejecutable hasta que se
+reconcilien con el motor y se validen con datos.

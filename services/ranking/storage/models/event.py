@@ -67,3 +67,10 @@ class Event(Base, WithCode):
         cascade="all, delete-orphan",
         passive_deletes=True
     )
+
+    team_duels = relationship(
+        "TeamDuel",
+        back_populates="event",
+        cascade="all, delete-orphan",
+        passive_deletes=True
+    )

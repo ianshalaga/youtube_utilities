@@ -1,97 +1,71 @@
-# Ranking System
+# Relaciones del modelo de ranking
 
-## Modelo de Datos
+## Season, event y contexto
 
-### Entidades de jugadores y contexto
+- Una `Season` contiene cero o muchos `Event`; cada `Event` pertenece a una
+  `Season`.
+- Cada `Event` tiene fecha, `EventType`, `Region` y una combinación
+  `GameVersionPlatform`.
+- `GameVersionPlatform` relaciona un `Game`, una `Platform` y una versión.
+- Un `Game` pertenece a una `Franchise`.
+- `Event` contiene duelos individuales y duelos de equipos.
 
-- Un Player pertenece a un único Country.
-- Un Country puede tener cero o muchos Players.
-- Un Player puede tener cero o muchos PlayerAlias.
-- Un PlayerAlias pertenece a un único Player.
-- Un Player puede tener cero o muchas PlayerSocial.
-- Cada PlayerSocial pertenece a un único Player.
+## Duelos individuales y de equipos
 
-### Plataforma, región y juego
+- Un `Event` contiene cero o muchos `TeamDuel`; cada `TeamDuel` pertenece a un
+  único `Event`.
+- Un `TeamDuel` tiene un tipo (`DuelType`), dos
+  `TeamDuelParticipant` y un ganador (`Team`).
+- Cada `TeamDuelParticipant` asocia exactamente un `Team` al `TeamDuel` y
+  tiene una posición lógica única dentro de ese duelo.
+- Un `TeamDuel` contiene uno o más `Duel` individuales.
+- Un `Duel` individual pertenece a un `Event` y puede pertenecer a cero o un
+  `TeamDuel`.
+- Cada `Duel` tiene un tipo (`DuelType`), exactamente dos
+  `DuelParticipant` y un ganador (`Player`).
+- Un `DuelParticipant` enlaza un `Player` con su `Duel`. Si el duelo tiene
+  padre `TeamDuel`, enlaza también con el `TeamDuelParticipant` que representa.
+- Los dos participantes del duelo individual deben representar equipos
+  distintos cuando el duelo pertenece a un `TeamDuel`.
 
-- Un Event se juega en una única Platform.
-- Una Platform puede tener cero o muchos Events.
-- Un Event se juega en una única GameVersion.
-- Una GameVersion puede tener cero o muchos Events.
-- Un Game tiene una o más GameVersions.
-- Una GameVersion pertenece a un único Game.
-- Un Event puede estar asociado a una única Region.
-- Una Region puede tener cero o muchos Events.
+## Batallas y rounds
 
-### Personajes
+- Un `Duel` contiene una o más `Battle`; cada `Battle` pertenece a un único
+  `Duel`.
+- Cada `Battle` tiene exactamente dos `BattleParticipant` en posiciones 1 y 2.
+- Cada `BattleParticipant` relaciona un `Player` con un `GameCharacter`.
+- Una `Battle` contiene uno o más `Round`; cada `Round` pertenece a una
+  `Battle`.
+- Cada `Round` tiene exactamente dos `RoundResult`, uno por player.
+- Un `RoundResult` almacena el código de resultado original de ese player.
 
-- Una CharacterIdentity representa una identidad conceptual de personaje.
-- Una CharacterIdentity puede existir en múltiples juegos y versiones.
-- Un GameCharacter refiere a una única CharacterIdentity.
-- Un GameCharacter pertenece a una única GameVersion.
-- Una GameVersion puede tener cero o muchos GameCharacters.
-- Un GameCharacter puede ser utilizado en muchas Battles.
+## Catálogos e identidad
 
-### Temporadas y eventos
+- Un `Player` pertenece a un `Country` y puede tener aliases y cuentas
+  sociales.
+- Un `CharacterIdentity` pertenece a una `Franchise` y puede tener varias
+  instancias `GameCharacter`.
+- Cada `GameCharacter` pertenece a una `GameVersionPlatform` y se utiliza en
+  `BattleParticipant`.
+- Cada `Stage` pertenece a una `GameVersionPlatform` y puede utilizarse en
+  muchas battles.
 
-- Una Season puede contener cero o muchos Events.
-- Un Event puede pertenecer opcionalmente a una Season.
-- Un Event tiene una única EventType.
-- Un EventType puede estar asociado a cero o muchos Events.
-- Un Event puede tener enlaces externos (bracket, playlist), ambos opcionales.
-- Un Event puede tener una fecha (event_date).
+## Invariantes de resultado
 
-### Duelos
+- Una `Battle` puede ganar, perder o empatar.
+- Un `Duel` individual siempre tiene un ganador único.
+- Un `TeamDuel` siempre tiene un ganador único.
+- El ganador de `Duel` se infiere de las battles ganadas; los empates no suman
+  victorias.
+- El ganador de `TeamDuel` se infiere de los `Duel` hijos ganados.
+- Los empates en `Duel` o `TeamDuel` hacen fallar la carga; no se persisten
+  como resultado competitivo válido.
 
-- Un Event contiene uno o más Duels.
-- Un Duel pertenece a un único Event.
-- Un Duel tiene un único DuelType.
-- Un DuelType puede estar asociado a cero o muchos Duels.
-- Un Duel puede tener un enlace a video (video_url), opcional.
-- Un Duel tiene un orden secuencial dentro de su Event.
+## Filtros derivados de relaciones
 
-### Participantes y equipos en duelos
-
-- Un Duel tiene dos o más DuelParticipants.
-- Un DuelParticipant pertenece a un único Duel.
-- Un DuelParticipant representa a un único Player.
-- Un Player puede participar en muchos Duels.
-- Un Duel puede tener cero o muchos DuelTeams.
-- Un DuelTeam pertenece a un único Duel.
-- Un DuelTeam representa un equipo dentro de un duelo.
-- Un DuelTeam puede tener uno o más DuelTeamMembers.
-- Un DuelTeamMember pertenece a un único DuelTeam.
-- Un DuelTeamMember representa a un único Player.
-- Un Team representa una entidad competitiva persistente.
-- Un Team puede tener uno o más Players.
-- Un Player puede pertenecer a cero o muchos Teams.
-- Un DuelTeam puede referenciar opcionalmente a un Team persistente.
-
-### Batallas
-
-- Un Duel se compone de una o más Battles.
-- Una Battle pertenece a un único Duel.
-- Una Battle tiene un orden secuencial dentro de su Duel.
-- Una Battle enfrenta exactamente a dos BattleParticipants.
-- Un BattleParticipant pertenece a una única Battle.
-- Un BattleParticipant representa a un único Player.
-- Un Player puede participar en muchas Battles.
-- Un BattleParticipant utiliza un único GameCharacter.
-
-### Rounds
-
-- Una Battle se compone de uno o más Rounds.
-- Un Round pertenece a una única Battle.
-- Un Round tiene un orden secuencial dentro de la Battle.
-- Un Round produce exactamente dos RoundResults.
-- Cada RoundResult pertenece a un único Round.
-- Un RoundResult corresponde a un único Player.
-- Un Player puede tener muchos RoundResults.
-- Un RoundResult contiene un result_code que representa el resultado crudo del round.
-
-### Carácterísticas
-
-- Preservación completa de la secuencialidad temporal (eventos, duelos, batallas, rounds).
-- Soporte para duelos multi-jugador, duelos por equipos y formatos especiales.
-- Capacidad de rankear múltiples entidades (players, teams, characters) según su semántica.
-- Flexibilidad total para queries históricas, regionales, por temporada, por plataforma o por formato.
-- Separación estricta entre datos crudos y datos calculados, permitiendo recalcular rankings bajo nuevas reglas sin migraciones.
+Season, event, fecha, tipo de evento, región, juego, franquicia, plataforma y
+versión se resuelven desde `Event`. Los tipos de duelo individual y de equipo
+se filtran en sus respectivas tablas. Players, teams, personajes, escenarios,
+resultados de rounds y batallas se filtran desde las tablas participantes y
+resultados asociadas. El país corresponde al atributo de los players; el modelo
+no asigna país propio a un team.

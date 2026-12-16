@@ -19,7 +19,8 @@ Es una capa de infraestructura.
 """
 
 from typing import Tuple, Any
-from collections import defaultdict
+from collections import Counter, defaultdict
+from datetime import datetime
 
 from sqlalchemy.orm import Session
 from sqlalchemy.exc import IntegrityError
@@ -38,7 +39,7 @@ from services.ranking.storage.models import (
     Game, GameVersionPlatform, DuelType,
     Country, Player, Team, Stage, RoundResult,
     CharacterIdentity, GameCharacter, PlayerAlias,
-    DuelParticipant, DuelTeam, DuelTeamMember,
+    DuelParticipant, TeamDuel, TeamDuelParticipant,
     BattleParticipant
 )
 
@@ -103,15 +104,22 @@ class LegacyAggregatePersistence:
                     event_type_model=event_type_model,
                     game_version_platform_model=game_version_platform_model
                 )
-                # @@@@
-                # DUEL → BATTLE
+                team_duels = self._persist_team_duels(
+                    event.duels,
+                    event_model,
+                )
+
+                # TEAM DUEL → PLAYER DUEL → BATTLE
                 for duel in event.duels:
                     duel_type_model = self._persist_duel_type(duel)
 
-                    team_duel_type_model = None
+                    team_duel_context = None
+                    team_participant_by_name = {}
                     if duel.duel.is_team_duel:
-                        team_duel_type_model = self._persist_team_duel_type(
-                            duel)
+                        team_duel_context = team_duels[
+                            duel.duel.team_duel_sequence_number
+                        ]
+                        team_participant_by_name = team_duel_context[1]
 
                     players: set[Player] = set()
                     teams: set[Team] = set()
@@ -155,45 +163,33 @@ class LegacyAggregatePersistence:
                         raise ValueError(
                             f"Winner player not found: {duel.winner_player_name}")
 
-                    winner_team_model = None
-                    if duel.duel.is_team_duel:
-                        for team in teams:
-                            if team.name == duel.winner_team_name:
-                                winner_team_model = team
-                                break
-
-                    if duel.duel.is_team_duel and winner_team_model is None:
-                        raise ValueError("Winner team not found")
-
                     duel_model = self._persist_duel(
                         duel,
                         event_model,
                         duel_type_model,
-                        team_duel_type_model,
                         winner_player_model,
-                        winner_team_model
+                        team_duel_context[0] if team_duel_context else None,
                     )
 
                     for player in players:
-                        # @@@@ TODO: Revisar si se necesita la asignación
-                        duel_participant_model = self._persist_duel_participant(
-                            duel_model,
-                            player_model
-                        )
-
-                    if duel.duel.is_team_duel and len(teams) > 0:
-                        for team in teams:
-                            duel_team_model = self._persist_duel_team(
-                                duel_model,
-                                team
+                        team_participant = None
+                        if team_duel_context:
+                            team = next(
+                                (t for t in teams if player in players_by_team[t]),
+                                None,
                             )
-
-                            for player in players_by_team[team]:
-                                # @@@@ TODO: Revisar si se necesita la asignación
-                                duel_team_member_model = self._persist_duel_team_member(
-                                    duel_team_model,
-                                    player_model
+                            if team is None:
+                                raise ValueError(
+                                    f"No team found for player {player.display_name} "
+                                    f"in team duel {duel.duel.team_duel_sequence_number}"
                                 )
+                            team_participant = team_participant_by_name[team.name]
+
+                        self._persist_duel_participant(
+                            duel_model,
+                            player,
+                            team_participant,
+                        )
 
                     # BATTLE → ROUND
                     for battle in duel.battles:
@@ -256,27 +252,12 @@ class LegacyAggregatePersistence:
                             loser_model
                         )
 
-                        duel_team_1_model = None
-                        duel_team_2_model = None
-                        if duel.duel.is_team_duel:
-                            team_1_model = self._persist_team(participant_1)
-                            team_2_model = self._persist_team(participant_2)
-                            duel_team_1_model = self._persist_duel_team(
-                                duel_model,
-                                team_1_model
-                            )
-                            duel_team_2_model = self._persist_duel_team(
-                                duel_model,
-                                team_2_model
-                            )
-
                         # @@@@ TODO: Revisar si se necesita la asignación
                         battle_participant_1_model = self._persist_battle_participant(
                             position=1,
                             battle_model=battle_model,
                             player_model=player_1_model,
                             game_character_model=game_character_1_model,
-                            duel_team_model=duel_team_1_model
                         )
 
                         # @@@@ TODO: Revisar si se necesita la asignación
@@ -285,7 +266,6 @@ class LegacyAggregatePersistence:
                             battle_model=battle_model,
                             player_model=player_2_model,
                             game_character_model=game_character_2_model,
-                            duel_team_model=duel_team_2_model
                         )
 
                         # ROUND
@@ -476,7 +456,10 @@ class LegacyAggregatePersistence:
             sequence_number=event.event_sequence_number,
             defaults={
                 "name": event.event.event_name,
-                "event_date": event.event.event_date,
+                "event_date": datetime.combine(
+                    event.event.event_date,
+                    datetime.min.time(),
+                ),
                 "region_id": region_model.id,
                 "event_type_id": event_type_model.id,
                 "game_version_platform_id": game_version_platform_model.id,
@@ -492,11 +475,138 @@ class LegacyAggregatePersistence:
             name=duel.duel.normal_duel_type_name
         )
 
-    def _persist_team_duel_type(self, duel: NormalizedDuelAggregate):
-        return self._get_or_create(
-            DuelType,
-            name=duel.duel.team_duel_type_name
+    def _persist_team_duels(
+        self,
+        duels: tuple[NormalizedDuelAggregate, ...],
+        event_model: Event,
+    ) -> dict[int, tuple[TeamDuel, dict[str, TeamDuelParticipant]]]:
+        duels_by_team_sequence: defaultdict[
+            int, list[NormalizedDuelAggregate]
+        ] = defaultdict(list)
+
+        for duel in duels:
+            if duel.duel.is_team_duel:
+                sequence = duel.duel.team_duel_sequence_number
+                if sequence is None:
+                    raise ValueError(
+                        f"Team duel sequence missing for duel "
+                        f"{duel.duel.normal_duel_sequence_number}"
+                    )
+                duels_by_team_sequence[sequence].append(duel)
+
+        persisted: dict[
+            int, tuple[TeamDuel, dict[str, TeamDuelParticipant]]
+        ] = {}
+
+        for sequence, child_duels in duels_by_team_sequence.items():
+            team_names = {
+                participant.team_name
+                for duel in child_duels
+                for battle in duel.battles
+                for participant in battle.participants
+                if participant.team_name
+            }
+            if len(team_names) != 2:
+                raise ValueError(
+                    f"Team duel {sequence} must contain exactly two teams; "
+                    f"found {sorted(team_names)}"
+                )
+
+            team_types = {
+                duel.duel.team_duel_type_name for duel in child_duels
+            }
+            if len(team_types) != 1 or None in team_types:
+                raise ValueError(
+                    f"Team duel {sequence} has inconsistent team duel types"
+                )
+
+            wins_by_team = Counter({name: 0 for name in team_names})
+            for child_duel in child_duels:
+                if child_duel.winner_team_name not in team_names:
+                    raise ValueError(
+                        f"Team duel {sequence} has a child duel without a "
+                        "valid team winner"
+                    )
+                wins_by_team[child_duel.winner_team_name] += 1
+
+            max_wins = max(wins_by_team.values())
+            winners = [
+                name for name, wins in wins_by_team.items()
+                if wins == max_wins
+            ]
+            if len(winners) != 1:
+                raise ValueError(
+                    f"Team duel {sequence} has tied child duel wins: "
+                    f"{dict(wins_by_team)}"
+                )
+
+            teams_by_name = {
+                name: self._get_or_create(Team, name=name)
+                for name in team_names
+            }
+            team_type = self._get_or_create(
+                DuelType,
+                name=next(iter(team_types)),
+            )
+            team_duel = self._persist_team_duel(
+                event_model=event_model,
+                sequence=sequence,
+                duel_type=team_type,
+                winner_team=teams_by_name[winners[0]],
+            )
+
+            participants_by_name = {}
+            ordered_teams = sorted(
+                teams_by_name.items(),
+                key=lambda item: item[1].id,
+            )
+            for position, (name, team) in enumerate(ordered_teams, start=1):
+                participants_by_name[name] = self._persist_team_duel_participant(
+                    team_duel=team_duel,
+                    team=team,
+                    position=position,
+                )
+
+            persisted[sequence] = (team_duel, participants_by_name)
+
+        return persisted
+
+    def _persist_team_duel(
+        self,
+        *,
+        event_model: Event,
+        sequence: int,
+        duel_type: DuelType,
+        winner_team: Team,
+    ) -> TeamDuel:
+        team_duel = self._get_or_create(
+            TeamDuel,
+            event_id=event_model.id,
+            sequence_number=sequence,
+            defaults={
+                "duel_type_id": duel_type.id,
+                "winner_team_id": winner_team.id,
+            },
         )
+        team_duel.duel_type_id = duel_type.id
+        team_duel.winner_team_id = winner_team.id
+        return team_duel
+
+    def _persist_team_duel_participant(
+        self,
+        *,
+        team_duel: TeamDuel,
+        team: Team,
+        position: int,
+    ) -> TeamDuelParticipant:
+        participant = self._get_or_create(
+            TeamDuelParticipant,
+            team_duel_id=team_duel.id,
+            team_id=team.id,
+            defaults={"position": position},
+        )
+        participant.position = position
+        return participant
 
     def _persist_country(self, participant: NormalizedParticipant):
         iso_code = _COUNTRY_NAME_ISO_CODE_3166_ALPHA_2_MAP.get(
@@ -577,66 +687,48 @@ class LegacyAggregatePersistence:
         duel: NormalizedDuelAggregate,
         event_model: Event,
         duel_type_model: DuelType,
-        team_duel_type_model: DuelType,
         winner_player_model: Player,
-        winner_team_model: Team
+        team_duel_model: TeamDuel | None,
     ):
-        if duel.duel.is_team_duel:
-            winner_id = None
-            winner_team_id = winner_team_model.id
-            team_duel_type_id = team_duel_type_model.id
-        else:
-            winner_id = winner_player_model.id
-            winner_team_id = None
-            team_duel_type_id = None
-
-        return self._get_or_create(
+        duel_model = self._get_or_create(
             Duel,
             event_id=event_model.id,
             sequence_number=duel.duel.normal_duel_sequence_number,
             defaults={
                 "duel_type_id": duel_type_model.id,
-                "team_duel_type_id": team_duel_type_id,
-                "is_team_duel": duel.duel.is_team_duel,
-                "team_duel_sequence_number": duel.duel.team_duel_sequence_number,
+                "team_duel_type_id": None,
+                "is_team_duel": False,
+                "team_duel_sequence_number": None,
                 "video_url": duel.duel.duel_video_url,
-                "winner_id": winner_id,
-                "winner_team_id": winner_team_id,
-            }
+                "winner_id": winner_player_model.id,
+                "winner_team_id": None,
+                "team_duel_id": team_duel_model.id if team_duel_model else None,
+            },
         )
+        duel_model.team_duel_id = team_duel_model.id if team_duel_model else None
+        duel_model.winner_id = winner_player_model.id
+        return duel_model
 
     def _persist_duel_participant(
         self,
         duel_model: Duel,
-        player_model: Player
+        player_model: Player,
+        team_duel_participant: TeamDuelParticipant | None = None,
     ):
-        return self._get_or_create(
+        participant = self._get_or_create(
             DuelParticipant,
             duel_id=duel_model.id,
-            player_id=player_model.id
+            player_id=player_model.id,
+            defaults={
+                "team_duel_participant_id": (
+                    team_duel_participant.id if team_duel_participant else None
+                )
+            },
         )
-
-    def _persist_duel_team(
-        self,
-        duel_model: Duel,
-        team_model: Team
-    ):
-        return self._get_or_create(
-            DuelTeam,
-            duel_id=duel_model.id,
-            team_id=team_model.id
+        participant.team_duel_participant_id = (
+            team_duel_participant.id if team_duel_participant else None
         )
-
-    def _persist_duel_team_member(
-        self,
-        duel_team_model: DuelTeam,
-        player_model: Player
-    ):
-        return self._get_or_create(
-            DuelTeamMember,
-            duel_team_id=duel_team_model.id,
-            player_id=player_model.id
-        )
+        return participant
 
     # BATTLE persistence
     def _persist_stage(
@@ -681,10 +773,7 @@ class LegacyAggregatePersistence:
         battle_model: Battle,
         player_model: Player,
         game_character_model: GameCharacter,
-        duel_team_model: DuelTeam | None
     ):
-        duel_team_id = duel_team_model.id if duel_team_model else None
-
         return self._get_or_create(
             BattleParticipant,
             battle_id=battle_model.id,
@@ -692,7 +781,7 @@ class LegacyAggregatePersistence:
             defaults={
                 "player_id": player_model.id,
                 "game_character_id": game_character_model.id,
-                "duel_team_id": duel_team_id,
+                "duel_team_id": None,
             }
         )
 

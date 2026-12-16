@@ -20,6 +20,7 @@ class Duel(Base, WithCode):
     __table_args__ = (
         Index("ix_duels_code", "code"),
         Index("ix_duels_event_id", "event_id"),
+        Index("ix_duels_team_duel_id", "team_duel_id"),
         Index("ix_duels_winner_id", "winner_id"),
         Index("ix_duels_winner_team_id", "winner_team_id"),
         Index("ix_duels_event_winner", "event_id", "winner_id"),
@@ -37,7 +38,7 @@ class Duel(Base, WithCode):
             """
             (is_team_duel = TRUE AND winner_team_id IS NOT NULL AND winner_id IS NULL)
             OR
-            (is_team_duel = FALSE AND winner_id IS NOT NULL AND winner_team_id IS NULL)
+            (is_team_duel = FALSE AND winner_team_id IS NULL)
             """,
             name="ck_duel_type_winner_alignment"
         ),
@@ -84,6 +85,12 @@ class Duel(Base, WithCode):
         nullable=False
     )
 
+    team_duel_id = Column(
+        Integer,
+        ForeignKey("team_duels.id", ondelete="SET NULL"),
+        nullable=True,
+    )
+
     duel_type_id = Column(
         Integer,
         ForeignKey("duel_types.id", ondelete="RESTRICT"),
@@ -99,7 +106,7 @@ class Duel(Base, WithCode):
     winner_id = Column(
         Integer,
         ForeignKey("players.id", ondelete="RESTRICT"),
-        nullable=True
+        nullable=True,
     )
 
     winner_team_id = Column(
@@ -116,6 +123,7 @@ class Duel(Base, WithCode):
 
     # Relationships
     event = relationship("Event", back_populates="duels")
+    team_duel = relationship("TeamDuel", back_populates="duels")
     duel_type = relationship("DuelType", foreign_keys=[duel_type_id])
     team_duel_type = relationship("DuelType", foreign_keys=[team_duel_type_id])
     winner = relationship("Player", foreign_keys=[winner_id])

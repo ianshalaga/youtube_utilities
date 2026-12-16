@@ -53,6 +53,8 @@ urlpatterns = [
         include("apps.youtube_video_manager_web.urls"),
     ),
 
+    path("ranking-system/", include("apps.ranking_system_web.urls")),
+
     path(
         "file-browser/",
         include("features.file_browser.urls"),

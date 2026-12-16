@@ -20,6 +20,8 @@ class RowV2Mapper:
         "duel_order": ["duel_order"],
         "duel_type": ["duel_type"],
         "duel_video": ["duel_video"],
+        "team_duel_order": ["team_duel_order", "team_duel"],
+        "team_duel_type": ["team_duel_type", "t_duel_type"],
 
         "battle_order": ["battle_order"],
         "stage_name": ["stage"],
@@ -42,6 +44,7 @@ class RowV2Mapper:
         "player_2_team": ["p2_team"],
 
         "game_name": ["game"],
+        "franchise_name": ["franchise"],
         "game_version": ["version"],
         "platform_name": ["platform"],
 
@@ -94,6 +97,14 @@ class RowV2Mapper:
     @property
     def duel_video(self):
         return self._get("duel_video")
+
+    @property
+    def team_duel_order(self):
+        return self._get("team_duel_order")
+
+    @property
+    def team_duel_type(self):
+        return self._get("team_duel_type")
 
     # --- Battle / Round ---
     @property
@@ -154,6 +165,10 @@ class RowV2Mapper:
     @property
     def game_name(self):
         return self._get("game_name")
+
+    @property
+    def franchise_name(self):
+        return self._get("franchise_name")
 
     @property
     def game_version(self):

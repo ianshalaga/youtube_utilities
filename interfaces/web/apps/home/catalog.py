@@ -29,4 +29,9 @@ APPLICATIONS = [
         "description": "Prepara y gestiona la publicación de vídeos y playlists en YouTube.",
         "url_name": "youtube_video_manager:index",
     },
+    {
+        "name": "Ranking System",
+        "description": "Consulta, filtra y ordena las batallas importadas.",
+        "url_name": "ranking_system:index",
+    },
 ]

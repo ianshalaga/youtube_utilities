@@ -76,6 +76,16 @@ La web vive dentro de `interfaces/web/` y usa Django. Mantener vistas, formulari
 
 El frontend usa fuentes en `static_src/` y artefactos servidos en `static/`; revisar los scripts de `package.json` antes de cambiar o regenerar recursos.
 
+### Imágenes y formatos web
+
+- Elegir el formato por tipo de recurso y compatibilidad: SVG para gráficos realmente vectoriales; WebP para raster estático con buena compresión y canal alfa; AVIF puede usarse cuando el ahorro justifique incluir un fallback.
+- Para raster servido en el sitio, usar `<picture>` con WebP y una alternativa PNG/JPEG cuando el recurso o los navegadores objetivo requieran fallback.
+- Para favicons, priorizar PNG transparente en tamaños adecuados y SVG solo si el archivo contiene trazados vectoriales reales. Mantener el formato de icono más compatible que requiera el producto; no depender de WebP para todos los navegadores o contextos de favicon.
+- WebM (`video/webm`) es un formato contenedor de video, no un formato de imagen. No usarlo para logos, iconos ni favicons.
+- Ajustar las dimensiones a su tamaño de presentación y densidad de pantalla, conservar transparencia cuando forme parte del diseño y comprobar el peso final del archivo.
+- En imágenes de contenido, declarar `width` y `height`, usar texto alternativo adecuado y aplicar carga diferida solo a imágenes fuera de la primera vista.
+- No guardar bajo extensión SVG una imagen raster embebida como si fuera vectorial. Evitar mantener en `static/` duplicados grandes que no se referencian desde templates, CSS o manifiestos.
+
 ## Dependencias
 
 No añadir paquetes por conveniencia si la biblioteca estándar o una dependencia existente resuelve el problema. Antes de incorporar una dependencia, indicar el uso concreto y actualizar el manifiesto adecuado: `requirements.txt` para Python o `interfaces/web/package.json` para herramientas frontend.
