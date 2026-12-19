@@ -21,10 +21,10 @@ DISPLAY_COLUMNS = {
     "duel_type": "Tipo de duelo", "team_duel_type": "Tipo de duelo de equipos",
     "event_type": "Tipo de evento", "platform": "Plataforma", "game": "Juego",
     "version": "Versión", "region": "Región", "stage": "Escenario",
-    "player_1": "Jugador 1", "character_1": "Personaje 1",
-    "player_2": "Jugador 2", "character_2": "Personaje 2",
+    "player_1": "Jugador 1", "country_1": "País 1", "character_1": "Personaje 1",
+    "player_2": "Jugador 2", "country_2": "País 2", "character_2": "Personaje 2",
     "team_1": "Equipo 1", "team_2": "Equipo 2",
-    "winner": "Ganador", "draw": "Empate", "country": "País",
+    "winner": "Ganador", "draw": "Empate",
 }
 
 
@@ -143,7 +143,8 @@ def list_battles(session, filters, *, sort="date", direction="desc", page=1, pag
         "region": Region.name, "event_type": EventType.name,
         "character_1": c1.name, "character_2": c2.name,
         "team_1": team1.name, "team_2": team2.name,
-        "winner": Battle.winner_id, "draw": Battle.is_draw, "country": Country.name,
+        "winner": Battle.winner_id, "draw": Battle.is_draw,
+        "country_1": Country.name, "country_2": country2.name,
     }
     order_column = sort_columns.get(sort, Event.event_date)
     query = query.order_by(order_column.desc() if direction == "desc" else order_column.asc(), Battle.id)
@@ -166,6 +167,7 @@ def list_battles(session, filters, *, sort="date", direction="desc", page=1, pag
             "team_1": team_name1.name if team_name1 else "—",
             "team_2": team_name2.name if team_name2 else "—",
             "winner": "Empate" if b.is_draw else (player1.display_name if b.winner_id == player1.id else player2.display_name),
-            "draw": "Sí" if b.is_draw else "No", "country": country.name,
+            "draw": "Sí" if b.is_draw else "No",
+            "country_1": country.name, "country_2": country_player2.name,
         })
     return rows, total, page, page_size

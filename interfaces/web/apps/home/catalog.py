@@ -31,7 +31,7 @@ APPLICATIONS = [
     },
     {
         "name": "Ranking System",
-        "description": "Consulta, filtra y ordena las batallas importadas.",
+        "description": "Inspecciona las batallas y prepara cargas de eventos.",
         "url_name": "ranking_system:index",
     },
 ]

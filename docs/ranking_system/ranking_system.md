@@ -4,15 +4,14 @@
 
 Este documento define las entidades competitivas, la jerarquía de resultados,
 los modos de ranking y los filtros que debe ofrecer el sistema. Describe el
-contrato de datos acordado; no afirma que el cálculo de ranking ni la interfaz
-web estén terminados.
+contrato de datos acordado y el estado actual de sus interfaces. El cálculo de
+ranking sigue pendiente.
 
-La versión actual del contrato es **1.5**. Los cargadores legacy y v2 están
-adaptados para persistir datos en la jerarquía descrita abajo; la carga del
-archivo legacy ya se completó en `sse.db`. La aplicación de ranking y sus
-consultas deben adaptarse para consumirla. La futura interfaz web de control
-debe usar casos de uso de `applications/ranking_system` y servicios de lectura,
-sin contener lógica de ranking ni SQL.
+La versión actual del contrato es **1.6**. Los cargadores legacy y v2 persisten
+datos en la jerarquía descrita abajo; la carga legacy se conserva en `sse.db`.
+Ranking System ofrece un inspector web y una primera versión del cargador
+humano, que trabaja contra una copia de pruebas de esa base. El cálculo de
+ranking queda para una etapa posterior.
 
 ## 1. Entidades rankeables y granularidad
 
@@ -143,9 +142,10 @@ de orden son campos de presentación/ordenación y no necesitan desplegables de
 filtro. La selección de columnas debe variar según el modo de ranking o el
 listado de batallas.
 
-El caso de uso y la consulta residirán en `applications/ranking_system` y sus
-servicios. La aplicación web será un adaptador de presentación que invoque esas
-funcionalidades. Esta interfaz aún no está implementada.
+El inspector web y la carga humana están disponibles como módulos de Ranking
+System. El inspector consulta la base original `sse.db`; la carga mantiene sus
+borradores en la base configurada para el servicio. La orquestación reside en
+`applications/ranking_system`; Django actúa como adaptador de presentación.
 
 ## 6. Formatos de entrada
 
@@ -167,16 +167,30 @@ funcionalidades. Esta interfaz aún no está implementada.
 - Una fila representa un round.
 - Cada fila repite el contexto necesario para identificar season, event,
   duelo individual, battle, jugadores, personajes y round.
-- Los campos opcionales `team_duel_order`, `team_duel_type`, `p1_team` y
-  `p2_team` expresan que el duelo individual pertenece a un duelo de equipos.
-- El cargador agrupa las filas y resuelve los ganadores desde los resultados
-  de rounds. El ganador final de cada duelo de equipos se obtiene por mayoría
-  de duelos individuales hijos.
+- Cada fila declara `round_winner`, `battle_winner` y `duel_winner`; en rounds
+  empatados, `round_winner` usa `DRAW`.
+- Para un duelo de equipos, cada fila declara además `team_duel_order`,
+  `team_duel_type`, `team_duel_winner`, `p1_team` y `p2_team`.
+- El cargador agrupa las filas, calcula ganadores desde los resultados y valida
+  que coincidan con los valores explícitos declarados.
+- El editor de carga usa un máximo común de rounds por batalla y no exporta las
+  posiciones que no se jugaron.
 
 Ambos cargadores escriben los mismos modelos relacionales. La diferencia de
 formato no cambia la jerarquía de destino.
 
-## 7. Estado de cálculo
+## 7. Carga humana
+
+La aplicación presenta tarjetas para el inspector y el cargador. El cargador
+crea un borrador por evento, permite organizar duelos, duelos de equipos,
+batallas y rounds, y ofrece autocompletado con valores ya presentes sin
+bloquear la escritura de valores nuevos. La carga final valida el evento y
+persiste todos sus datos en una transacción; si falla, el borrador se conserva.
+Tras una carga correcta, el borrador se elimina dentro de la misma transacción.
+En esta etapa, el destino es una copia de prueba de `sse.db`, seleccionable con
+`RANKING_DB_PATH`; la base legacy original no recibe las cargas de prueba.
+
+## 8. Estado de cálculo
 
 Los modos de ranking y sus unidades están definidos en este documento. La
 implementación actual del cálculo no está conectada de extremo a extremo con

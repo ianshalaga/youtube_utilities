@@ -27,6 +27,10 @@ class RowV2Mapper:
         "stage_name": ["stage"],
 
         "round_order": ["round_order"],
+        "round_winner": ["round_winner"],
+        "battle_winner": ["battle_winner"],
+        "duel_winner": ["duel_winner"],
+        "team_duel_winner": ["team_duel_winner"],
 
         "player_1_name": ["p1_name"],
         "player_2_name": ["p2_name"],
@@ -38,7 +42,9 @@ class RowV2Mapper:
         "player_2_result": ["p2_result"],
 
         "player_1_country": ["p1_country"],
+        "player_1_country_iso": ["p1_country_iso"],
         "player_2_country": ["p2_country"],
+        "player_2_country_iso": ["p2_country_iso"],
 
         "player_1_team": ["p1_team"],
         "player_2_team": ["p2_team"],
@@ -119,6 +125,22 @@ class RowV2Mapper:
     def round_order(self):
         return self._get("round_order")
 
+    @property
+    def round_winner(self):
+        return self._get("round_winner")
+
+    @property
+    def battle_winner(self):
+        return self._get("battle_winner")
+
+    @property
+    def duel_winner(self):
+        return self._get("duel_winner")
+
+    @property
+    def team_duel_winner(self):
+        return self._get("team_duel_winner")
+
     # --- Player 1 ---
     @property
     def player_1_name(self):
@@ -135,6 +157,10 @@ class RowV2Mapper:
     @property
     def player_1_country(self):
         return self._get("player_1_country")
+
+    @property
+    def player_1_country_iso(self):
+        return self._get("player_1_country_iso")
 
     @property
     def player_1_team(self):
@@ -156,6 +182,10 @@ class RowV2Mapper:
     @property
     def player_2_country(self):
         return self._get("player_2_country")
+
+    @property
+    def player_2_country_iso(self):
+        return self._get("player_2_country_iso")
 
     @property
     def player_2_team(self):

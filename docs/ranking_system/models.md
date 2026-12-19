@@ -34,6 +34,11 @@ Season → Event → TeamDuel → Duel → Battle → Round → RoundResult
 competitivos. Un `PlayerCharacter` de ranking no es una tabla independiente:
 es la agrupación de un player con el personaje de juego usado en sus batallas.
 
+`RankingDraft` almacena temporalmente el borrador JSON de un evento preparado
+desde la interfaz web. No forma parte de los resultados competitivos. Se
+elimina dentro de la transacción que confirma una carga correcta y se conserva
+si la validación o la persistencia fallan.
+
 ## Ganadores y validaciones
 
 - Una battle empatada almacena `is_draw = true` y no tiene ganador ni perdedor.
@@ -56,6 +61,6 @@ elementos antiguos permanecen por consumidores de ranking que aún deben
 adaptarse; no forman parte de la jerarquía lógica definida aquí.
 
 La creación de tablas con `Base.metadata.create_all()` no altera tablas de una
-base ya existente. La base local de ranking se reconstruyó para adoptar esta
-estructura y se cargó el histórico legacy; no se define una migración de los
-datos anteriores.
+base ya existente. La interfaz usa una copia de pruebas del histórico legacy;
+su ruta se configura mediante `RANKING_DB_PATH`. No se define una migración de
+los datos anteriores.

@@ -3,10 +3,11 @@
 {% block title %}Ranking System | YouTube Utilities{% endblock %}
 {% block content %}
 <section class="ranking-page">
+    <p><a class="ranking-back-link" href="{% url 'ranking_system:index' %}">Volver a Ranking System</a></p>
     <header class="ranking-header">
         <p class="ranking-eyebrow">Ranking System</p>
         <h1 class="page-title">Inspección de batallas</h1>
-        <p class="ranking-summary">{{ total }} batallas encontradas. Los filtros se cargan desde los valores guardados en la base de datos.</p>
+        <p class="ranking-summary">{{ total }} batallas encontradas en la base original <code>sse.db</code>. Los filtros se cargan desde sus datos guardados.</p>
     </header>
     {% if error %}<p class="ranking-error" role="alert">{{ error }}</p>{% endif %}
     <form method="get" class="ranking-controls">
@@ -32,7 +33,7 @@
         <button class="ranking-submit" type="submit">Aplicar filtros</button>
     </form>
     <div class="ranking-table-wrap"><table class="ranking-table"><thead><tr>
-        {% for key in selected_columns %}<th><a href="?{% for name,value in filter_values.items %}{% if value %}{{ name }}={{ value|urlencode }}&amp;{% endif %}{% endfor %}sort={{ key }}&amp;direction={% if sort == key and direction == 'asc' %}desc{% else %}asc{% endif %}{% for column in selected_columns %}&amp;columns={{ column }}{% endfor %}">{{ columns|get_item:key }}</a></th>{% endfor %}
+        {% for key in selected_columns %}<th aria-sort="{% if sort == key %}{% if direction == 'asc' %}ascending{% else %}descending{% endif %}{% else %}none{% endif %}"><a class="ranking-sort-link" href="?{% for name,value in filter_values.items %}{% if value %}{{ name }}={{ value|urlencode }}&amp;{% endif %}{% endfor %}sort={{ key }}&amp;direction={% if sort == key and direction == 'asc' %}desc{% else %}asc{% endif %}{% for column in selected_columns %}&amp;columns={{ column }}{% endfor %}"><span>{{ columns|get_item:key }}</span>{% if sort == key %}{% if direction == 'asc' %}{% include "shared/ui_icon.html" with name="sort-ascending" %}{% else %}{% include "shared/ui_icon.html" with name="sort-descending" %}{% endif %}{% else %}{% include "shared/ui_icon.html" with name="sort-neutral" %}{% endif %}</a></th>{% endfor %}
     </tr></thead><tbody>
     {% for row in rows %}<tr>{% for key in selected_columns %}<td>{{ row|get_item:key }}</td>{% endfor %}</tr>
     {% empty %}<tr><td colspan="{{ selected_columns|length }}">No hay batallas para los filtros seleccionados.</td></tr>{% endfor %}

@@ -49,12 +49,19 @@ class CSVLoaderV2(DataLoader):
         self._csv_path = csv_path
         self._country_cache: dict[str, Country] = {}
         self._scoring = RoundScoringV1()
+        self._declared_winners = {"battle": {}, "duel": {}, "team_duel": {}}
 
-    def load(self) -> None:
+    def load(self, session: Session | None = None) -> None:
+        if session is not None:
+            self._country_cache.clear()
+            self._declared_winners = {"battle": {}, "duel": {}, "team_duel": {}}
+            self._load_csv(session)
+            return
         session = SessionLocal()
         try:
             with session.begin():
                 self._country_cache.clear()
+                self._declared_winners = {"battle": {}, "duel": {}, "team_duel": {}}
                 self._load_csv(session)
             print("Carga v2 completada correctamente.")
         except Exception:
@@ -86,11 +93,13 @@ class CSVLoaderV2(DataLoader):
                     session,
                     row.player_1_name,
                     row.player_1_country,
+                    row.player_1_country_iso,
                 )
                 player_2 = self._get_or_create_player(
                     session,
                     row.player_2_name,
                     row.player_2_country,
+                    row.player_2_country_iso,
                 )
 
                 team_duel, team_participants = self._get_or_create_team_duel(
@@ -135,6 +144,12 @@ class CSVLoaderV2(DataLoader):
                     player_1,
                     player_2,
                 )
+                self._remember_winner("battle", battle.id, row.battle_winner, row_number)
+                self._remember_winner("duel", duel.id, row.duel_winner, row_number)
+                if team_duel is not None:
+                    self._remember_winner(
+                        "team_duel", team_duel.id, row.team_duel_winner, row_number
+                    )
                 touched_duel_ids.add(duel.id)
                 if team_duel is not None:
                     touched_team_duel_ids.add(team_duel.id)
@@ -147,6 +162,15 @@ class CSVLoaderV2(DataLoader):
         if value is None or not value.strip():
             raise ValueError(f"Fila {row_number}: falta el campo '{field}'.")
         return value.strip()
+
+    def _remember_winner(self, level: str, object_id: int, value: str, row_number: int) -> None:
+        declared = self._required(value, f"{level}_winner", row_number)
+        previous = self._declared_winners[level].get(object_id)
+        if previous is not None and previous.casefold() != declared.casefold():
+            raise ValueError(
+                f"Fila {row_number}: {level}_winner cambia dentro de la misma entidad."
+            )
+        self._declared_winners[level][object_id] = declared
 
     def _validate_row(self, row: RowV2Mapper, row_number: int) -> None:
         required_fields = (
@@ -162,6 +186,9 @@ class CSVLoaderV2(DataLoader):
             (row.duel_type, "duel_type"),
             (row.battle_order, "battle_order"),
             (row.round_order, "round_order"),
+            (row.round_winner, "round_winner"),
+            (row.battle_winner, "battle_winner"),
+            (row.duel_winner, "duel_winner"),
             (row.stage_name, "stage"),
             (row.player_1_name, "p1_name"),
             (row.player_2_name, "p2_name"),
@@ -202,6 +229,14 @@ class CSVLoaderV2(DataLoader):
                 f"Fila {row_number}: un duelo de equipos requiere dos equipos "
                 "y team_duel_type."
             )
+        if has_team_data and not row.team_duel_winner:
+            raise ValueError(
+                f"Fila {row_number}: un duelo de equipos requiere team_duel_winner."
+            )
+        if not has_team_data and row.team_duel_winner:
+            raise ValueError(
+                f"Fila {row_number}: team_duel_winner requiere datos de duelo de equipos."
+            )
         if row.team_duel_order is not None:
             try:
                 team_sequence = int(row.team_duel_order)
@@ -216,11 +251,20 @@ class CSVLoaderV2(DataLoader):
         if row.player_1_name.casefold() == row.player_2_name.casefold():
             raise ValueError(f"Fila {row_number}: un jugador no puede enfrentarse a sí mismo.")
 
-        self._resolve_round_winner(
+        round_winner_position = self._resolve_round_winner(
             row.player_1_result,
             row.player_2_result,
             row_number=row_number,
         )
+        expected_round_winner = (
+            "DRAW" if round_winner_position is None
+            else row.player_1_name if round_winner_position == 1
+            else row.player_2_name
+        )
+        if row.round_winner.strip().casefold() != expected_round_winner.casefold():
+            raise ValueError(
+                f"Fila {row_number}: round_winner no coincide con los resultados."
+            )
 
     def _get_or_create_season(self, session: Session, row: RowV2Mapper):
         event_date = self._parse_date(row.event_date)
@@ -567,6 +611,7 @@ class CSVLoaderV2(DataLoader):
                     battle.is_draw = True
                     battle.winner_id = None
                     battle.loser_id = None
+                    calculated_battle_winner = "DRAW"
                 else:
                     winner_id, loser_id = (
                         (first_id, second_id)
@@ -577,6 +622,11 @@ class CSVLoaderV2(DataLoader):
                     battle.winner_id = winner_id
                     battle.loser_id = loser_id
                     duel_wins[winner_id] += 1
+                    calculated_battle_winner = session.get(Player, winner_id).display_name
+                self._assert_declared_winner(
+                    "battle", battle.id, calculated_battle_winner,
+                    f"battle {battle.sequence_number}",
+                )
 
             for player_id in duel_participant_ids:
                 duel_wins.setdefault(player_id, 0)
@@ -588,6 +638,10 @@ class CSVLoaderV2(DataLoader):
                     f"en battles: {dict(duel_wins)}"
                 )
             duel.winner_id = winners[0]
+            self._assert_declared_winner(
+                "duel", duel.id, session.get(Player, winners[0]).display_name,
+                f"duel {duel.sequence_number}",
+            )
             duel.is_team_duel = False
             duel.winner_team_id = None
             duel.team_duel_type_id = None
@@ -649,11 +703,38 @@ class CSVLoaderV2(DataLoader):
                 if participant.id == winners[0]
             )
             team_duel.winner_team_id = winning_participant.team_id
+            winning_team = session.get(Team, winning_participant.team_id)
+            self._assert_declared_winner(
+                "team_duel", team_duel.id, winning_team.name,
+                f"team duel {team_duel.sequence_number}",
+            )
 
-    def _get_or_create_player(self, session, name: str, country_name: str):
+    def _assert_declared_winner(
+        self, level: str, object_id: int, calculated: str, label: str
+    ) -> None:
+        declared = self._declared_winners[level].get(object_id)
+        if declared is None or declared.strip().casefold() != calculated.strip().casefold():
+            raise ValueError(
+                f"El ganador declarado de {label} ({declared!r}) no coincide "
+                f"con el ganador calculado ({calculated!r})."
+            )
+
+    def _get_or_create_player(
+        self,
+        session,
+        name: str,
+        country_name: str,
+        country_iso_code: str | None = None,
+    ):
+        iso_code = (country_iso_code or "").strip().upper()
+        if iso_code:
+            if len(iso_code) != 2 or not iso_code.isalpha():
+                raise ValueError(f"Código ISO de país inválido: {country_iso_code!r}.")
+        else:
+            iso_code = country_name_to_iso(country_name)
         country = self._get_or_create_country(
             session,
-            country_name_to_iso(country_name),
+            iso_code,
             country_name,
         )
         canonical_name = name.strip().casefold()
@@ -787,11 +868,17 @@ class CSVLoaderV2(DataLoader):
             raise ValueError(
                 f"Empate de round incoherente en fila {row_number}."
             )
-        player_1_won = player_1_code in {"W", "PW"}
-        player_2_won = player_2_code in {"W", "PW"}
-        if player_1_won == player_2_won:
+        compatible_pairs = {
+            ("PW", "PL"),
+            ("PL", "PW"),
+            ("W", "LB"),
+            ("W", "LY"),
+            ("LB", "W"),
+            ("LY", "W"),
+        }
+        if (player_1_code, player_2_code) not in compatible_pairs:
             raise ValueError(
                 f"Resultados de round incompatibles en fila {row_number}: "
                 f"{player_1_code!r}, {player_2_code!r}"
             )
-        return 1 if player_1_won else 2
+        return 1 if player_1_code in {"PW", "W"} else 2

@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Editar evento | Ranking System{% endblock %}
+{% block extra_head %}<script src="{% static 'ranking_system_web/js/battle_loader.js' %}?v=5" defer></script>{% endblock %}
+{% block content %}
+<section class="ranking-page">
+    <p><a class="ranking-back-link" href="{% url 'ranking_system:loader' %}">Volver a borradores</a></p>
+    <header class="ranking-header">
+        <p class="ranking-eyebrow">Ranking System · Borrador</p>
+        <h1 class="page-title">Carga de evento</h1>
+        <p class="ranking-summary">Los ganadores se calculan y se incluirán explícitamente en las filas v2. La carga final valida todo antes de guardar.</p>
+    </header>
+    {% if page_error %}<p class="ranking-error" role="alert">{{ page_error }}</p>{% endif %}
+    <form id="battle-loader-form" method="post" class="ranking-loader-form">
+        {% csrf_token %}
+        <input type="hidden" name="payload" id="draft-payload">
+        <input type="hidden" name="action" id="draft-action" value="save">
+        <div id="battle-loader-editor" class="ranking-editor"></div>
+        <div class="ranking-editor-actions">
+            <button type="button" class="ranking-secondary-button" data-action="add-duel">Añadir duelo individual</button>
+            <button type="button" class="ranking-secondary-button" data-action="add-team-duel">Añadir duelo de equipos</button>
+            <button type="submit" class="ranking-submit" data-submit-action="save">Guardar borrador</button>
+            <button type="submit" class="ranking-publish-button" data-submit-action="publish">Validar y cargar evento</button>
+        </div>
+    </form>
+    <form method="post" class="ranking-delete-draft-form" onsubmit="return confirm('¿Eliminar este borrador?')">
+        {% csrf_token %}<input type="hidden" name="action" value="delete">
+        <button class="ranking-delete-button" type="submit">Eliminar borrador</button>
+    </form>
+</section>
+{{ payload|json_script:"draft-initial-state" }}
+{{ options.game_relationships|json_script:"ranking-game-relations" }}
+{{ options.country_relationships|json_script:"ranking-country-relations" }}
+<datalist id="opt-players">{% for value in options.players %}<option value="{{ value }}">{% endfor %}</datalist>
+<datalist id="opt-countries">{% for value in options.countries %}<option value="{{ value }}">{% endfor %}</datalist>
+<datalist id="opt-country-codes">{% for value in options.country_codes %}<option value="{{ value }}">{% endfor %}</datalist>
+<datalist id="opt-teams">{% for value in options.teams %}<option value="{{ value }}">{% endfor %}</datalist>
+<datalist id="opt-duel-types">{% for value in options.duel_types %}<option value="{{ value }}">{% endfor %}</datalist>
+<datalist id="opt-characters">{% for value in options.characters %}<option value="{{ value }}">{% endfor %}</datalist>
+<datalist id="opt-stages">{% for value in options.stages %}<option value="{{ value }}">{% endfor %}</datalist>
+<datalist id="opt-seasons">{% for value in options.seasons %}<option value="{{ value }}">{% endfor %}</datalist>
+<datalist id="opt-event-types">{% for value in options.event_types %}<option value="{{ value }}">{% endfor %}</datalist>
+<datalist id="opt-regions">{% for value in options.regions %}<option value="{{ value }}">{% endfor %}</datalist>
+<datalist id="opt-platforms">{% for value in options.platforms %}<option value="{{ value }}">{% endfor %}</datalist>
+<datalist id="opt-games">{% for value in options.games %}<option value="{{ value }}">{% endfor %}</datalist>
+<datalist id="opt-versions">{% for value in options.versions %}<option value="{{ value }}">{% endfor %}</datalist>
+<datalist id="opt-franchises">{% for value in options.franchises %}<option value="{{ value }}">{% endfor %}</datalist>
+{% endblock %}

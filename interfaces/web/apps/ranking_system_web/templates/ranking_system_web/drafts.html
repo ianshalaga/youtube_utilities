@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% load static %}
+{% load ranking_tags %}
+{% block title %}Carga de batallas | Ranking System{% endblock %}
+{% block extra_head %}<script src="{% static 'ranking_system_web/js/event_form.js' %}?v=1" defer></script>{% endblock %}
+{% block content %}
+<section class="ranking-page">
+    <p><a class="ranking-back-link" href="{% url 'ranking_system:index' %}">Volver a Ranking System</a></p>
+    <header class="ranking-header">
+        <p class="ranking-eyebrow">Ranking System · Carga de batallas</p>
+        <h1 class="page-title">Eventos y borradores</h1>
+        <p class="ranking-summary">Define el evento y el máximo de rounds por batalla. Los datos se guardarán en la base de pruebas al completar la carga.</p>
+    </header>
+    {% if success %}<p class="ranking-success" role="status">La carga terminó correctamente. Se generaron {{ request.GET.rows }} filas v2 y el borrador se eliminó.</p>{% endif %}
+    {% if page_error %}<p class="ranking-error" role="alert">{{ page_error }}</p>{% endif %}
+    <form method="post" class="ranking-controls ranking-event-form">
+        {% csrf_token %}
+        <h2 class="ranking-section-title">Crear borrador de evento</h2>
+        <div class="ranking-event-fields">
+            <div class="ranking-event-row ranking-event-row-primary">
+                <label class="form-group"><span>Nombre del evento</span><input name="name" required value="{{ event_values.name }}"></label>
+                <label class="form-group"><span>Tipo de evento</span><input name="event_type" list="opt-event-types" required value="{{ event_values.event_type }}"></label>
+                <label class="form-group"><span>Fecha</span><input type="date" name="date" required value="{{ event_values.date }}"></label>
+            </div>
+            <div class="ranking-event-row ranking-event-row-game">
+                <label class="form-group"><span>Franquicia <small>(opcional)</small></span><input name="franchise" list="opt-franchises" value="{{ event_values.franchise }}"></label>
+                <label class="form-group"><span>Juego</span><input name="game" list="opt-games" required value="{{ event_values.game }}"></label>
+                <label class="form-group"><span>Versión</span><input name="version" list="opt-versions" required value="{{ event_values.version }}"></label>
+                <label class="form-group"><span>Plataforma</span><input name="platform" list="opt-platforms" required value="{{ event_values.platform }}"></label>
+            </div>
+            <div class="ranking-event-row ranking-event-row-context">
+                <label class="form-group"><span>Temporada</span><input name="season" list="opt-seasons" required value="{{ event_values.season }}"></label>
+                <label class="form-group"><span>Región</span><input name="region" list="opt-regions" required value="{{ event_values.region }}"></label>
+                <label class="form-group"><span>Máximo de rounds por batalla</span><input type="number" name="maximum_rounds" min="1" max="20" required value="{{ event_values.maximum_rounds|default:5 }}"></label>
+            </div>
+        </div>
+        <button class="ranking-submit" type="submit">Crear borrador</button>
+    </form>
+    <section class="ranking-drafts-panel">
+        <h2 class="ranking-section-title">Borradores guardados</h2>
+        <ul class="ranking-draft-list">
+            {% for draft in drafts %}
+                <li><a href="{% url 'ranking_system:draft' draft_id=draft.id %}"><span>{{ draft.title }}</span><small>Actualizado {{ draft.updated_at|date:'Y-m-d H:i' }}</small></a></li>
+            {% empty %}<li class="ranking-empty">No hay borradores guardados.</li>{% endfor %}
+        </ul>
+    </section>
+</section>
+{{ options.game_relationships|json_script:"ranking-game-relations" }}
+<datalist id="opt-seasons">{% for value in options.seasons %}<option value="{{ value }}">{% endfor %}</datalist>
+<datalist id="opt-event-types">{% for value in options.event_types %}<option value="{{ value }}">{% endfor %}</datalist>
+<datalist id="opt-regions">{% for value in options.regions %}<option value="{{ value }}">{% endfor %}</datalist>
+<datalist id="opt-platforms">{% for value in options.platforms %}<option value="{{ value }}">{% endfor %}</datalist>
+<datalist id="opt-games">{% for value in options.games %}<option value="{{ value }}">{% endfor %}</datalist>
+<datalist id="opt-versions">{% for value in options.versions %}<option value="{{ value }}">{% endfor %}</datalist>
+<datalist id="opt-franchises">{% for value in options.franchises %}<option value="{{ value }}">{% endfor %}</datalist>
+{% endblock %}

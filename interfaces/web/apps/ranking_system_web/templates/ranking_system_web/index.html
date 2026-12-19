@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Ranking System | YouTube Utilities{% endblock %}
+{% block content %}
+<section class="ranking-page">
+    <header class="ranking-header">
+        <p class="ranking-eyebrow">Aplicación</p>
+        <h1 class="page-title">Ranking System</h1>
+        <p class="ranking-summary">Inspecciona los datos cargados o prepara un evento para cargarlo en la base de datos.</p>
+    </header>
+    <div class="ranking-module-grid" aria-label="Módulos de Ranking System">
+        <a class="ranking-module-card" href="{% url 'ranking_system:battles' %}">
+            <h2>Inspector de batallas</h2>
+            <p>Lista, filtra y ordena las batallas almacenadas.</p>
+        </a>
+        <a class="ranking-module-card" href="{% url 'ranking_system:loader' %}">
+            <h2>Carga de batallas</h2>
+            <p>Crea un borrador de evento, registra sus duelos y carga los datos.</p>
+        </a>
+    </div>
+</section>
+{% endblock %}

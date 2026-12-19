@@ -54,6 +54,7 @@ repitan para evitar descartar o fusionar batallas distintas.
 - LB, LY y PL: round perdido.
 - D: empate de round; debe aparecer para ambos players.
 - 0: round inexistente; debe aparecer para ambos lados.
+- En v2, PW debe emparejarse con PL; W con LB o LY; y D con D.
 
 El validador de legacy valida la coherencia de los códigos y los campos
 estructurales antes de la persistencia.
@@ -89,19 +90,23 @@ tipo de duelo de equipo consistente.
 Campos requeridos: season, event, date, event_type, region, game, version,
 platform, duel_order, duel_type, battle_order, round_order, stage, p1_name,
 p2_name, p1_character, p2_character, p1_result, p2_result, p1_country y
-p2_country.
+p2_country, round_winner, battle_winner y duel_winner.
+
+Para países nuevos, p1_country_iso y p2_country_iso permiten proporcionar el
+código ISO 3166-1 alfa-2; se dejan vacíos para países ya conocidos.
 
 Campos opcionales para un duelo individual dentro de un TeamDuel:
 
 - team_duel_order
 - team_duel_type
+- team_duel_winner
 - p1_team
 - p2_team
 
 Si se proporciona un dato de equipo, deben estar presentes ambos equipos,
-team_duel_order y team_duel_type. Las filas de una misma batalla deben usar
-las mismas claves y participantes, y cada duelo individual debe conservar su
-pareja de players.
+team_duel_order, team_duel_type y team_duel_winner. Las filas de una misma
+batalla deben usar las mismas claves, participantes y ganadores declarados, y
+cada duelo individual debe conservar su pareja de players.
 
 franchise puede ser opcional; si falta, el loader deriva la franquicia del
 primer componente del nombre del juego. La fecha admite YYYY-MM-DD,
@@ -110,12 +115,26 @@ YYYY/MM/DD, DD/MM/YYYY y DD-MM-YYYY.
 2.3 Resultados derivados
 
 El cargador valida el par p1_result/p2_result y persiste un Round y dos
-RoundResult. Al terminar de leer el archivo, resuelve los resultados en orden:
+RoundResult. Cada fila declara round_winner (un nombre de player o DRAW),
+battle_winner (un nombre de player o DRAW) y duel_winner (un nombre de player).
+Las filas de la misma battle/duel/team duel repiten el ganador correspondiente.
+Para un TeamDuel, team_duel_winner contiene el nombre del equipo ganador. El
+cargador contrasta esos valores con los resultados y rechaza discrepancias.
+Al terminar de leer el archivo, resuelve los resultados en orden:
 
 1. Battle desde los rounds; una igualdad produce empate de Battle.
 2. Duel individual desde las Battles; una igualdad invalida la carga.
 3. TeamDuel desde los Duels individuales hijos; una igualdad invalida la
    carga.
+
+El editor web genera este contrato desde un borrador de evento y aplica un
+máximo común de rounds por battle. Ese máximo define el FT como
+`floor(maximum_rounds / 2) + 1`; una victoria de round aporta un punto y un
+empate aporta un punto a ambos players. En cuanto un player alcanza el FT, la
+battle termina y los rounds restantes no se muestran ni se exportan. Si ambos
+players alcanzan el FT en el mismo round, la battle se declara empatada. La
+persistencia del evento y la eliminación del borrador se confirman en una misma
+transacción.
 
 La importación se ejecuta en una transacción. Si una fila está mal formada o
 un resultado no tiene ganador único en los niveles de Duel/TeamDuel, se hace

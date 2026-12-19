@@ -28,6 +28,7 @@ from services.ranking.storage.models.player import Player
 from services.ranking.storage.models.region import Region
 from services.ranking.storage.models.round_result import RoundResult
 from services.ranking.storage.models.round import Round
+from services.ranking.storage.models.ranking_draft import RankingDraft
 from services.ranking.storage.models.season import Season
 from services.ranking.storage.models.social_platform import SocialPlatform
 from services.ranking.storage.models.stage import Stage

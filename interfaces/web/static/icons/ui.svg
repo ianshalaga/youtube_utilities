@@ -25,4 +25,7 @@
   <symbol id="icon-text" viewBox="0 0 24 24"><path d="M4 6V4h16v2M12 4v16m-4 0h8M8 9h8"/></symbol>
   <symbol id="icon-wand" viewBox="0 0 24 24"><path d="m4 20 11-11 5 5L9 25M14 4V2m6 4 2-2M7 5 5 3m14 10 2 2" transform="translate(0 -2)"/></symbol>
   <symbol id="icon-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5zM3 12l9 5 9-5M3 16l9 5 9-5"/></symbol>
+  <symbol id="icon-sort-ascending" viewBox="0 0 24 24"><path d="M12 19V5m-6 6 6-6 6 6M4 20h16"/></symbol>
+  <symbol id="icon-sort-descending" viewBox="0 0 24 24"><path d="M12 5v14m-6-6 6 6 6-6M4 4h16"/></symbol>
+  <symbol id="icon-sort-neutral" viewBox="0 0 24 24"><path d="M8 18V5m-4 4 4-4 4 4m4-3v13m-4-4 4 4 4-4"/></symbol>
 </svg>

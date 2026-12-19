@@ -34,6 +34,30 @@
     @apply space-y-2 border-b-2 border-brand-lime pb-5;
   }
 
+  .ranking-module-grid {
+    @apply grid grid-cols-1 gap-4 md:grid-cols-2;
+  }
+
+  .ranking-module-card {
+    @apply block rounded-xl border border-brand-lime bg-brand-surface p-6 text-brand-text transition-colors hover:bg-brand-lime hover:text-brand-charcoal-deep;
+  }
+
+  .ranking-module-card h2 {
+    @apply mb-2 text-xl font-semibold;
+  }
+
+  .ranking-module-card p {
+    @apply text-sm text-brand-muted;
+  }
+
+  .ranking-module-card:hover p {
+    @apply text-brand-charcoal-deep;
+  }
+
+  .ranking-back-link {
+    @apply text-sm text-brand-lime underline hover:text-brand-lime-hover;
+  }
+
   .ranking-eyebrow {
     @apply text-sm font-semibold uppercase tracking-widest text-brand-lime;
   }
@@ -108,6 +132,23 @@
     @apply hover:underline;
   }
 
+  .ranking-sort-link {
+    @apply inline-flex items-center gap-2;
+  }
+
+  .ranking-sort-link .ui-icon {
+    @apply size-4;
+  }
+
+  .ui-icon-sort-neutral {
+    @apply text-brand-muted;
+  }
+
+  .ui-icon-sort-ascending,
+  .ui-icon-sort-descending {
+    @apply text-brand-lime;
+  }
+
   .ranking-table td {
     @apply whitespace-nowrap border-t border-brand-border/50 px-3 py-2 text-brand-text;
   }
@@ -122,6 +163,235 @@
 
   .ranking-error {
     @apply rounded-lg border border-brand-coral bg-brand-coral-deep p-4 text-brand-text;
+  }
+
+  .ranking-success {
+    @apply rounded-lg border border-brand-lime bg-brand-surface p-4 text-brand-text;
+  }
+
+  .ranking-event-form,
+  .ranking-drafts-panel,
+  .ranking-event-card,
+  .ranking-team-duel-card,
+  .ranking-duel-card,
+  .ranking-battle-card {
+    @apply space-y-4 rounded-xl border border-brand-border bg-brand-surface p-4;
+  }
+
+  .ranking-duel-card {
+    @apply border-brand-lime;
+  }
+
+  .ranking-battle-card {
+    @apply border-brand-ochre;
+  }
+
+  .ranking-event-form .form-group input,
+  .ranking-editor .form-group input,
+  .ranking-editor .form-group select {
+    @apply min-w-0 rounded-md border border-brand-border bg-brand-charcoal-deep px-3 py-2 text-brand-text;
+  }
+
+  .ranking-section-title,
+  .ranking-event-card h2,
+  .ranking-duels-section h2,
+  .ranking-team-duels-section h2 {
+    @apply text-xl font-semibold text-brand-text;
+  }
+
+  .ranking-event-grid,
+  .ranking-duel-meta,
+  .ranking-inline-fields {
+    @apply grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3;
+  }
+
+  .ranking-player-grid {
+    @apply grid grid-cols-1 gap-3;
+  }
+
+  .ranking-player-fields {
+    @apply grid grid-cols-1 gap-3 md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_minmax(4rem,0.55fr)];
+  }
+
+  .ranking-player-fields-team {
+    @apply grid grid-cols-1 gap-3 md:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)_minmax(3.5rem,0.45fr)_minmax(0,0.9fr)];
+  }
+
+  .ranking-duel-header-fields {
+    @apply grid grid-cols-1 gap-3 md:grid-cols-4;
+  }
+
+  .ranking-duel-header-fields .ranking-duel-video {
+    @apply md:col-span-2;
+  }
+
+  .ranking-event-fields {
+    @apply space-y-3;
+  }
+
+  .ranking-event-row-primary,
+  .ranking-event-row-context {
+    @apply grid grid-cols-1 gap-3 md:grid-cols-3;
+  }
+
+  .ranking-event-row-game {
+    @apply grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4;
+  }
+
+  .ranking-event-row .form-group,
+  .ranking-event-grid .form-group,
+  .ranking-player-grid .form-group,
+  .ranking-player-fields .form-group,
+  .ranking-duel-meta .form-group,
+  .ranking-inline-fields .form-group {
+    @apply flex flex-col gap-2;
+  }
+
+  .ranking-editor {
+    @apply space-y-5;
+  }
+
+  .ranking-duels-section,
+  .ranking-team-duels-section,
+  .ranking-child-duels,
+  .ranking-battle-list {
+    @apply space-y-4;
+  }
+
+  .ranking-player-card {
+    @apply space-y-3 rounded-lg border border-brand-border bg-brand-charcoal p-3;
+  }
+
+  .ranking-player-card h4,
+  .ranking-card-heading h3 {
+    @apply font-semibold text-brand-lime;
+  }
+
+  .ranking-battle-card h4 {
+    @apply font-semibold text-brand-ochre;
+  }
+
+  .ranking-card-heading {
+    @apply flex flex-wrap items-center justify-between gap-3;
+  }
+
+  .ranking-card-winner {
+    @apply flex min-w-0 flex-wrap items-center gap-2 text-sm;
+  }
+
+  .ranking-card-winner span {
+    @apply text-brand-muted;
+  }
+
+  .ranking-card-winner strong {
+    @apply text-brand-lime;
+  }
+
+  .ranking-battle-card .ranking-card-winner strong {
+    @apply text-brand-ochre;
+  }
+
+  .ranking-battle-characters {
+    @apply grid grid-cols-1 gap-3 md:grid-cols-2;
+  }
+
+  .ranking-battle-stage .form-group {
+    @apply flex w-full flex-col gap-2;
+  }
+
+  .ranking-battle-stage input {
+    @apply w-full;
+  }
+
+  .ranking-round-header {
+    @apply grid grid-cols-[3.5rem_minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 px-2 text-sm font-semibold text-brand-muted;
+  }
+
+  .ranking-round-list {
+    @apply space-y-2;
+  }
+
+  .ranking-round-row {
+    @apply grid grid-cols-[3.5rem_minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 rounded-md border border-transparent bg-brand-charcoal p-2 text-sm;
+  }
+
+  .ranking-round-row[data-round-loaded="true"] {
+    @apply border-brand-lime/70 bg-brand-surface;
+  }
+
+  .ranking-round-row[data-round-loaded="true"] .ranking-round-number,
+  .ranking-round-row[data-round-loaded="true"] .ranking-round-select {
+    @apply border-brand-lime text-brand-lime;
+  }
+
+  .ranking-round-row[data-round-loaded="true"] .ranking-round-number {
+    @apply rounded-md border px-2 py-1 text-center;
+  }
+
+  .ranking-round-reset {
+    @apply inline-flex items-center gap-1 rounded-md border border-brand-border px-2 py-2 text-xs text-brand-muted hover:border-brand-lime hover:text-brand-lime;
+  }
+
+  .ranking-round-reset .ui-icon {
+    @apply size-4;
+  }
+
+  .ranking-round-number,
+  .ranking-round-winner {
+    @apply text-brand-muted;
+  }
+
+  .ranking-round-select {
+    @apply min-w-0 rounded-md border border-brand-border bg-brand-charcoal-deep px-2 py-2 text-brand-text;
+  }
+
+  .ranking-derived {
+    @apply flex flex-wrap justify-between gap-2 border-t border-brand-border pt-3 text-sm;
+  }
+
+  .ranking-derived span {
+    @apply text-brand-muted;
+  }
+
+  .ranking-derived strong {
+    @apply text-brand-lime;
+  }
+
+  .ranking-editor-actions {
+    @apply flex flex-wrap gap-3 border-t border-brand-border pt-4;
+  }
+
+  .ranking-secondary-button {
+    @apply inline-flex rounded-md border border-brand-border px-3 py-2 text-sm text-brand-text hover:border-brand-lime hover:text-brand-lime;
+  }
+
+  .ranking-publish-button {
+    @apply inline-flex rounded-md bg-brand-lime px-4 py-2 font-semibold text-brand-charcoal-deep hover:bg-brand-lime-hover;
+  }
+
+  .ranking-remove-button,
+  .ranking-delete-button {
+    @apply inline-flex rounded-md border border-brand-coral px-3 py-2 text-sm text-brand-coral-soft hover:bg-brand-coral-deep;
+  }
+
+  .ranking-delete-draft-form {
+    @apply border-t border-brand-border pt-4;
+  }
+
+  .ranking-draft-list {
+    @apply divide-y divide-brand-border/50;
+  }
+
+  .ranking-draft-list li a {
+    @apply flex flex-wrap items-center justify-between gap-2 py-3 text-brand-text hover:text-brand-lime;
+  }
+
+  .ranking-draft-list small {
+    @apply text-brand-muted;
+  }
+
+  .ranking-empty {
+    @apply py-3 text-sm text-brand-muted;
   }
 }
 

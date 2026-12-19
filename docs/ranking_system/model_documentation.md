@@ -52,13 +52,12 @@ filtros y las unidades contadas por entidad está en
 
 ## Estado de implementación
 
-Los cargadores legacy y v2 están adaptados para persistir esta jerarquía. El
-archivo legacy se cargó en `sse.db`: 2 seasons, 28 events, 23 team duels, 393
-duelos individuales, 1.105 battles y 4.432 rounds. El cálculo de puntuaciones
-y la interfaz web de auditoría todavía no están conectados a estos modelos. La
-futura interfaz debe delegar la consulta y la selección de campos a casos de
-uso de aplicación y servicios, con filtros de catálogo alimentados desde la
-base de datos.
+Los cargadores legacy y v2 persisten esta jerarquía. El archivo legacy se
+cargó en `sse.db`: 2 seasons, 28 events, 23 team duels, 393 duelos individuales,
+1.105 battles y 4.432 rounds. El inspector web lista las batallas y la primera
+versión del cargador humano crea borradores por evento sobre una copia de
+pruebas de `sse.db`. El cálculo de puntuaciones todavía no está conectado de
+extremo a extremo.
 
 El ORM conserva tablas y columnas de la representación anterior de los equipos
 (`DuelTeam`, `DuelTeamMember`, `BattleParticipant.duel_team_id` y campos de
