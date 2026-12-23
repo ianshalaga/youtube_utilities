@@ -1,6 +1,7 @@
 {% extends "base.html" %}
-{% load ranking_tags %}
+{% load ranking_tags static %}
 {% block title %}Ranking System | YouTube Utilities{% endblock %}
+{% block extra_head %}<script src="{% static 'ranking_system_web/js/battle_inspector_preferences.js' %}?v=1" defer></script>{% endblock %}
 {% block content %}
 <section class="ranking-page">
     <p><a class="ranking-back-link" href="{% url 'ranking_system:index' %}">Volver a Ranking System</a></p>
@@ -11,6 +12,10 @@
     </header>
     {% if error %}<p class="ranking-error" role="alert">{{ error }}</p>{% endif %}
     <form method="get" class="ranking-controls">
+        <div class="ranking-filter-actions">
+            <button class="ranking-submit" type="submit">Aplicar filtros</button>
+            <a class="ranking-clear-filters" href="{{ clear_filters_url }}" role="button">Quitar filtros</a>
+        </div>
         <fieldset class="ranking-filter-grid">
             <legend>Filtros</legend>
             {% for key, label in filters.items %}
@@ -27,15 +32,37 @@
         </div>
         <fieldset class="ranking-columns">
             <legend>Columnas visibles</legend>
-            {% for key, label in columns.items %}<label><input type="checkbox" name="columns" value="{{ key }}" {% if key in selected_columns %}checked{% endif %}> {{ label }}</label>{% endfor %}
+            {% for key, label in column_choices %}<label><input type="checkbox" name="columns" value="{{ key }}" {% if key in selected_columns %}checked{% endif %}> {{ label }}</label>{% endfor %}
         </fieldset>
         <input type="hidden" name="sort" value="{{ sort }}"><input type="hidden" name="direction" value="{{ direction }}">
-        <button class="ranking-submit" type="submit">Aplicar filtros</button>
     </form>
     <div class="ranking-table-wrap"><table class="ranking-table"><thead><tr>
-        {% for key in selected_columns %}<th aria-sort="{% if sort == key %}{% if direction == 'asc' %}ascending{% else %}descending{% endif %}{% else %}none{% endif %}"><a class="ranking-sort-link" href="?{% for name,value in filter_values.items %}{% if value %}{{ name }}={{ value|urlencode }}&amp;{% endif %}{% endfor %}sort={{ key }}&amp;direction={% if sort == key and direction == 'asc' %}desc{% else %}asc{% endif %}{% for column in selected_columns %}&amp;columns={{ column }}{% endfor %}"><span>{{ columns|get_item:key }}</span>{% if sort == key %}{% if direction == 'asc' %}{% include "shared/ui_icon.html" with name="sort-ascending" %}{% else %}{% include "shared/ui_icon.html" with name="sort-descending" %}{% endif %}{% else %}{% include "shared/ui_icon.html" with name="sort-neutral" %}{% endif %}</a></th>{% endfor %}
+        {% for key in selected_columns %}
+            <th scope="col"{% if key != "round_results" %} aria-sort="{% if sort == key %}{% if direction == 'asc' %}ascending{% else %}descending{% endif %}{% else %}none{% endif %}"{% endif %}>
+                {% if column_move_urls|get_item:key|get_item:"left" %}<a class="ranking-column-move" href="{{ column_move_urls|get_item:key|get_item:'left' }}" aria-label="Mover {{ columns|get_item:key }} a la izquierda" title="Mover a la izquierda">{% include "shared/ui_icon.html" with name="move-left" %}</a>{% else %}<span class="ranking-column-move ranking-column-move-disabled" aria-hidden="true">{% include "shared/ui_icon.html" with name="move-left" %}</span>{% endif %}
+                {% if key == "round_results" %}<span class="ranking-column-label">{{ columns|get_item:key }}</span>
+                {% else %}<a class="ranking-sort-link" href="?{% for name,value in filter_values.items %}{% if value %}{{ name }}={{ value|urlencode }}&amp;{% endif %}{% endfor %}sort={{ key }}&amp;direction={% if sort == key and direction == 'asc' %}desc{% else %}asc{% endif %}{% for column in selected_columns %}&amp;columns={{ column }}{% endfor %}"><span>{{ columns|get_item:key }}</span>{% if sort == key %}{% if direction == 'asc' %}{% include "shared/ui_icon.html" with name="sort-ascending" %}{% else %}{% include "shared/ui_icon.html" with name="sort-descending" %}{% endif %}{% else %}{% include "shared/ui_icon.html" with name="sort-neutral" %}{% endif %}</a>{% endif %}
+                {% if column_move_urls|get_item:key|get_item:"right" %}<a class="ranking-column-move" href="{{ column_move_urls|get_item:key|get_item:'right' }}" aria-label="Mover {{ columns|get_item:key }} a la derecha" title="Mover a la derecha">{% include "shared/ui_icon.html" with name="move-right" %}</a>{% else %}<span class="ranking-column-move ranking-column-move-disabled" aria-hidden="true">{% include "shared/ui_icon.html" with name="move-right" %}</span>{% endif %}
+            </th>
+        {% endfor %}
     </tr></thead><tbody>
-    {% for row in rows %}<tr>{% for key in selected_columns %}<td>{{ row|get_item:key }}</td>{% endfor %}</tr>
+    {% for row in rows %}<tr>{% for key in selected_columns %}
+        {% if key == "round_results" %}
+            <td class="ranking-round-results-cell"><div class="ranking-round-results" role="img" aria-label="Puntos de rounds: el jugador 1 se muestra a la izquierda y el jugador 2 a la derecha. Cada círculo relleno representa un round ganado o empatado; los círculos vacíos son puntos aún no obtenidos.">
+                <span class="ranking-round-results-side">
+                    {% for marker in row.round_results_player_1 reversed %}
+                        <span class="ranking-round-marker" title="Espacio {{ marker.sequence }}: {% if marker.result == 'empty' %}vacío{% else %}punto obtenido{% endif %}">{% if marker.result == "empty" %}{% include "shared/ui_icon.html" with name="round-empty" class="ranking-round-dot" %}{% else %}{% include "shared/ui_icon.html" with name="round-filled" class="ranking-round-dot" %}{% endif %}</span>
+                    {% empty %}<span class="ranking-round-none" aria-hidden="true">—</span>{% endfor %}
+                </span>
+                <span class="ranking-round-separator" aria-hidden="true">·</span>
+                <span class="ranking-round-results-side">
+                    {% for marker in row.round_results_player_2 %}
+                        <span class="ranking-round-marker" title="Espacio {{ marker.sequence }}: {% if marker.result == 'empty' %}vacío{% else %}punto obtenido{% endif %}">{% if marker.result == "empty" %}{% include "shared/ui_icon.html" with name="round-empty" class="ranking-round-dot" %}{% else %}{% include "shared/ui_icon.html" with name="round-filled" class="ranking-round-dot" %}{% endif %}</span>
+                    {% empty %}<span class="ranking-round-none" aria-hidden="true">—</span>{% endfor %}
+                </span>
+            </div></td>
+        {% else %}<td>{{ row|get_item:key }}</td>{% endif %}
+    {% endfor %}</tr>
     {% empty %}<tr><td colspan="{{ selected_columns|length }}">No hay batallas para los filtros seleccionados.</td></tr>{% endfor %}
     </tbody></table></div>
     <nav class="ranking-pagination" aria-label="Paginación">

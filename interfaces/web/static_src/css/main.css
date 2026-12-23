@@ -70,6 +70,10 @@
     @apply space-y-4 rounded-xl border border-brand-border bg-brand-surface p-4;
   }
 
+  .ranking-filter-actions {
+    @apply flex flex-wrap gap-3;
+  }
+
   .ranking-filter-grid {
     @apply grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4;
   }
@@ -116,6 +120,10 @@
     @apply inline-flex rounded-md border border-brand-lime px-4 py-2 font-semibold text-brand-lime hover:bg-brand-lime hover:text-brand-charcoal-deep;
   }
 
+  .ranking-clear-filters {
+    @apply inline-flex items-center rounded-md border border-brand-coral px-4 py-2 font-semibold text-brand-coral-soft hover:bg-brand-coral hover:text-brand-charcoal-deep;
+  }
+
   .ranking-table-wrap {
     @apply overflow-x-auto rounded-xl border border-brand-border;
   }
@@ -125,7 +133,7 @@
   }
 
   .ranking-table th {
-    @apply whitespace-nowrap bg-brand-surface-raised px-3 py-3 font-semibold text-brand-lime;
+    @apply whitespace-nowrap bg-brand-surface-raised px-2 py-3 font-semibold text-brand-lime;
   }
 
   .ranking-table th a {
@@ -134,6 +142,37 @@
 
   .ranking-sort-link {
     @apply inline-flex items-center gap-2;
+  }
+
+  .ranking-table th {
+    @apply align-middle;
+  }
+
+  .ranking-table th:has(.ranking-column-move) {
+    @apply p-2;
+  }
+
+  .ranking-table th > .ranking-column-move,
+  .ranking-table th > .ranking-sort-link,
+  .ranking-column-label {
+    @apply inline-flex items-center justify-center align-middle;
+  }
+
+  .ranking-table th > .ranking-sort-link,
+  .ranking-column-label {
+    @apply px-1;
+  }
+
+  .ranking-column-move {
+    @apply rounded p-1 text-brand-muted hover:bg-brand-charcoal hover:text-brand-lime focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-lime;
+  }
+
+  .ranking-column-move .ui-icon {
+    @apply size-4;
+  }
+
+  .ranking-column-move-disabled {
+    @apply cursor-default opacity-30;
   }
 
   .ranking-sort-link .ui-icon {
@@ -151,6 +190,26 @@
 
   .ranking-table td {
     @apply whitespace-nowrap border-t border-brand-border/50 px-3 py-2 text-brand-text;
+  }
+
+  .ranking-round-results {
+    @apply inline-flex items-center gap-1.5 whitespace-nowrap;
+  }
+
+  .ranking-round-results-side {
+    @apply inline-flex items-center gap-1;
+  }
+
+  .ranking-round-dot {
+    @apply size-4 text-brand-lime;
+  }
+
+  .ranking-round-separator {
+    @apply px-1 text-brand-muted;
+  }
+
+  .ranking-round-none {
+    @apply text-brand-muted;
   }
 
   .ranking-table tbody tr:nth-child(even) {

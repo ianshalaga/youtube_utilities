@@ -143,7 +143,14 @@ filtro. La selección de columnas debe variar según el modo de ranking o el
 listado de batallas.
 
 El inspector web y la carga humana están disponibles como módulos de Ranking
-System. El inspector consulta la base original `sse.db`; la carga mantiene sus
+System. El inspector consulta la base original `sse.db` y muestra una fila por
+battle. La columna de rounds representa puntos con círculos SVG: un espacio por
+punto objetivo, rellenos para los puntos obtenidos por rounds ganados o
+empatados y vacíos para los restantes; los del primer player se ordenan de
+afuera hacia el centro y los del segundo del centro hacia afuera. Como el modelo
+no persiste el máximo configurado, el inspector lo infiere del mayor round
+registrado en el evento. Si ningún battle llega al máximo configurado, la
+cantidad de espacios puede quedar infravalorada. La carga mantiene sus
 borradores en la base configurada para el servicio. La orquestación reside en
 `applications/ranking_system`; Django actúa como adaptador de presentación.
 

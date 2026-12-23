@@ -1,8 +1,12 @@
 """Consultas de lectura para la inspección web de batallas cargadas."""
 
+from collections import defaultdict
+
+from sqlalchemy import func
+
 from services.ranking.storage.models import (  # noqa: F401
     Battle, BattleParticipant, CharacterIdentity, Country, Duel, DuelParticipant,
-    DuelTeam, Event, Game, GameCharacter, GameVersionPlatform, Player, Region,
+    DuelTeam, Event, Game, GameCharacter, GameVersionPlatform, Player, Region, Round,
     Season, Stage, Team, TeamDuel, TeamDuelParticipant,
 )
 
@@ -22,8 +26,10 @@ DISPLAY_COLUMNS = {
     "event_type": "Tipo de evento", "platform": "Plataforma", "game": "Juego",
     "version": "Versión", "region": "Región", "stage": "Escenario",
     "player_1": "Jugador 1", "country_1": "País 1", "character_1": "Personaje 1",
+    "team_1": "Equipo 1",
+    "round_results": "Rounds",
     "player_2": "Jugador 2", "country_2": "País 2", "character_2": "Personaje 2",
-    "team_1": "Equipo 1", "team_2": "Equipo 2",
+    "team_2": "Equipo 2",
     "winner": "Ganador", "draw": "Empate",
 }
 
@@ -151,10 +157,51 @@ def list_battles(session, filters, *, sort="date", direction="desc", page=1, pag
     total = query.count()
     page = max(1, page)
     records = query.offset((page - 1) * page_size).limit(page_size).all()
+    rounds_by_battle = defaultdict(list)
+    max_rounds_by_event = {}
+    if records:
+        battle_ids = [record[0].id for record in records]
+        event_ids = {record[2].id for record in records}
+        rounds = (session.query(Round)
+                  .filter(Round.battle_id.in_(battle_ids))
+                  .order_by(Round.battle_id, Round.sequence_number)
+                  .all())
+        for round_record in rounds:
+            rounds_by_battle[round_record.battle_id].append(round_record)
+        max_rounds = (session.query(Duel.event_id, func.max(Round.sequence_number))
+                      .join(Battle, Battle.duel_id == Duel.id)
+                      .join(Round, Round.battle_id == Battle.id)
+                      .filter(Duel.event_id.in_(event_ids))
+                      .group_by(Duel.event_id)
+                      .all())
+        max_rounds_by_event = {event_id: maximum for event_id, maximum in max_rounds}
+
     rows = []
     for (b, d, e, s, td, stage, player1, char1, player2, char2, version, plat,
          game, region, duel_type, country, event_type, team_type, country_player2,
          team_name1, team_name2) in records:
+        round_results_player_1 = []
+        round_results_player_2 = []
+        for round_record in rounds_by_battle[b.id]:
+            if round_record.is_draw or round_record.winner_id == player1.id:
+                round_results_player_1.append(round_record)
+            if round_record.is_draw or round_record.winner_id == player2.id:
+                round_results_player_2.append(round_record)
+        maximum_rounds = max_rounds_by_event.get(
+            d.event_id,
+            max((round.sequence_number for round in rounds_by_battle[b.id]), default=1),
+        )
+        target_score = maximum_rounds // 2 + 1
+        score_player_1 = min(target_score, len(round_results_player_1))
+        score_player_2 = min(target_score, len(round_results_player_2))
+        round_slots_player_1 = [
+            {"sequence": slot + 1, "result": "filled" if slot < score_player_1 else "empty"}
+            for slot in range(target_score)
+        ]
+        round_slots_player_2 = [
+            {"sequence": slot + 1, "result": "filled" if slot < score_player_2 else "empty"}
+            for slot in range(target_score)
+        ]
         rows.append({
             "date": e.event_date.strftime("%Y-%m-%d"), "season": s.name, "event": e.name,
             "team_duel": td.sequence_number if td else "—", "duel": d.sequence_number,
@@ -169,5 +216,7 @@ def list_battles(session, filters, *, sort="date", direction="desc", page=1, pag
             "winner": "Empate" if b.is_draw else (player1.display_name if b.winner_id == player1.id else player2.display_name),
             "draw": "Sí" if b.is_draw else "No",
             "country_1": country.name, "country_2": country_player2.name,
+            "round_results_player_1": round_slots_player_1,
+            "round_results_player_2": round_slots_player_2,
         })
     return rows, total, page, page_size

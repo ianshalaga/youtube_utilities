@@ -39,9 +39,27 @@ class BattleListView(View):
         filters["date_from"] = request.GET.get("date_from", "")
         filters["date_to"] = request.GET.get("date_to", "")
         selected = request.GET.getlist("columns") or list(DISPLAY_COLUMNS)
-        selected = [key for key in selected if key in DISPLAY_COLUMNS]
+        selected = list(dict.fromkeys(key for key in selected if key in DISPLAY_COLUMNS))
+        column_choices = [(key, DISPLAY_COLUMNS[key]) for key in selected]
+        column_choices.extend(
+            (key, label) for key, label in DISPLAY_COLUMNS.items() if key not in selected
+        )
+        clear_query = request.GET.copy()
+        clear_query.clear()
+        clear_query.setlist("columns", selected)
+        column_move_urls = {}
+        for index, key in enumerate(selected):
+            column_move_urls[key] = {"left": "", "right": ""}
+            for direction_key, target_index in (("left", index - 1), ("right", index + 1)):
+                if 0 <= target_index < len(selected):
+                    reordered = selected.copy()
+                    reordered[index], reordered[target_index] = reordered[target_index], reordered[index]
+                    query = request.GET.copy()
+                    query.setlist("columns", reordered)
+                    query["page"] = "1"
+                    column_move_urls[key][direction_key] = f"?{query.urlencode()}"
         sort = request.GET.get("sort", "date")
-        if sort not in DISPLAY_COLUMNS:
+        if sort not in DISPLAY_COLUMNS or sort == "round_results":
             sort = "date"
         direction = "asc" if request.GET.get("direction") == "asc" else "desc"
         try:
@@ -67,7 +85,10 @@ class BattleListView(View):
             "date_to": filters["date_to"],
             "options": options,
             "columns": DISPLAY_COLUMNS,
+            "column_choices": column_choices,
+            "clear_filters_url": f"?{clear_query.urlencode()}",
             "selected_columns": selected,
+            "column_move_urls": column_move_urls,
             "rows": rows,
             "total": total,
             "page": page,
