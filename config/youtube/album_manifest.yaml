@@ -1,48 +1,35 @@
-album: Tenchu Z | Senran | Gamerip Tracks
-name_prefix: Tenchu Z - Senran OST
+album: Tenchu 4 | Shadow Assassins | Wii | OST
+name_prefix: Tenchu 4 - Shadow Assassins OST
 videos:
-- 01 Opening | Izayoi
-- 02 Senran
-- 03 Blue Water Heaven
-- 04 Moon Conjunction
-- 05 Heaven and Earth
-- 06 Sound of Silence | Biwa and Bonshou
-- 07 Disturbed Land
-- 08 Total Luck
-- 09 Mist
-- 10 1000 Pounds of Fire
-- 11 Clam Watchtower
-- 12 From the Dark Land
-- 13 Ever Still Moon
-- 14 Song of Redepmtion
-- 15 Thorns
-- 16 Mutual Thought
-- 17 Spinning Lantern
-- 18 Dark Water Fire
-- 19 Dark Earth Fire
-- 20 Divine Riot EDIT ME
-- 21 Noisy
-- 22 Wind of Dawn
-- 23 The Fire Which Came from the Ocean
-- 24 Proof of the Golden Land
-- 25 The Path of the Shinobi Leads Here
-- 26 Sound of Silence 2 | Shakuhachi and Taiko
-- 27 Folly
-- 28 Kingfisher on Board
-- 29 The Shadowy Path of the Cherry Tree
-- 30 Daredevil
-- 31 Nagayori Ogawara EDIT ME
-- 32 Spiral Corridor
-- 33 Snipe on Edge
-- 34 Dance of the Fire Dragon
-- 35 Ending | Shizuku
-- 36 Unknown 1
-- 37 Unknown 2
-- 38 Unknown 3
-- 39 Unknown 4
-- 40 Unknown 5
-- 41 Unknown 6
-- Tenchu Z | Senran | Gamerip Tracks
+- 01 Pool of Dreams
+- 02 Tragedy
+- 03 Mistake
+- 04 Approaching Pursuers, Crossing Blades
+- 05 Life's Hide-and-Seek
+- 06 Taboo -GOHATTO-
+- 07 Rampage in Hell's Melody
+- 08 Chaotic March
+- 09 Castle of Betrayal
+- 10 Rain
+- 11 Burning Castle
+- 12 Barely Alive
+- 13 Afternoon Ninja
+- 14 Cold Sleep
+- 15 Reunion, Battle, Explosion
+- 16 The Darkness Amid Peace
+- 17 A Puppet's Melancholy
+- 18 Who are you
+- 19 Confrontation!
+- 20 It's Tenchu
+- 21 Evil
+- 22 Time of Decision
+- 23 Dark Ages
+- 24 The Two's Last Words
+- 25 Reincarnation
+- 26 In the Depths of Dreams
+- 27 Stealth Time Limit
+- 28 Pool of Dreams Remix
+- Tenchu 4 | Shadow Assassins | Wii | OST
 description: "\U0001F3AE TENCHU: STEALTH ASSASSINS | 1998\r\n\r\n\U0001F4C0 Tenchu:\
   \ Stealth Assassins OST | https://www.youtube.com/playlist?list=PL90QAKwVH1t6k6HX3dMS1VSRWi_RaVqpC\r\
   \n\U0001F4C0 Tenchu: Stealth Assassins - Gamerip Tracks | https://www.youtube.com/playlist?list=PL90QAKwVH1t7-_8v1QL2cQfJMYrrZ0D6N\r\
@@ -66,12 +53,15 @@ description: "\U0001F3AE TENCHU: STEALTH ASSASSINS | 1998\r\n\r\n\U0001F4C0 Tenc
   \U0001F3AE TENCHU SENRAN - Z - 2006\r\n\r\n\U0001F4C0 OST | https://www.youtube.com/playlist?list=PLJM1Ys262NVw\r\
   \n\U0001F4C0 Gamerip Tracks | https://www.youtube.com/playlist?list=PLMo8d0_0jAb8\r\
   \n\U0001F4C0 Complete OST | https://www.youtube.com/playlist?list=PLbKSGcw_JIS4\r\
-  \n\r\n---\r\n\r\n▶️ Tenchu Complete OST | https://www.youtube.com/playlist?list=PL90QAKwVH1t76IlYCnf2fhk48KsKaeK7E"
-thumbnail: D:/@Seyfer/Proyectos/@YouTube/OST/02 In Progress/Tenchu/07 Tenchu Z - Senran
-  - 2006/02 Gamerip Tracks/images/miniatura1.png
+  \n\r\n\U0001F3AE TENCHU 4 | SHADOW ASSASSINS - 2008\r\n\r\n\U0001F4C0 OST - Wii\
+  \ | https://www.youtube.com/playlist?list=PLda-gvWyUviU\r\n\U0001F4C0 Complete OST\
+  \ | https://www.youtube.com/playlist?list=PLF69M7cz7Ewc\r\n\r\n---\r\n\r\n▶️ Tenchu\
+  \ Complete OST | https://www.youtube.com/playlist?list=PL90QAKwVH1t76IlYCnf2fhk48KsKaeK7E"
+thumbnail: D:/@Seyfer/Proyectos/@YouTube/OST/02 In Progress/Tenchu/08 Tenchu 4 - Shadow
+  Assassins - Wii - 2008/01 OST/images/miniatura1.png
 playlists:
-- PLMo8d0_0jAb8
-- PLbKSGcw_JIS4
+- PLda-gvWyUviU
+- PLF69M7cz7Ewc
 - PL90QAKwVH1t76IlYCnf2fhk48KsKaeK7E
 made_for_kids: false
 contains_synthetic_media: false
@@ -79,6 +69,6 @@ tags:
 - tags
 game: game
 publication:
-  first_publish_at: '2027-01-13T13:00:00'
+  first_publish_at: '2027-01-16T17:00:00'
   timezone: Europe/Paris
   interval_days: 1
