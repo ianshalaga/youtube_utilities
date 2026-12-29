@@ -1,35 +1,35 @@
-album: Tenchu 4 | Shadow Assassins | Wii | OST
+album: Tenchu | Shadow Assassins | PSP | Gamerip Tracks
 name_prefix: Tenchu 4 - Shadow Assassins OST
 videos:
-- 01 Pool of Dreams
-- 02 Tragedy
-- 03 Mistake
-- 04 Approaching Pursuers, Crossing Blades
-- 05 Life's Hide-and-Seek
-- 06 Taboo -GOHATTO-
-- 07 Rampage in Hell's Melody
-- 08 Chaotic March
-- 09 Castle of Betrayal
-- 10 Rain
-- 11 Burning Castle
-- 12 Barely Alive
-- 13 Afternoon Ninja
-- 14 Cold Sleep
-- 15 Reunion, Battle, Explosion
-- 16 The Darkness Amid Peace
-- 17 A Puppet's Melancholy
-- 18 Who are you
-- 19 Confrontation!
-- 20 It's Tenchu
-- 21 Evil
-- 22 Time of Decision
-- 23 Dark Ages
-- 24 The Two's Last Words
-- 25 Reincarnation
-- 26 In the Depths of Dreams
-- 27 Stealth Time Limit
-- 28 Pool of Dreams Remix
-- Tenchu 4 | Shadow Assassins | Wii | OST
+- m02
+- m03
+- m04
+- m05
+- m07
+- m08
+- m09
+- m10
+- m11
+- m12
+- m13
+- m14
+- m16
+- m17
+- m18
+- m19
+- m20
+- m21a
+- m22
+- m23
+- m24
+- m25
+- m26
+- m30
+- OP
+- tm jp s
+- Yume G Shor
+- Yume re s
+- Tenchu | Shadow Assassins | PSP | Gamerip Tracks
 description: "\U0001F3AE TENCHU: STEALTH ASSASSINS | 1998\r\n\r\n\U0001F4C0 Tenchu:\
   \ Stealth Assassins OST | https://www.youtube.com/playlist?list=PL90QAKwVH1t6k6HX3dMS1VSRWi_RaVqpC\r\
   \n\U0001F4C0 Tenchu: Stealth Assassins - Gamerip Tracks | https://www.youtube.com/playlist?list=PL90QAKwVH1t7-_8v1QL2cQfJMYrrZ0D6N\r\
@@ -54,13 +54,15 @@ description: "\U0001F3AE TENCHU: STEALTH ASSASSINS | 1998\r\n\r\n\U0001F4C0 Tenc
   \n\U0001F4C0 Gamerip Tracks | https://www.youtube.com/playlist?list=PLMo8d0_0jAb8\r\
   \n\U0001F4C0 Complete OST | https://www.youtube.com/playlist?list=PLbKSGcw_JIS4\r\
   \n\r\n\U0001F3AE TENCHU 4 | SHADOW ASSASSINS - 2008\r\n\r\n\U0001F4C0 OST - Wii\
-  \ | https://www.youtube.com/playlist?list=PLda-gvWyUviU\r\n\U0001F4C0 Complete OST\
-  \ | https://www.youtube.com/playlist?list=PLF69M7cz7Ewc\r\n\r\n---\r\n\r\n▶️ Tenchu\
-  \ Complete OST | https://www.youtube.com/playlist?list=PL90QAKwVH1t76IlYCnf2fhk48KsKaeK7E"
-thumbnail: D:/@Seyfer/Proyectos/@YouTube/OST/02 In Progress/Tenchu/08 Tenchu 4 - Shadow
-  Assassins - Wii - 2008/01 OST/images/miniatura1.png
+  \ | https://www.youtube.com/playlist?list=PLda-gvWyUviU\r\n\U0001F4C0 Wii - Gamerip\
+  \ Tracks | https://www.youtube.com/playlist?list=PLQNxhlLEYhXw\r\n\U0001F4C0 PSP\
+  \ - Gamerip Tracks | https://www.youtube.com/playlist?list=PLKRVjAsHxJ4Y\r\n\U0001F4C0\
+  \ Complete OST | https://www.youtube.com/playlist?list=PLF69M7cz7Ewc\r\n\r\n---\r\
+  \n\r\n▶️ Tenchu Complete OST | https://www.youtube.com/playlist?list=PL90QAKwVH1t76IlYCnf2fhk48KsKaeK7E"
+thumbnail: D:/@Seyfer/Proyectos/@YouTube/OST/02 In Progress/Tenchu/09 Tenchu - Shadow
+  Assassins - PSP - 2009/01 Shadow Assassins PSP Gamerip/images/miniatura1.png
 playlists:
-- PLda-gvWyUviU
+- PLKRVjAsHxJ4Y
 - PLF69M7cz7Ewc
 - PL90QAKwVH1t76IlYCnf2fhk48KsKaeK7E
 made_for_kids: false
@@ -69,6 +71,6 @@ tags:
 - tags
 game: game
 publication:
-  first_publish_at: '2027-01-16T17:00:00'
+  first_publish_at: '2027-01-19T06:00:00'
   timezone: Europe/Paris
   interval_days: 1
